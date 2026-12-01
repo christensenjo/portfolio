@@ -14,3 +14,16 @@ async fn the_health_check_responds(app: Application) {
 async fn unknown_pages_return_not_found(app: Application) {
     app.get("/does-not-exist").await.assert_not_found();
 }
+
+#[laravel::test]
+async fn the_vanity_domain_redirects_to_the_app_url(app: Application) {
+    app.get("https://joel.laravel.cloud/?ref=old")
+        .await
+        .assert_status(301)
+        .assert_redirect_to("https://joelchristensen.dev/?ref=old");
+}
+
+#[laravel::test]
+async fn the_app_url_host_is_not_redirected(app: Application) {
+    app.get("https://joelchristensen.dev/").await.assert_ok();
+}
