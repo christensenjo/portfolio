@@ -33,8 +33,20 @@ const AccomplishmentsIcon = ({ className = 'size-5' }: { className?: string }) =
             stroke-linecap="round"
             stroke-linejoin="round"
         />
-        <path d="M0.75 9.75H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M22 9.75H23.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path
+            d="M0.75 9.75H2"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
+        <path
+            d="M22 9.75H23.25"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
         <path
             d="M14.0599 9.28239C13.4494 8.94319 12.7466 8.75 11.9987 8.75C11.2508 8.75 10.548 8.94319 9.9375 9.28239"
             stroke="currentColor"
@@ -77,7 +89,10 @@ export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) =
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
             </div>
 
-            <div className="grid grid-cols-3" style={{ gridTemplateRows: `${Math.floor(cellSize * 0.67)}px`, marginBottom: `${cellSize * 0.33}px` }}>
+            <div
+                className="grid grid-cols-3"
+                style={{ gridTemplateRows: `${Math.floor(cellSize * 0.67)}px`, marginBottom: `${cellSize * 0.33}px` }}
+            >
                 <div className="col-start-1" />
                 <div className="col-span-2 grid grid-cols-2">
                     <div className="relative border-2 border-r-0 border-border bg-background">
@@ -97,7 +112,10 @@ export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) =
                 </div>
             </div>
 
-            <div className="grid grid-cols-3" style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${cellSize * 0.5}px` }}>
+            <div
+                className="grid grid-cols-3"
+                style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${cellSize * 0.5}px` }}
+            >
                 <div className="relative col-span-2 grid grid-cols-2">
                     <div className="border-2 border-r-0 border-border bg-background" />
                     <div className="relative border-2 border-l-0 border-border bg-background">

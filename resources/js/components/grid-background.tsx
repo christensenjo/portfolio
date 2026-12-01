@@ -7,7 +7,12 @@ type GridBackgroundProps = {
     firstRowHeight?: number;
 };
 
-export const GridBackground = ({ rows = 18, extendedRows = [], cellSize = 123, firstRowHeight }: GridBackgroundProps) => {
+export const GridBackground = ({
+    rows = 18,
+    extendedRows = [],
+    cellSize = 123,
+    firstRowHeight,
+}: GridBackgroundProps) => {
     const gridWidth = cellSize * 3;
     const actualFirstRowHeight = firstRowHeight ?? cellSize;
 
