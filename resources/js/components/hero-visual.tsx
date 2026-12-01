@@ -18,7 +18,10 @@ export const HeroVisual = ({ cellSize = 123, className }: HeroVisualProps) => {
     const primaryHex = PRIMARY_HEX_MAP[primary.name] ?? PRIMARY_HEX_MAP.vue;
 
     return (
-        <div className={cn('relative grid grid-cols-3 grid-rows-2', className)} style={{ gridAutoRows: `${cellSize}px` }}>
+        <div
+            className={cn('relative grid grid-cols-3 grid-rows-2', className)}
+            style={{ gridAutoRows: `${cellSize}px` }}
+        >
             <div
                 key={primary.name}
                 className="pointer-events-none absolute inset-0"
@@ -38,7 +41,14 @@ export const HeroVisual = ({ cellSize = 123, className }: HeroVisualProps) => {
                 <Shader className="size-full">
                     <SolidColor color="#f1f9fe" />
                     <Dither blendMode="multiply" colorA={primaryHex} colorB="#ffffff00" pixelSize={4} threshold={0}>
-                        <CursorTrail colorA="#00aaff" colorB="#ff00aa" colorSpace="linear" length={0.5} radius={0.5} shrink={1} />
+                        <CursorTrail
+                            colorA="#00aaff"
+                            colorB="#ff00aa"
+                            colorSpace="linear"
+                            length={0.5}
+                            radius={0.5}
+                            shrink={1}
+                        />
                         <SimplexNoise
                             balance={0.6}
                             colorA="#ffffff"

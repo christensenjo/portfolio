@@ -1,11 +1,7 @@
 {
     "mcpServers": {
-        "laravel-boost": {
-            "command": "php",
-            "args": [
-                "artisan",
-                "boost:mcp"
-            ]
+        "laravel-cloud": {
+            "url": "https://cloud.laravel.com/mcp"
         },
         "shadcn": {
             "command": "npx",

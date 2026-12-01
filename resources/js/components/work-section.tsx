@@ -35,7 +35,10 @@ export const WorkSection = ({
 }: WorkSectionProps) => {
     return (
         <div className={cn('relative', className)}>
-            <div className="border-2 border-border bg-background" style={{ height: `${cellSize / 2}px`, marginBottom: `${cellSize / 2}px` }}>
+            <div
+                className="border-2 border-border bg-background"
+                style={{ height: `${cellSize / 2}px`, marginBottom: `${cellSize / 2}px` }}
+            >
                 <div className="flex h-full flex-col justify-center px-3">
                     <h2 className="font-title text-xl font-bold text-balance">{'{ work }'}</h2>
                 </div>
@@ -78,7 +81,10 @@ export const WorkSection = ({
                 <div className="col-start-2 row-start-3 border-2 border-t-0 border-r-0 border-border bg-background" />
                 <div className="col-start-3 row-start-3 border-2 border-t-2 border-l-0 bg-background" />
 
-                <div className="absolute top-0 left-0 p-4" style={{ width: `${cellSize * 2}px`, height: `${cellSize * 2}px` }}>
+                <div
+                    className="absolute top-0 left-0 p-4"
+                    style={{ width: `${cellSize * 2}px`, height: `${cellSize * 2}px` }}
+                >
                     <p className="mb-3 text-base">work history</p>
                     <ul className="space-y-1.5">
                         {workHistory.map((item) => (

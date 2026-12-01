@@ -48,7 +48,12 @@ export default function Home() {
             />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
-                <GridBackground rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} cellSize={CELL_SIZE} firstRowHeight={FIRST_ROW_HEIGHT} />
+                <GridBackground
+                    rows={24}
+                    extendedRows={[1, 7, 8, 15, 16, 22]}
+                    cellSize={CELL_SIZE}
+                    firstRowHeight={FIRST_ROW_HEIGHT}
+                />
 
                 <a
                     href="#main-content"
@@ -59,7 +64,10 @@ export default function Home() {
 
                 <main id="main-content" className="relative z-10">
                     <div className="mx-auto px-1" style={{ width: `${CELL_SIZE * 3}px` }}>
-                        <div className="grid grid-cols-3" style={{ gridTemplateRows: `${FIRST_ROW_HEIGHT}px repeat(6, ${CELL_SIZE}px)` }}>
+                        <div
+                            className="grid grid-cols-3"
+                            style={{ gridTemplateRows: `${FIRST_ROW_HEIGHT}px repeat(6, ${CELL_SIZE}px)` }}
+                        >
                             <NavTrigger
                                 className="col-start-1 row-start-1"
                                 links={[
@@ -68,8 +76,14 @@ export default function Home() {
                                 ]}
                             />
                             <TopRightBlock className="col-start-3 row-span-2 row-start-1" socialLinks={SOCIAL_LINKS} />
-                            <HeroSection cellSize={CELL_SIZE} className="col-span-3 col-start-1 row-span-2 row-start-4" />
-                            <HeroVisual cellSize={CELL_SIZE} className="col-span-3 col-start-1 row-span-2 row-start-6" />
+                            <HeroSection
+                                cellSize={CELL_SIZE}
+                                className="col-span-3 col-start-1 row-span-2 row-start-4"
+                            />
+                            <HeroVisual
+                                cellSize={CELL_SIZE}
+                                className="col-span-3 col-start-1 row-span-2 row-start-6"
+                            />
                         </div>
 
                         <div style={{ height: `${CELL_SIZE}px` }} />
