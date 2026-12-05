@@ -2,6 +2,8 @@
 
 Joel Christensen's personal portfolio (joelchristensen.dev): a Laravel for Rust backend with an Inertia v3 + React + TypeScript + Tailwind frontend, deployed on Laravel Cloud. The previous Laravel (PHP) version is preserved as the `portfolio-v2.0` GitHub release.
 
+Some developers keep a personal, gitignored `AGENTS.local.md` at the repo root for issue tracking and agent process. If it exists, read it and follow it on those questions.
+
 ## Stateless by design
 
 The site has no database. `laravel-rust` is used without any `database-*` feature, so there are no migrations, models, or auth. Sessions use the `cookie` driver, cache uses `memory`, and the queue is `sync` (see `.env.example`). Adding a database later means enabling a feature such as `database-postgres` in `Cargo.toml`, restoring `with_migrations` in `src/app.rs`, and attaching a database in Laravel Cloud.

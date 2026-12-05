@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 import { useTheme } from '@/hooks/use-theme';
 
 type SocialLink = {
@@ -49,7 +51,7 @@ export const TopRightBlock = ({ socialLinks, className }: TopRightBlockProps) =>
     const { isDark, toggleTheme } = useTheme();
 
     return (
-        <div className={className}>
+        <div className={cn('-m-px', className)}>
             <div className="flex h-full w-full flex-col border-2 border-t-0 border-border bg-background">
                 <div className="flex items-start justify-end">
                     <button

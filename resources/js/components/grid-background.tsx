@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { centeredColumn } from '@/lib/grid';
+import { cn } from '@/lib/utils';
 
 type GridBackgroundProps = {
     rows?: number;
@@ -7,51 +8,43 @@ type GridBackgroundProps = {
     firstRowHeight?: number;
 };
 
+const GRIDLINE = 'absolute border-dashed border-[color:var(--gridline-color)]';
+
+// Content strokes are 2px and centred on cell boundaries (see `-m-px` on bordered cells), so each
+// gridline is a single 1px line drawn just inside its boundary, where any stroke on it fully covers it.
 export const GridBackground = ({
     rows = 18,
     extendedRows = [],
     cellSize = 123,
     firstRowHeight,
 }: GridBackgroundProps) => {
-    const gridWidth = cellSize * 3;
-    const actualFirstRowHeight = firstRowHeight ?? cellSize;
+    const firstRow = firstRowHeight ?? cellSize;
+    const columnWidth = cellSize * 3;
+    const rowTop = (row: number) => (row === 0 ? 0 : firstRow + (row - 1) * cellSize);
+    const gridHeight = rowTop(rows);
 
-    const cells = useMemo(() => Array.from({ length: rows * 3 }, (_, index) => index), [rows]);
-
-    const gridTemplateRows = useMemo(() => {
-        const rowHeights = [`${actualFirstRowHeight}px`];
-        for (let i = 1; i < rows; i++) {
-            rowHeights.push(`${cellSize}px`);
-        }
-        return rowHeights.join(' ');
-    }, [rows, cellSize, actualFirstRowHeight]);
-
-    const getRowTop = (rowIndex: number): number => {
-        if (rowIndex === 0) return 0;
-        if (rowIndex === 1) return actualFirstRowHeight;
-        return actualFirstRowHeight + (rowIndex - 1) * cellSize;
-    };
+    const columnLines = [0, cellSize, cellSize * 2, columnWidth - 1];
+    const rowLines = Array.from({ length: rows + 1 }, (_, row) => row).filter((row) => !extendedRows.includes(row));
 
     return (
         <div className="pointer-events-none absolute inset-0 -z-10">
-            <div className="relative h-full w-full">
+            {extendedRows.map((row) => (
                 <div
-                    className="mx-auto grid grid-cols-3"
-                    style={{
-                        width: `${gridWidth}px`,
-                        gridTemplateRows,
-                    }}
-                >
-                    {cells.map((cell) => (
-                        <div key={cell} className="border border-dashed border-[color:var(--gridline-color)]" />
-                    ))}
-                </div>
+                    key={`extended-${row}`}
+                    className={cn(GRIDLINE, 'inset-x-0 border-t')}
+                    style={{ top: rowTop(row) }}
+                />
+            ))}
 
-                {extendedRows.map((row) => (
+            <div className="relative" style={{ ...centeredColumn(columnWidth), height: gridHeight }}>
+                {columnLines.map((left) => (
+                    <div key={`column-${left}`} className={cn(GRIDLINE, 'inset-y-0 border-l')} style={{ left }} />
+                ))}
+                {rowLines.map((row) => (
                     <div
                         key={`row-${row}`}
-                        className="absolute right-0 left-0 border-t border-dashed border-[color:var(--gridline-color)]"
-                        style={{ top: `${getRowTop(row)}px` }}
+                        className={cn(GRIDLINE, 'inset-x-0 border-t')}
+                        style={{ top: row === rows ? gridHeight - 1 : rowTop(row) }}
                     />
                 ))}
             </div>

@@ -11,7 +11,7 @@ export const HeroSection = ({ cellSize = 123, className }: HeroSectionProps) => 
             className={cn('relative grid grid-cols-3 grid-rows-2', className)}
             style={{ gridAutoRows: `${cellSize}px` }}
         >
-            <div className="col-start-1 row-start-1 flex flex-col items-center justify-between border-t-2 border-b-2 border-l-2 border-border bg-background p-3 pb-2">
+            <div className="col-start-1 row-start-1 -m-px flex flex-col items-center justify-between border-t-2 border-b-2 border-l-2 border-border bg-background p-3 pb-2">
                 <img
                     src="/images/profile.jpg"
                     alt="joel christensen"
@@ -24,7 +24,7 @@ export const HeroSection = ({ cellSize = 123, className }: HeroSectionProps) => 
                 </h1>
             </div>
 
-            <div className="col-span-2 col-start-2 row-span-2 row-start-1 flex flex-col justify-between border-t-2 border-r-2 border-b-2 border-border bg-background p-3 pt-6 pb-4 pl-4">
+            <div className="col-span-2 col-start-2 row-span-2 row-start-1 -m-px flex flex-col justify-between border-t-2 border-r-2 border-b-2 border-border bg-background p-3 pt-6 pb-4 pl-4">
                 <p className="text-right text-base leading-snug text-pretty">
                     hello, i'm joel christensen,
                     <br />a software engineer. i love to build experiences for the web and work with data, especially
@@ -35,13 +35,7 @@ export const HeroSection = ({ cellSize = 123, className }: HeroSectionProps) => 
                 </p>
             </div>
 
-            <div className="col-start-1 row-start-2 border-r-2 border-border" />
-
-            {/* Corner fills for border intersections */}
-            <div
-                className="pointer-events-none absolute z-10 bg-border"
-                style={{ left: `${cellSize - 2}px`, top: 0, width: '2px', height: '2px' }}
-            />
+            <div className="col-start-1 row-start-2 -m-px border-r-2 border-border" />
         </div>
     );
 };
