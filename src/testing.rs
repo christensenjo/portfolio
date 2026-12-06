@@ -16,5 +16,7 @@ pub fn configure() -> ApplicationBuilder {
         ("OTEL_SDK_DISABLED", "true"),
         ("QUEUE_CONNECTION", "sync"),
         ("SESSION_DRIVER", "memory"),
+        ("SPOTIFY_CONNECT_SECRET", ""),
+        ("SPOTIFY_REFRESH_TOKEN", ""),
     ])
 }

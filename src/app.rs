@@ -4,11 +4,12 @@ use laravel::inertia;
 
 use crate::http::middleware::{ALIAS_HOSTS, HandleInertiaRequests, redirect_alias_hosts};
 use crate::routes;
+use crate::support::spotify;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_routing(|routing, _| {
-            routing.web(routes::web::routes).health("/up");
+            routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })
         .with_middleware(|middleware, config| {
             let app_host = host_of(&config.app.url).to_owned();
@@ -23,6 +24,9 @@ pub fn configure() -> ApplicationBuilder {
                 web.prepend(redirect_alias_hosts)
                     .append(inertia::middleware(HandleInertiaRequests));
             });
+        })
+        .with_services(|app| {
+            app.social().extend(spotify::PROVIDER, |_| spotify::Driver);
         })
 }
 
