@@ -1,9 +1,5 @@
 import { Cell, Grid } from '@/components/grid';
 
-type AboutSectionProps = {
-    className?: string;
-};
-
 const EducationIcon = ({ className = 'size-5' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
         <path
@@ -78,9 +74,9 @@ const PassionsIcon = ({ className = 'size-5' }: { className?: string }) => (
     </svg>
 );
 
-export const AboutSection = ({ className }: AboutSectionProps) => {
+export const AboutSection = () => {
     return (
-        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1]} className={className}>
+        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1]}>
             <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
             </Cell>

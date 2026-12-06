@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 // The cell is odd, so a half-cell is 61px or 62px. Offsets are measured from a gridline: a run that ends
 // on a half takes `--cell-half`, one that starts on a half takes `--cell-half-other`, so pairs land on gridlines.
-const span = (start: number, end: number) => {
+const cellLength = (start: number, end: number) => {
     const startsOnHalf = start % 1 !== 0;
     const endsOnHalf = end % 1 !== 0;
     const cells = Math.floor(end) - Math.ceil(start) + (startsOnHalf && endsOnHalf ? 1 : 0);
@@ -23,7 +23,7 @@ const rowTracks = (rows: number | number[]) => {
 
     return sizes
         .map((size) => {
-            const track = span(start, start + size);
+            const track = cellLength(start, start + size);
             start += size;
             return track;
         })
@@ -42,7 +42,7 @@ const placementStyle = ({ col, row, colSpan = 1, rowSpan = 1 }: Placement) => ({
     gridRow: `${row} / span ${rowSpan}`,
 });
 
-type GridProps = Partial<Placement> & {
+type GridProps = (Placement | { [K in keyof Placement]?: never }) & {
     cols: number;
     /** Row sizes in cell units (multiples of 0.5), or a count of whole-cell rows. The grid starts on a gridline. */
     rows: number | number[];
@@ -51,11 +51,11 @@ type GridProps = Partial<Placement> & {
 };
 
 /** A grid in cell units. Give it a placement when it nests inside another grid. */
-export const Grid = ({ cols, rows, col, row, colSpan, rowSpan, className, children }: GridProps) => (
+export const Grid = ({ cols, rows, className, children, ...placement }: GridProps) => (
     <div
         className={cn('relative grid', className)}
         style={{
-            ...(col && row ? placementStyle({ col, row, colSpan, rowSpan }) : {}),
+            ...(placement.col !== undefined ? placementStyle(placement) : {}),
             gridTemplateColumns: `repeat(${cols}, var(--cell))`,
             gridTemplateRows: rowTracks(rows),
         }}
@@ -112,7 +112,7 @@ type GridlinesProps = {
 const GRIDLINE = 'absolute border-dashed border-gridline';
 
 // The page grid opens with a half-row, so gridline N sits N - 0.5 cells down.
-const gridlineTop = (row: number) => (row === 0 ? '0px' : span(0, row - 0.5));
+const gridlineTop = (row: number) => (row === 0 ? '0px' : cellLength(0, row - 0.5));
 
 // Strokes are 2px and centred on cell boundaries, so each gridline is a single 1px line drawn just inside
 // its boundary, where any stroke on it fully covers it.

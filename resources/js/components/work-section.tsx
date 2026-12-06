@@ -12,7 +12,6 @@ type SideProject = {
 };
 
 type WorkSectionProps = {
-    className?: string;
     workHistory: WorkItem[];
     sideProjects: SideProject[];
     showcaseProject?: {
@@ -23,7 +22,6 @@ type WorkSectionProps = {
 };
 
 export const WorkSection = ({
-    className,
     workHistory,
     sideProjects,
     showcaseProject = {
@@ -32,7 +30,7 @@ export const WorkSection = ({
     },
 }: WorkSectionProps) => {
     return (
-        <Grid cols={3} rows={[0.5, 0.5, 2.5, 0.5, 1, 1, 1]} className={className}>
+        <Grid cols={3} rows={[0.5, 0.5, 2.5, 0.5, 1, 1, 1]}>
             <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
                 <h2 className="font-title text-xl font-bold text-balance">{'{ work }'}</h2>
             </Cell>
