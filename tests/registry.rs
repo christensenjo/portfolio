@@ -2,7 +2,15 @@ use std::path::Path;
 
 use laravel::testing::prelude::*;
 
-const ITEMS: [&str; 5] = ["theme", "badge", "navigation-menu", "toggle", "grid"];
+const ITEMS: [&str; 7] = [
+    "theme",
+    "badge",
+    "navigation-menu",
+    "toggle",
+    "tooltip",
+    "hover-hint",
+    "grid",
+];
 
 #[laravel::test]
 async fn the_registry_lists_every_item(app: Application) {

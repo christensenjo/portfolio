@@ -163,6 +163,34 @@
             }
         },
         {
+            "name": "tooltip",
+            "type": "registry:ui",
+            "title": "Tooltip",
+            "dependencies": ["@ui-sdk/react@0.1.0-beta.24", "@ui-sdk/core@0.1.0-beta.24"],
+            "registryDependencies": ["utils", "@joel/theme"],
+            "files": [
+                {
+                    "path": "resources/js/components/ui/tooltip.tsx",
+                    "type": "registry:ui"
+                }
+            ],
+            "css": {
+                "@import \"@ui-sdk/core/layer.css\"": {}
+            }
+        },
+        {
+            "name": "hover-hint",
+            "type": "registry:component",
+            "title": "Hover Hint",
+            "registryDependencies": ["@joel/tooltip"],
+            "files": [
+                {
+                    "path": "resources/js/components/hover-hint.tsx",
+                    "type": "registry:component"
+                }
+            ]
+        },
+        {
             "name": "grid",
             "type": "registry:component",
             "title": "Grid",
