@@ -1,1 +1,3 @@
 pub mod home;
+pub mod spotify_connection;
+pub mod spotify_now_playing;
