@@ -3,12 +3,13 @@ import type { CSSProperties } from 'react';
 import { Cell } from '@/components/grid';
 import { Chip, Label, Placeholder } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
+import type { Columns } from '@/hooks/use-columns';
 import { primaryOptions, useTheme } from '@/hooks/use-theme';
 
-export const accentRows = (cols: number) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
+export const accentRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
 
 /** One card per `data-accent` theme, each scoping `--primary` to its accent. */
-export const AccentCards = ({ cols }: { cols: number }) => {
+export const AccentCards = ({ cols }: { cols: Columns }) => {
     const { primary, setAccent } = useTheme();
 
     return primaryOptions.map(({ name }, index) => (

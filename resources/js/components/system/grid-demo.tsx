@@ -1,16 +1,17 @@
 import { useState, type ComponentProps } from 'react';
 
 import { Cell, Grid } from '@/components/grid';
+import type { Columns } from '@/hooks/use-columns';
 import { Chip, InstallCommand, Label } from '@/components/system/parts';
 
 type Stroke = ComponentProps<typeof Cell>['stroke'];
 
 const SIDES = ['t', 'r', 'b', 'l'] as const;
 
-export const gridDemoRows = (cols: number) => (cols === 9 ? [0.5, 0.5, 1, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
+export const gridDemoRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
 
 /** A live Cell on the page's own gridlines: toggle its stroke sides and surface and watch the JSX follow. */
-export const GridDemo = ({ cols }: { cols: number }) => {
+export const GridDemo = ({ cols }: { cols: Columns }) => {
     const [sides, setSides] = useState<string[]>([...SIDES]);
     const [surface, setSurface] = useState(true);
 

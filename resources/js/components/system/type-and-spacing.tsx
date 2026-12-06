@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
 import { Label } from '@/components/system/parts';
+import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
-export const typeRows = (cols: number) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1]);
+export const typeRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1]);
 
 const TEXT_SIZES = [
     { token: '--text-xl', size: '20/28', className: 'text-xl font-title font-bold' },
@@ -20,14 +21,14 @@ const LENGTHS = [
     { token: '--stroke', width: 'var(--stroke)', height: 'h-(--stroke)' },
 ];
 
-const Specimen = ({ label, children }: { label: string; children: ReactNode }) => (
+const TypeSample = ({ label, children }: { label: string; children: ReactNode }) => (
     <div className="flex items-baseline gap-4">
         <Label className="w-30 shrink-0">{label}</Label>
         {children}
     </div>
 );
 
-export const TypeAndSpacing = ({ cols }: { cols: number }) => (
+export const TypeAndSpacing = ({ cols }: { cols: Columns }) => (
     <>
         <Cell
             col={1}
@@ -39,11 +40,11 @@ export const TypeAndSpacing = ({ cols }: { cols: number }) => (
             className="flex flex-col justify-center gap-2.5 px-4 py-3"
         >
             {TEXT_SIZES.map(({ token, size, className }) => (
-                <Specimen key={token} label={`${token} ${size}`}>
+                <TypeSample key={token} label={`${token} ${size}`}>
                     <span className={cn('min-w-0', className)}>PLACEHOLDER: specimen</span>
-                </Specimen>
+                </TypeSample>
             ))}
-            <Specimen label=".font-title">
+            <TypeSample label=".font-title">
                 <span
                     className={cn(
                         'font-title font-bold',
@@ -52,10 +53,10 @@ export const TypeAndSpacing = ({ cols }: { cols: number }) => (
                 >
                     {'{ PLACEHOLDER }'}
                 </span>
-            </Specimen>
-            <Specimen label="--font-mono">
+            </TypeSample>
+            <TypeSample label="--font-mono">
                 <code className="font-mono text-sm">{'<Cell stroke="t r b l" />'}</code>
-            </Specimen>
+            </TypeSample>
         </Cell>
 
         <Cell

@@ -11,11 +11,13 @@ const subscribe = (onChange: () => void) => {
     return () => queries.forEach((query) => query.removeEventListener('change', onChange));
 };
 
-const columns = () => {
+export type Columns = 3 | 5 | 9;
+
+const columns = (): Columns => {
     if (window.matchMedia(WIDE).matches) return 9;
     if (window.matchMedia(MEDIUM).matches) return 5;
     return 3;
 };
 
 /** How many cell columns the wide page grid has at the current viewport: 9, 5 or 3. */
-export const useColumns = () => useSyncExternalStore(subscribe, columns, () => 9);
+export const useColumns = () => useSyncExternalStore(subscribe, columns, (): Columns => 9);

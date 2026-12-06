@@ -3,21 +3,22 @@ import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-
 import { Cell, Grid } from '@/components/grid';
 import { PageNavigation } from '@/components/page-navigation';
 import { AccentDot, chipClassName, Placeholder } from '@/components/system/parts';
-import { ThemeToggle } from '@/components/top-right-block';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
+import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
-export type SectionLink = { id: string; name: string };
+export type SectionLink = { id: string; label: string };
 
 export const HEADER_ROWS = [0.5, 1, 1, 1];
 
-export const SystemHeader = ({ cols, sections }: { cols: number; sections: SectionLink[] }) => (
+export const SystemHeader = ({ cols, sections }: { cols: Columns; sections: SectionLink[] }) => (
     <Grid cols={cols} rows={HEADER_ROWS}>
         <PageNavigation
             col={1}
             row={1}
             links={[
-                ...sections.map((section) => ({ href: `#${section.id}`, label: section.name })),
+                ...sections.map((section) => ({ href: `#${section.id}`, label: section.label })),
                 { href: '/', label: '/' },
             ]}
         />
@@ -60,7 +61,7 @@ export const SystemHeader = ({ cols, sections }: { cols: number; sections: Secti
                             href={`#${section.id}`}
                             className="flex justify-between rounded-sm font-mono text-[13px] leading-5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
-                            <span>{section.name}</span>
+                            <span>{section.label}</span>
                             <span className="text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
                         </a>
                     ))}
@@ -71,7 +72,7 @@ export const SystemHeader = ({ cols, sections }: { cols: number; sections: Secti
 );
 
 /** Sets `data-accent` on the page, so every component below re-renders in that accent. */
-export const AccentPicker = () => {
+const AccentPicker = () => {
     const { primary, setAccent } = useTheme();
 
     return (

@@ -3,10 +3,11 @@ import { Fragment, type ReactNode } from 'react';
 import { Cell } from '@/components/grid';
 import { HoverHint } from '@/components/hover-hint';
 import { InstallCommand, Label, Placeholder } from '@/components/system/parts';
-import { ThemeIcons } from '@/components/top-right-block';
+import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
 import { useTheme } from '@/hooks/use-theme';
+import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
 type State = { label: string; specimen: ReactNode };
@@ -134,20 +135,24 @@ function ToggleSpecimen({ pressed = false, className }: { pressed?: boolean; cla
     );
 }
 
-export const componentRows = (cols: number) =>
-    cols === 9
-        ? [0.5, 0.5, ...SPECIMENS.flatMap(({ span }) => Array<number>(span * 2).fill(1))]
-        : [0.5, 0.5, ...SPECIMENS.flatMap(({ span }) => Array<number>(1 + span * 2).fill(1))];
+// Wide: a light and a dark strip beside the name. Narrow: the name on its own row, then the page's scheme only.
+const blockRows = ({ span }: Specimen, cols: Columns) => (cols === 9 ? span * 2 : 1 + span * 2);
+
+export const componentRows = (cols: Columns) => [
+    0.5,
+    0.5,
+    ...SPECIMENS.flatMap((specimen) => Array<number>(blockRows(specimen, cols)).fill(1)),
+];
 
 /** Each `ui/*` part in every state, side by side in both schemes on the wide grid. */
-export const ComponentSpecimens = ({ cols }: { cols: number }) => {
+export const ComponentSpecimens = ({ cols }: { cols: Columns }) => {
     const { isDark } = useTheme();
     const wide = cols === 9;
     let row = 3;
 
     return SPECIMENS.map((specimen) => {
         const start = row;
-        row += wide ? specimen.span * 2 : 1 + specimen.span * 2;
+        row += blockRows(specimen, cols);
 
         if (!wide) {
             return (

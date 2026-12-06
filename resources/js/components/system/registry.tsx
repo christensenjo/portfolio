@@ -1,10 +1,11 @@
 import { Cell } from '@/components/grid';
 import { InstallCommand, Label, Placeholder, REGISTRY_URL } from '@/components/system/parts';
+import type { Columns } from '@/hooks/use-columns';
 import { Badge } from '@/components/ui/badge';
 
 const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip', 'hover-hint'];
 
-const THEME_CARRIES = ['--cell', '--stroke', '--gridline', 'data-accent'];
+const THEME_TOKENS = ['--cell', '--stroke', '--gridline', 'data-accent'];
 
 // Items depend on each other as `@joel/...`, so a project needs the namespace before `shadcn add` can resolve them...
 const COMPONENTS_JSON = `"registries": {
@@ -12,12 +13,12 @@ const COMPONENTS_JSON = `"registries": {
 }`;
 
 // On the narrow grid commands wrap, so the item list stacks each name over its command and takes more rows...
-const listRows = (cols: number) => ({ 9: 2, 5: 3 })[cols] ?? 5;
+const listRows = (cols: Columns) => (cols === 9 ? 2 : cols === 5 ? 3 : 5);
 
-export const registryRows = (cols: number) =>
+export const registryRows = (cols: Columns) =>
     cols === 9 ? [0.5, 0.5, 1, 1, 1] : [0.5, 0.5, ...Array<number>(2 + listRows(cols) + 1).fill(1)];
 
-export const Registry = ({ cols }: { cols: number }) => {
+export const Registry = ({ cols }: { cols: Columns }) => {
     const wide = cols === 9;
     const jsonRow = wide ? 5 : 5 + listRows(cols);
 
@@ -39,7 +40,7 @@ export const Registry = ({ cols }: { cols: number }) => {
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                    {THEME_CARRIES.map((token) => (
+                    {THEME_TOKENS.map((token) => (
                         <Badge key={token} variant="subtle" className="font-mono text-xs">
                             {token}
                         </Badge>

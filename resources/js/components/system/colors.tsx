@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Cell } from '@/components/grid';
 import { Label } from '@/components/system/parts';
 import { useTheme } from '@/hooks/use-theme';
+import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
 const SEMANTIC = [
@@ -28,9 +29,9 @@ const SWATCHES = [
     ...BRAND.map((token) => ({ token, name: `--${token}` })),
 ];
 
-export const colorRows = (cols: number) => [0.5, 0.5, ...Array<number>(Math.ceil(SWATCHES.length / cols)).fill(1)];
+export const colorRows = (cols: Columns) => [0.5, 0.5, ...Array<number>(Math.ceil(SWATCHES.length / cols)).fill(1)];
 
-export const ColorSwatches = ({ cols }: { cols: number }) =>
+export const ColorSwatches = ({ cols }: { cols: Columns }) =>
     SWATCHES.map(({ token, name }, index) => (
         <Cell
             key={token}

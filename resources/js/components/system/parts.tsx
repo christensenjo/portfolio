@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 
 import { Cell } from '@/components/grid';
 import { Toggle } from '@/components/ui/toggle';
+import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
 export const REGISTRY_URL = 'https://joelchristensen.dev/r';
 
-export const installCommand = (item: string) => `npx shadcn add ${REGISTRY_URL}/${item}.json`;
+const installCommand = (item: string) => `npx shadcn add ${REGISTRY_URL}/${item}.json`;
 
 /** Copy Joel hasn't written yet: visible, and easy to find with a search for PLACEHOLDER. */
 export const Placeholder = ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -26,7 +27,7 @@ export const SectionHeading = ({
 }: {
     id: string;
     name: string;
-    cols: number;
+    cols: Columns;
     note: ReactNode;
 }) => (
     <Cell
