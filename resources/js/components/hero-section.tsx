@@ -1,16 +1,12 @@
 import { cn } from '@/lib/utils';
 
 type HeroSectionProps = {
-    cellSize?: number;
     className?: string;
 };
 
-export const HeroSection = ({ cellSize = 123, className }: HeroSectionProps) => {
+export const HeroSection = ({ className }: HeroSectionProps) => {
     return (
-        <div
-            className={cn('relative grid grid-cols-3 grid-rows-2', className)}
-            style={{ gridAutoRows: `${cellSize}px` }}
-        >
+        <div className={cn('relative grid grid-cols-3 grid-rows-2', className)}>
             <div className="col-start-1 row-start-1 -m-px flex flex-col items-center justify-between border-t-2 border-b-2 border-l-2 border-border bg-background p-3 pb-2">
                 <img
                     src="/images/profile.jpg"

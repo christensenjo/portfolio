@@ -6,7 +6,6 @@ type SocialLink = {
 };
 
 type FooterSectionProps = {
-    cellSize?: number;
     className?: string;
     socialLinks: SocialLink[];
 };
@@ -33,23 +32,20 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
     </svg>
 );
 
-export const FooterSection = ({ cellSize = 123, className, socialLinks }: FooterSectionProps) => {
-    const footerHeight = cellSize + Math.floor(cellSize * 0.35);
-    const svgAspectRatio = 400 / 177;
-
+export const FooterSection = ({ className, socialLinks }: FooterSectionProps) => {
     return (
         <footer
-            className={cn('w-full bg-foreground text-background', className)}
-            style={{ marginTop: `${cellSize * 2}px`, height: `${footerHeight}px` }}
+            className={cn(
+                'mt-[calc(var(--cell)*2)] h-[calc(var(--cell)+round(down,var(--cell)*0.35,1px))] w-full bg-foreground text-background',
+                className,
+            )}
         >
             {/* Content container - full width on mobile, constrained on sm+ */}
             <div className="mx-auto flex h-full w-full items-center justify-between pr-4 sm:max-w-3xl sm:px-6 lg:max-w-5xl xl:max-w-6xl">
                 {/* Logo area - full height */}
                 <div className="flex h-full items-center">
                     <svg
-                        className="text-primary"
-                        width={footerHeight * svgAspectRatio}
-                        height={footerHeight}
+                        className="aspect-[400/177] h-full w-auto text-primary"
                         viewBox="0 0 400 177"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"

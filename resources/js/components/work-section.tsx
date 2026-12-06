@@ -1,5 +1,4 @@
 import { cn } from '@/lib/utils';
-import { halfRows } from '@/lib/grid';
 
 type WorkItem = {
     name: string;
@@ -13,7 +12,6 @@ type SideProject = {
 };
 
 type WorkSectionProps = {
-    cellSize?: number;
     className?: string;
     workHistory: WorkItem[];
     sideProjects: SideProject[];
@@ -25,7 +23,6 @@ type WorkSectionProps = {
 };
 
 export const WorkSection = ({
-    cellSize = 123,
     className,
     workHistory,
     sideProjects,
@@ -34,23 +31,15 @@ export const WorkSection = ({
         company: "dunc'd on",
     },
 }: WorkSectionProps) => {
-    const { half, otherHalf } = halfRows(cellSize);
-
     return (
         <div className={cn('relative', className)}>
-            <div
-                className="-mx-px border-2 border-border bg-background"
-                style={{ height: `${half}px`, marginBottom: `${otherHalf}px` }}
-            >
+            <div className="-mx-px mb-cell-half-other h-cell-half border-2 border-border bg-background">
                 <div className="flex h-full flex-col justify-center px-3">
                     <h2 className="font-title text-xl font-bold text-balance">{'{ work }'}</h2>
                 </div>
             </div>
 
-            <div
-                className="relative -mx-px border-2 border-border bg-background"
-                style={{ height: `${cellSize * 2 + half}px`, marginBottom: `${otherHalf}px` }}
-            >
+            <div className="relative -mx-px mb-cell-half-other h-[calc(var(--cell)*2+var(--cell-half))] border-2 border-border bg-background">
                 <span className="font-title absolute top-2 right-3 text-base font-bold">showcase</span>
                 <div className="flex h-full flex-col items-center justify-center gap-4">
                     <p className="text-center text-sm">
@@ -75,7 +64,7 @@ export const WorkSection = ({
                 </div>
             </div>
 
-            <div className="relative grid grid-cols-3" style={{ gridTemplateRows: `repeat(3, ${cellSize}px)` }}>
+            <div className="relative grid grid-cols-3 grid-rows-[repeat(3,var(--cell))]">
                 <div className="col-start-1 row-start-1 -m-px border-2 border-r-0 border-b-0 border-border bg-background" />
                 <div className="col-start-2 row-start-1 -m-px border-2 border-b-0 border-l-0 border-border bg-background" />
                 <div className="col-start-1 row-start-2 -m-px border-2 border-t-0 border-r-0 bg-background" />
@@ -84,10 +73,7 @@ export const WorkSection = ({
                 <div className="col-start-2 row-start-3 -m-px border-2 border-t-0 border-r-0 border-border bg-background" />
                 <div className="col-start-3 row-start-3 -m-px border-2 border-t-2 border-l-0 bg-background" />
 
-                <div
-                    className="absolute top-0 left-0 p-4"
-                    style={{ width: `${cellSize * 2}px`, height: `${cellSize * 2}px` }}
-                >
+                <div className="absolute top-0 left-0 size-[calc(var(--cell)*2)] p-4">
                     <p className="mb-3 text-base">work history</p>
                     <ul className="space-y-1.5">
                         {workHistory.map((item) => (
@@ -110,10 +96,7 @@ export const WorkSection = ({
                     </ul>
                 </div>
 
-                <div
-                    className="absolute right-0 flex flex-col justify-center p-3 text-right"
-                    style={{ width: `${cellSize * 2}px`, height: `${cellSize * 2}px`, top: `${cellSize + half}px` }}
-                >
+                <div className="absolute top-[calc(var(--cell)+var(--cell-half))] right-0 flex size-[calc(var(--cell)*2)] flex-col justify-center p-3 text-right">
                     <p className="mb-3 text-base">side projects, etc</p>
                     <div className="grid grid-cols-2 grid-rows-2 gap-2" style={{ justifyItems: 'end' }}>
                         {sideProjects.slice(0, 4).map((project) => (

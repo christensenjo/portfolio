@@ -2,7 +2,8 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 
 type PrimaryOption = {
     name: 'vue' | 'laravel' | 'tailwind';
-    value: string;
+    // WebGL shaders can't read CSS variables, so the hex mirrors `--primary-<name>` in app.css.
+    hex: string;
 };
 
 type ThemeContextValue = {
@@ -12,9 +13,9 @@ type ThemeContextValue = {
 };
 
 const primaryOptions: PrimaryOption[] = [
-    { name: 'vue', value: 'var(--primary-vue)' },
-    { name: 'laravel', value: 'var(--primary-laravel)' },
-    { name: 'tailwind', value: 'var(--primary-tailwind)' },
+    { name: 'vue', hex: '#3fb27f' },
+    { name: 'laravel', hex: '#f23b2f' },
+    { name: 'tailwind', hex: '#36b7f0' },
 ];
 
 const getRandomPrimary = (): PrimaryOption => {
@@ -30,7 +31,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         const nextPrimary = getRandomPrimary();
         setPrimary(nextPrimary);
-        document.documentElement.style.setProperty('--primary', nextPrimary.value);
+        document.documentElement.dataset.accent = nextPrimary.name;
     }, []);
 
     useEffect(() => {
