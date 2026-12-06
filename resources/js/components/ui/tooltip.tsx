@@ -15,15 +15,14 @@ export const Tooltip = (props: ComponentProps<typeof TooltipRoot>) => <TooltipRo
 export const TooltipTrigger = ({ className, ...props }: Styled<ComponentProps<typeof TooltipTriggerPart>>) => (
     <TooltipTriggerPart
         className={cn(
-            'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none',
             className,
         )}
         {...props}
     />
 );
 
-// Fades and grows out of its trigger; with reduced motion it only fades, and a tooltip that opens at once
-// because another was just open (`data-instant`) skips the transition.
+// A tooltip that opens at once because another was just open (`data-instant`) skips the transition.
 export const TooltipContent = ({ className, ...props }: Styled<ComponentProps<typeof TooltipContentPart>>) => (
     <TooltipContentPart
         className={cn(
