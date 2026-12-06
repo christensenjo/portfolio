@@ -6,7 +6,7 @@ type WorkItem = {
     href?: string;
 };
 
-type SideProject = {
+export type SideProject = {
     name: string;
     href: string;
 };
