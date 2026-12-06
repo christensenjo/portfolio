@@ -55,7 +55,7 @@ export default function Home() {
                     <div className="centered-column">
                         <Grid cols={3} rows={[0.5, 1, 0.5, 0.5, 1, 1, 1, 1]}>
                             <PageNavigation
-                                data-morph="nav"
+                                data-job-part="nav"
                                 col={1}
                                 row={1}
                                 links={[

@@ -3,8 +3,8 @@ import { router } from '@inertiajs/react';
 import type { Job } from '@/types';
 
 // A job row on the homepage and the title cell of /work/{slug} are one element in two places: a View Transition
-// morphs between them. Elements opt in with `data-morph="frame|name|role|content|nav"`; homepage rows also carry
-// `data-morph-job`, so only the clicked row is named. Names exist only while a morph runs, so every other view
+// morphs between them. Elements opt in with `data-job-part="frame|name|role|content|nav"`; homepage rows also carry
+// `data-job-slug`, so only the clicked row is named. Names exist only while a morph runs, so every other view
 // transition (the theme toggle) still only sees `root`.
 
 type Direction = 'open' | 'close';
@@ -18,20 +18,20 @@ const inViewport = (element: Element) => {
     return bottom > 0 && top < window.innerHeight;
 };
 
-const morphParts = () => document.querySelectorAll<HTMLElement>('[data-morph]');
+const morphParts = () => document.querySelectorAll<HTMLElement>('[data-job-part]');
 
 /** Names the morph's parts for `slug`, and reports whether the `<?` cell was named (only when it's on screen). */
 const nameParts = (slug: string, includeNav: boolean) => {
     let navNamed = false;
 
     morphParts().forEach((element) => {
-        const { morph, morphJob } = element.dataset;
-        if (morphJob !== undefined && morphJob !== slug) return;
-        if (morph === 'nav') {
+        const { jobPart: part, jobSlug: partSlug } = element.dataset;
+        if (partSlug !== undefined && partSlug !== slug) return;
+        if (part === 'nav') {
             if (!includeNav || !inViewport(element)) return;
             navNamed = true;
         }
-        element.style.viewTransitionName = `job-${morph}`;
+        element.style.viewTransitionName = `job-${part}`;
     });
 
     return navNamed;
@@ -70,6 +70,8 @@ const morph = (slug: string, direction: Direction, navigate: () => void, settle?
     }
 
     const root = document.documentElement;
+    // A passions reveal in flight would otherwise lend its named layers (detail cell, footer) to these snapshots.
+    delete root.dataset.morph;
     if (running) {
         running.transition.skipTransition();
         root.classList.remove(...running.classes);
@@ -100,9 +102,19 @@ const morph = (slug: string, direction: Direction, navigate: () => void, settle?
 // The browser's back and forward buttons come through popstate, which Inertia answers by swapping pages with no
 // transition. Between the homepage and a job, hold Inertia's handler back until the old state is captured.
 let currentPath = typeof window === 'undefined' ? '/' : window.location.pathname;
-let homeScrollY = 0;
+// The homepage scroll when a job opened, or null when this document never left the homepage for a job.
+let homeScrollY: number | null = null;
 let openedFromHome = false;
 let replaying = false;
+
+// Inertia restores the scroll on the next frame, after the new state is captured, and from a position it saves
+// 100ms after scrolling stops; a quick scroll-and-click leaves it stale. Set it now, then again after Inertia's.
+const restoreHomeScroll = () => {
+    const y = homeScrollY;
+    if (y === null) return;
+    window.scrollTo(0, y);
+    window.requestAnimationFrame(() => window.scrollTo(0, y));
+};
 
 const onPopstate = (event: PopStateEvent) => {
     const from = currentPath;
@@ -127,8 +139,7 @@ const onPopstate = (event: PopStateEvent) => {
         homeScrollY = window.scrollY;
         morph(toSlug, 'open', replay);
     } else {
-        // Inertia restores the scroll position on the next frame, after the new state would be captured.
-        morph(fromSlug!, 'close', replay, () => window.scrollTo(0, homeScrollY));
+        morph(fromSlug!, 'close', replay, restoreHomeScroll);
     }
 };
 
@@ -177,7 +188,7 @@ export const closeJob = (slug: string) => {
         'close',
         () => router.visit('/'),
         () => {
-            const row = document.querySelector(`[data-morph="frame"][data-morph-job="${CSS.escape(slug)}"]`);
+            const row = document.querySelector(`[data-job-part="frame"][data-job-slug="${CSS.escape(slug)}"]`);
             if (!row) return;
             const { top, height } = row.getBoundingClientRect();
             window.scrollTo(0, Math.max(0, window.scrollY + top + height / 2 - window.innerHeight / 2));

@@ -49,13 +49,13 @@ type GridProps = (Placement | { [K in keyof Placement]?: never }) & {
     className?: string;
     children?: ReactNode;
     /** Marks the grid as part of the job morph (see `lib/job-morph.ts`). */
-    'data-morph'?: string;
+    'data-job-part'?: string;
 };
 
 /** A grid in cell units. Give it a placement when it nests inside another grid. */
-export const Grid = ({ cols, rows, className, children, 'data-morph': morph, ...placement }: GridProps) => (
+export const Grid = ({ cols, rows, className, children, 'data-job-part': morph, ...placement }: GridProps) => (
     <div
-        data-morph={morph}
+        data-job-part={morph}
         className={cn('relative grid', className)}
         style={{
             ...(placement.col !== undefined ? placementStyle(placement) : {}),
@@ -87,16 +87,24 @@ type CellProps = Placement & {
     children?: ReactNode;
     ref?: Ref<HTMLDivElement>;
     /** Marks the cell as part of the job morph (see `lib/job-morph.ts`). */
-    'data-morph'?: string;
+    'data-job-part'?: string;
 };
 
-export const Cell = ({ stroke, surface, className, children, ref, 'data-morph': morph, ...placement }: CellProps) => {
+export const Cell = ({
+    stroke,
+    surface,
+    className,
+    children,
+    ref,
+    'data-job-part': morph,
+    ...placement
+}: CellProps) => {
     const sides = stroke ? (stroke.split(' ') as Side[]) : [];
 
     return (
         <div
             ref={ref}
-            data-morph={morph}
+            data-job-part={morph}
             className={cn(
                 sides.length > 0 && '-m-[calc(var(--stroke)/2)] border-border',
                 sides.map((side) => STROKE_SIDES[side]),

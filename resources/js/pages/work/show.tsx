@@ -83,7 +83,7 @@ export default function Show({ job }: { job: Job }) {
                     <div className="centered-column">
                         <Grid cols={3} rows={[0.5, 1, 1, contentRows]}>
                             <PageNavigation
-                                data-morph="nav"
+                                data-job-part="nav"
                                 col={1}
                                 row={1}
                                 links={[
@@ -108,7 +108,7 @@ export default function Show({ job }: { job: Job }) {
                             </Cell>
 
                             <Cell
-                                data-morph="frame"
+                                data-job-part="frame"
                                 col={1}
                                 row={3}
                                 colSpan={3}
@@ -118,12 +118,12 @@ export default function Show({ job }: { job: Job }) {
                             >
                                 <h1>
                                     <span className="block text-base leading-6">
-                                        <span data-morph="role" className="inline-block">
+                                        <span data-job-part="role" className="inline-block">
                                             {job.role} <span className="text-muted-foreground">@</span>
                                         </span>{' '}
                                     </span>
                                     <span
-                                        data-morph="name"
+                                        data-job-part="name"
                                         className="inline-block pr-1 font-title text-[30px] leading-[34px] font-bold"
                                     >
                                         {job.name}
@@ -145,7 +145,7 @@ export default function Show({ job }: { job: Job }) {
                                 </div>
                             </Cell>
 
-                            <Grid data-morph="content" col={1} row={4} colSpan={3} cols={3} rows={rows}>
+                            <Grid data-job-part="content" col={1} row={4} colSpan={3} cols={3} rows={rows}>
                                 <Cell
                                     col={1}
                                     row={1}

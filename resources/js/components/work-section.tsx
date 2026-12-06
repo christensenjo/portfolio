@@ -85,18 +85,18 @@ export const WorkSection = ({
                                         onClick={(event) => morphOnPlainClick(event, job)}
                                     />
                                 }
-                                data-morph="frame"
-                                data-morph-job={job.slug}
+                                data-job-part="frame"
+                                data-job-slug={job.slug}
                                 className="group relative z-10 flex items-baseline justify-between gap-2 text-base after:absolute after:-inset-x-1 after:-inset-y-[3px] after:content-['']"
                             >
                                 <span
-                                    data-morph="name"
-                                    data-morph-job={job.slug}
+                                    data-job-part="name"
+                                    data-job-slug={job.slug}
                                     className="inline-block font-bold transition-colors group-hover:text-primary group-focus-visible:text-primary"
                                 >
                                     {job.name}
                                 </span>
-                                <span data-morph="role" data-morph-job={job.slug} className="inline-block text-sm">
+                                <span data-job-part="role" data-job-slug={job.slug} className="inline-block text-sm">
                                     {job.role}
                                 </span>
                             </HoverHint>
