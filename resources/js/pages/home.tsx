@@ -6,6 +6,7 @@ import { Grid, Gridlines } from '@/components/grid';
 import { HeroSection } from '@/components/hero-section';
 import { HeroVisual } from '@/components/hero-visual';
 import { MediaSection } from '@/components/media-section';
+import { NowPlaying } from '@/components/now-playing';
 import { PageNavigation } from '@/components/page-navigation';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
@@ -45,7 +46,7 @@ export default function Home() {
 
                 <main id="main-content" className="relative z-10">
                     <div className="centered-column">
-                        <Grid cols={3} rows={[0.5, 1, 1, 1, 1, 1, 1]}>
+                        <Grid cols={3} rows={[0.5, 1, 0.5, 0.5, 1, 1, 1, 1]}>
                             <PageNavigation
                                 col={1}
                                 row={1}
@@ -55,8 +56,9 @@ export default function Home() {
                                 ]}
                             />
                             <TopRightBlock col={3} row={1} rowSpan={2} socialLinks={SOCIAL_LINKS} />
-                            <HeroSection col={1} row={4} colSpan={3} rowSpan={2} />
-                            <HeroVisual col={1} row={6} colSpan={3} rowSpan={2} />
+                            <NowPlaying col={2} row={4} colSpan={2} />
+                            <HeroSection col={1} row={5} colSpan={3} rowSpan={2} />
+                            <HeroVisual col={1} row={7} colSpan={3} rowSpan={2} />
                         </Grid>
 
                         <div className="h-cell" />
