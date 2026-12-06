@@ -3,9 +3,12 @@ name = "health catalyst"
 role = "intern"
 href = "https://www.healthcatalyst.com/"
 order = 4
-summary = "PLACEHOLDER: Joel writes a one-line summary of this role. It becomes the page description and social preview text."
+start = "2022-05"
+end = "2022-08"
+stack = ["C#", "Azure Functions", "Azure DevOps", "SQL"]
+letter = true
+summary = "cloud/software intern at health catalyst, a healthcare data company, on a near-real-time data ingestion team during summer 2022"
 +++
 
-<!-- PLACEHOLDER: Joel writes this page. Everything below is stand-in text. -->
-
-**Placeholder.** Joel will write about this role: the work, the stack, and the lessons.
+- developed an azure function app (lambda) for graph-based ingestion of streaming data
+- full participant in software development lifecycle in a team of senior engineers, taking on the same user stories

@@ -38,14 +38,16 @@ pub fn configure() -> ApplicationBuilder {
                     .title(name)
                     .title_template(format!("%s | {name}"))
                     .description(
-                        "Joel Christensen - Full-stack developer specializing in Laravel, Typescript, and modern web technologies.",
+                        "Full-Stack Software Engineer building primestats.net and more",
                     )
                     .og_type(OgType::Website)
                     .og_site_name(name)
                     .og_image(
                         OgImage::new("/images/og-image.jpg")
                             .size(1200, 630)
-                            .alt("Joel Christensen - Full-stack Developer"),
+                            .alt(
+                                "joel christensen's portfolio card: the \"joel\" wordmark, a photo of joel, and the line \"Full Stack Software Engineer - joelchristensen.dev\" on a green background",
+                            ),
                     )
                     .twitter_card(TwitterCard::SummaryLargeImage)
                     .twitter_site("@dataSaysJoel")
