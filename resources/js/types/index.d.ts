@@ -49,3 +49,19 @@ export interface Review {
     published: string;
     date: string;
 }
+
+/** A track from Joel's Spotify top tracks; `art` is a small album cover, when Spotify has one. */
+export interface TopTrack {
+    id: string;
+    name: string;
+    artists: string[];
+    url: string;
+    art: string | null;
+}
+
+/** Joel's Spotify top tracks and artists of the last four weeks, with his profile URL. */
+export interface TopItems {
+    profile: string;
+    tracks: TopTrack[];
+    artists: { name: string; url: string }[];
+}
