@@ -20,7 +20,7 @@ export default function Show({ job }: { job: Job }) {
                         rel="noopener noreferrer"
                         className="transition-colors hover:text-primary"
                     >
-                        {new URL(job.href).host}
+                        {job.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                     </a>
                 </p>
             </header>
