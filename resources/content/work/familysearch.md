@@ -7,8 +7,8 @@ start = "2021-05"
 end = "2021-08"
 stack = ["Java", "Spring Boot", "AWS"]
 letter = true
-summary = "PLACEHOLDER: Joel writes a one-line summary of this role. It becomes the page description and social preview text."
+summary = "backend software intern at familysearch, where i contributed to production features and improved internal tooling in java during summer 2021"
 +++
 
 - worked in a team practicing agile techniques to develop java spring boot web apps
-- created an in-house command line tool for data ingestion
+- improved an in-house command line tool for data ingestion

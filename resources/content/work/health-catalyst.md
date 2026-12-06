@@ -7,7 +7,7 @@ start = "2022-05"
 end = "2022-08"
 stack = ["C#", "Azure Functions", "Azure DevOps", "SQL"]
 letter = true
-summary = "PLACEHOLDER: Joel writes a one-line summary of this role. It becomes the page description and social preview text."
+summary = "cloud/software intern at health catalyst, a healthcare data company, on a near-real-time data ingestion team during summer 2022"
 +++
 
 - developed an azure function app (lambda) for graph-based ingestion of streaming data
