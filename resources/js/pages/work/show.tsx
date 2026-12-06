@@ -8,7 +8,7 @@ import { Seo } from '@/components/seo';
 import { Badge } from '@/components/ui/badge';
 import { useSnappedRows } from '@/hooks/use-snapped-rows';
 import { closeJob, isPlainClick } from '@/lib/job-morph';
-import { SITE_EMAIL, SOCIAL_LINKS } from '@/lib/site-links';
+import { SITE_EMAIL, SOCIAL_LINKS } from '@/lib/social-links';
 import type { Job } from '@/types';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
