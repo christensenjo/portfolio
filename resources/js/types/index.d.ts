@@ -32,3 +32,14 @@ export interface Job {
     letter: boolean;
     body: string;
 }
+
+/** A review from Joel's Letterboxd RSS feed; `text` is plain text and `date` is relative, such as "2 days ago". */
+export interface Review {
+    title: string;
+    year: number | null;
+    rating: number | null;
+    text: string;
+    url: string;
+    published: string;
+    date: string;
+}

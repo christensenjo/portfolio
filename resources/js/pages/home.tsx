@@ -5,11 +5,12 @@ import { FooterSection } from '@/components/footer-section';
 import { Grid, Gridlines } from '@/components/grid';
 import { HeroSection } from '@/components/hero-section';
 import { HeroVisual } from '@/components/hero-visual';
+import { MediaSection } from '@/components/media-section';
 import { PageNavigation } from '@/components/page-navigation';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
-import type { Job } from '@/types';
+import type { Job, Review } from '@/types';
 
 const SIDE_PROJECTS = [
     { name: 'nba shot viz', href: 'https://github.com/christensenjo/NBA-Shot-Data-Visualizer' },
@@ -26,14 +27,14 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Home() {
-    const { appUrl, jobs } = usePage<{ appUrl: string; jobs: Job[] }>().props;
+    const { appUrl, jobs, reviews } = usePage<{ appUrl: string; jobs: Job[]; reviews?: Review[] }>().props;
 
     return (
         <>
             <Seo title="" image={`${appUrl}/images/og-image.jpg`} type="website" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
-                <Gridlines rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} />
+                <Gridlines rows={34} extendedRows={[1, 7, 8, 15, 16, 22, 23, 32]} />
 
                 <a
                     href="#main-content"
@@ -68,6 +69,12 @@ export default function Home() {
 
                         <section id="moreaboutme" className="scroll-mt-16" aria-label="More about me">
                             <AboutSection />
+                        </section>
+
+                        <div className="h-cell" />
+
+                        <section id="media" className="scroll-mt-16" aria-label="PLACEHOLDER: media">
+                            <MediaSection reviews={reviews} />
                         </section>
                     </div>
 
