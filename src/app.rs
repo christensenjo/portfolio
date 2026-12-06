@@ -1,5 +1,6 @@
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Head, OgImage, OgType, TwitterCard};
 use laravel::inertia;
 
 use crate::http::middleware::{ALIAS_HOSTS, HandleInertiaRequests, redirect_alias_hosts};
@@ -27,6 +28,29 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_services(|app| {
             app.social().extend(spotify::PROVIDER, |_| spotify::Driver);
+        })
+        .with_head(|head, config| {
+            let name = &config.app.name;
+
+            // Open Graph and Twitter titles and descriptions are left to fall back to each page's own...
+            head.defaults(
+                Head::new()
+                    .title(name)
+                    .title_template(format!("%s | {name}"))
+                    .description(
+                        "Joel Christensen - Full-stack developer specializing in Laravel, Typescript, and modern web technologies.",
+                    )
+                    .og_type(OgType::Website)
+                    .og_site_name(name)
+                    .og_image(
+                        OgImage::new("/images/og-image.jpg")
+                            .size(1200, 630)
+                            .alt("Joel Christensen - Full-stack Developer"),
+                    )
+                    .twitter_card(TwitterCard::SummaryLargeImage)
+                    .twitter_site("@dataSaysJoel")
+                    .twitter_creator("@dataSaysJoel"),
+            );
         })
 }
 
