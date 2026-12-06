@@ -3,42 +3,25 @@ import { cn } from '@/lib/utils';
 import { CursorTrail, Dither, Shader, SimplexNoise, SolidColor } from 'shaders/react';
 
 type HeroVisualProps = {
-    cellSize?: number;
     className?: string;
 };
 
-const PRIMARY_HEX_MAP: Record<string, string> = {
-    vue: '#3fb27f',
-    laravel: '#f23b2f',
-    tailwind: '#36b7f0',
-};
-
-export const HeroVisual = ({ cellSize = 123, className }: HeroVisualProps) => {
+export const HeroVisual = ({ className }: HeroVisualProps) => {
     const { primary } = useTheme();
-    const primaryHex = PRIMARY_HEX_MAP[primary.name] ?? PRIMARY_HEX_MAP.vue;
 
     return (
-        <div
-            className={cn('relative grid grid-cols-3 grid-rows-2', className)}
-            style={{ gridAutoRows: `${cellSize}px` }}
-        >
+        <div className={cn('relative grid grid-cols-3 grid-rows-2', className)}>
             <div
                 key={primary.name}
                 className="pointer-events-none absolute inset-0"
                 style={{
-                    clipPath: `polygon(
-                        0 0,
-                        ${cellSize}px 0,
-                        ${cellSize}px ${cellSize}px,
-                        ${cellSize * 3}px ${cellSize}px,
-                        ${cellSize * 3}px ${cellSize * 2}px,
-                        0 ${cellSize * 2}px
-                    )`,
+                    clipPath:
+                        'polygon(0 0, var(--cell) 0, var(--cell) var(--cell), 100% var(--cell), 100% 100%, 0 100%)',
                 }}
             >
                 <Shader className="size-full">
                     <SolidColor color="#f1f9fe" />
-                    <Dither blendMode="multiply" colorA={primaryHex} colorB="#ffffff00" pixelSize={4} threshold={0}>
+                    <Dither blendMode="multiply" colorA={primary.hex} colorB="#ffffff00" pixelSize={4} threshold={0}>
                         <CursorTrail
                             colorA="#00aaff"
                             colorB="#ff00aa"
