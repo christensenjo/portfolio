@@ -166,3 +166,44 @@
 ::view-transition-new(root) {
     z-index: 9999;
 }
+
+/* Passions reveal: the detail cell and the footer are only named while it runs (see `morph` in passions.tsx). */
+:root[data-morph='passions'] .passion-detail {
+    view-transition-name: passion-detail;
+}
+
+:root[data-morph='passions'] footer {
+    view-transition-name: site-footer;
+}
+
+::view-transition-group(passion-detail),
+::view-transition-group(site-footer) {
+    animation-duration: 400ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-group(passion-detail) {
+    overflow: clip;
+}
+
+/* Switching passions resizes the cell; keep both snapshots top-anchored instead of stretched. */
+::view-transition-old(passion-detail),
+::view-transition-new(passion-detail) {
+    height: 100%;
+    object-fit: none;
+    object-position: top;
+}
+
+::view-transition-new(passion-detail):only-child {
+    animation: passion-reveal 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(passion-detail):only-child {
+    animation: passion-reveal 320ms cubic-bezier(0.16, 1, 0.3, 1) reverse;
+}
+
+@keyframes passion-reveal {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+}

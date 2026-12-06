@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 import { AboutSection } from '@/components/about-section';
 import { FooterSection } from '@/components/footer-section';
@@ -8,6 +9,7 @@ import { HeroVisual } from '@/components/hero-visual';
 import { MediaSection } from '@/components/media-section';
 import { NowPlaying } from '@/components/now-playing';
 import { PageNavigation } from '@/components/page-navigation';
+import { aboutTrailingRows, type PassionId } from '@/components/passions';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
@@ -29,13 +31,19 @@ const SOCIAL_LINKS = [
 
 export default function Home() {
     const { appUrl, jobs, reviews } = usePage<{ appUrl: string; jobs: Job[]; reviews?: Review[] }>().props;
+    const [openPassion, setOpenPassion] = useState<PassionId | null>(null);
+    // An open passion replaces the about section's trailing half-row with its detail cell.
+    const aboutGrowth = aboutTrailingRows(openPassion) - 0.5;
 
     return (
         <>
             <Seo title="" image={`${appUrl}/images/og-image.jpg`} type="website" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
-                <Gridlines rows={34} extendedRows={[1, 7, 8, 15, 16, 22, 23, 32]} />
+                <Gridlines
+                    rows={34 + aboutGrowth}
+                    extendedRows={[1, 7, 8, 15, 16, 22 + aboutGrowth, 23 + aboutGrowth, 32 + aboutGrowth]}
+                />
 
                 <a
                     href="#main-content"
@@ -70,7 +78,11 @@ export default function Home() {
                         <div className="h-cell" />
 
                         <section id="moreaboutme" className="scroll-mt-16" aria-label="More about me">
-                            <AboutSection />
+                            <AboutSection
+                                openPassion={openPassion}
+                                onOpenPassionChange={setOpenPassion}
+                                sideProjects={SIDE_PROJECTS}
+                            />
                         </section>
 
                         <div className="h-cell" />
