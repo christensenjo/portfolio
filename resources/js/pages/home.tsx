@@ -13,7 +13,7 @@ import { aboutTrailingRows, type PassionId } from '@/components/passions';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
-import type { Job, Review } from '@/types';
+import type { Job, Review, TopItems } from '@/types';
 
 const SIDE_PROJECTS = [
     { name: 'nba shot viz', href: 'https://github.com/christensenjo/NBA-Shot-Data-Visualizer' },
@@ -30,7 +30,12 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Home() {
-    const { appUrl, jobs, reviews } = usePage<{ appUrl: string; jobs: Job[]; reviews?: Review[] }>().props;
+    const { appUrl, jobs, reviews, spotify } = usePage<{
+        appUrl: string;
+        jobs: Job[];
+        reviews?: Review[];
+        spotify?: TopItems | null;
+    }>().props;
     const [openPassion, setOpenPassion] = useState<PassionId | null>(null);
     // An open passion replaces the about section's trailing half-row with its detail cell.
     const aboutGrowth = aboutTrailingRows(openPassion) - 0.5;
@@ -88,7 +93,7 @@ export default function Home() {
                         <div className="h-cell" />
 
                         <section id="media" className="scroll-mt-16" aria-label="PLACEHOLDER: media">
-                            <MediaSection reviews={reviews} />
+                            <MediaSection reviews={reviews} spotify={spotify} />
                         </section>
                     </div>
 
