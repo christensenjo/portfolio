@@ -29,7 +29,7 @@ Laravel Herd also provides a `laravel` command (the PHP installer). The Laravel 
 - Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`
-- Run frontend tests: `npm test` (Vitest through Vite Plus; specs sit next to the component as `*.test.tsx`)
+- Run frontend tests: `npm test` (Vitest through Vite Plus with its own `vitest.config.ts`; specs sit next to the component as `*.test.tsx`)
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
