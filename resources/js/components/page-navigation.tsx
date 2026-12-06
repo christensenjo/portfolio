@@ -43,7 +43,13 @@ export const PageNavigation = ({ links, ...placement }: PageNavigationProps) => 
                         >
                             {'<?'}
                         </NavigationMenuTrigger>
-                        <NavigationMenuContent anchor={cell} side="bottom" align="start" sideOffset={8}>
+                        <NavigationMenuContent
+                            anchor={cell}
+                            side="bottom"
+                            align="start"
+                            sideOffset={8}
+                            className="w-48 p-3 text-sm"
+                        >
                             <ul className="grid gap-2">
                                 {links.map((link) => (
                                     <li key={link.href}>

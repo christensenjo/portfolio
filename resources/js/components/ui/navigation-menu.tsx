@@ -13,13 +13,15 @@ import { cn } from '@/lib/utils';
 // UI SDK also accepts a function of state for `className`; these parts take a string so `cn` can merge it.
 type Styled<P> = Omit<P, 'className'> & { className?: string };
 
-export const NavigationMenu = (props: ComponentProps<typeof NavigationMenuRoot>) => <NavigationMenuRoot {...props} />;
+export const NavigationMenu = (props: Styled<ComponentProps<typeof NavigationMenuRoot>>) => (
+    <NavigationMenuRoot {...props} />
+);
 
 export const NavigationMenuList = ({ className, ...props }: Styled<ComponentProps<typeof NavigationMenuListPart>>) => (
     <NavigationMenuListPart className={cn('flex', className)} {...props} />
 );
 
-export const NavigationMenuItem = (props: ComponentProps<typeof NavigationMenuItemPart>) => (
+export const NavigationMenuItem = (props: Styled<ComponentProps<typeof NavigationMenuItemPart>>) => (
     <NavigationMenuItemPart {...props} />
 );
 
@@ -41,10 +43,7 @@ export const NavigationMenuContent = ({
     ...props
 }: Styled<ComponentProps<typeof NavigationMenuContentPart>>) => (
     <NavigationMenuContentPart
-        className={cn(
-            'w-48 border-(length:--stroke) border-border bg-background p-3 text-sm text-foreground',
-            className,
-        )}
+        className={cn('border-(length:--stroke) border-border bg-background text-foreground', className)}
         {...props}
     />
 );
