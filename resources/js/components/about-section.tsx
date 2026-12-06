@@ -1,8 +1,6 @@
 import { cn } from '@/lib/utils';
-import { halfRows } from '@/lib/grid';
 
 type AboutSectionProps = {
-    cellSize?: number;
     className?: string;
 };
 
@@ -80,19 +78,14 @@ const PassionsIcon = ({ className = 'size-5' }: { className?: string }) => (
     </svg>
 );
 
-export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) => {
-    const { half, otherHalf } = halfRows(cellSize);
-
+export const AboutSection = ({ className }: AboutSectionProps) => {
     return (
         <div className={cn('relative', className)}>
-            <div
-                className="-mx-px flex flex-col justify-center border-2 border-border bg-background px-3"
-                style={{ height: `${half}px`, marginBottom: `${otherHalf}px` }}
-            >
+            <div className="-mx-px mb-cell-half-other flex h-cell-half flex-col justify-center border-2 border-border bg-background px-3">
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
             </div>
 
-            <div className="grid grid-cols-3" style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${half}px` }}>
+            <div className="mb-cell-half grid grid-cols-3 grid-rows-[var(--cell)]">
                 <div className="col-start-1" />
                 <div className="col-span-2 grid grid-cols-2">
                     <div className="relative -m-px border-2 border-r-0 border-border bg-background">
@@ -102,20 +95,14 @@ export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) =
                     </div>
                     <div className="-m-px border-2 border-l-0 border-border bg-background" />
                 </div>
-                <div
-                    className="absolute right-3 flex flex-col justify-center text-right text-base leading-snug"
-                    style={{ top: `${cellSize}px`, width: `${cellSize * 2 - 24}px`, height: `${cellSize}px` }}
-                >
+                <div className="absolute top-cell right-3 flex h-cell w-[calc(var(--cell)*2-24px)] flex-col justify-center text-right text-base leading-snug">
                     <p>utah state university</p>
                     <p>BS computer science 2022</p>
                     <p>magna cum laude</p>
                 </div>
             </div>
 
-            <div
-                className="grid grid-cols-3"
-                style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${otherHalf}px` }}
-            >
+            <div className="mb-cell-half-other grid grid-cols-3 grid-rows-[var(--cell)]">
                 <div className="relative col-span-2 grid grid-cols-2">
                     <div className="-m-px border-2 border-r-0 border-border bg-background" />
                     <div className="relative -m-px border-2 border-l-0 border-border bg-background">
@@ -131,10 +118,7 @@ export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) =
                 <div className="col-start-3" />
             </div>
 
-            <div
-                className="grid grid-cols-3"
-                style={{ gridTemplateRows: `${half}px ${cellSize}px`, marginBottom: `${otherHalf}px` }}
-            >
+            <div className="mb-cell-half-other grid grid-cols-3 grid-rows-[var(--cell-half)_var(--cell)]">
                 <div className="col-start-1 row-span-2" />
                 <div className="relative col-span-2 row-span-2 grid grid-cols-2 grid-rows-2">
                     <div className="relative -m-px border-2 border-r-0 border-b-0 border-border bg-background">

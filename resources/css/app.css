@@ -5,50 +5,16 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@theme {
-    --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
-}
-
 @theme inline {
     --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
     --font-mono: Fira Code, monospace;
     --font-serif: Georgia, serif;
-    --radius: 0.35rem;
-    --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
-    --tracking-tight: calc(var(--tracking-normal) - 0.025em);
-    --tracking-wide: calc(var(--tracking-normal) + 0.025em);
-    --tracking-wider: calc(var(--tracking-normal) + 0.05em);
-    --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-    --tracking-normal: var(--tracking-normal);
-    --shadow-2xl: var(--shadow-2xl);
-    --shadow-xl: var(--shadow-xl);
-    --shadow-lg: var(--shadow-lg);
-    --shadow-md: var(--shadow-md);
-    --shadow: var(--shadow);
-    --shadow-sm: var(--shadow-sm);
-    --shadow-xs: var(--shadow-xs);
-    --shadow-2xs: var(--shadow-2xs);
-    --spacing: var(--spacing);
-    --letter-spacing: var(--letter-spacing);
-    --shadow-offset-y: var(--shadow-offset-y);
-    --shadow-offset-x: var(--shadow-offset-x);
-    --shadow-spread: var(--shadow-spread);
-    --shadow-blur: var(--shadow-blur);
-    --shadow-opacity: var(--shadow-opacity);
-    --color-shadow-color: var(--shadow-color);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
+    --shadow-lg: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 4px 6px -1px hsl(0 0% 20% / 0.15);
+    --shadow-xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 8px 10px -1px hsl(0 0% 20% / 0.15);
+    --spacing-cell: var(--cell);
+    --spacing-cell-half: var(--cell-half);
+    --spacing-cell-half-other: var(--cell-half-other);
+    --color-gridline: var(--gridline);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -89,6 +55,9 @@
     --primary-laravel: #f23b2f;
     --primary-tailwind: #36b7f0;
 
+    --cell: 123px;
+    --stroke: 2px;
+
     --background: var(--base);
     --foreground: var(--dark);
     --card: var(--base);
@@ -108,41 +77,8 @@
     --border: var(--dark);
     --input: var(--base-muted);
     --ring: var(--dark-muted-hex);
-    --chart-1: var(--primary-vue);
-    --chart-2: var(--primary-laravel);
-    --chart-3: var(--primary-tailwind);
-    --chart-4: var(--dark);
-    --chart-5: var(--base-muted-hex);
+    --gridline: var(--dark-muted);
     --radius: 0.35rem;
-    --sidebar: var(--base);
-    --sidebar-foreground: var(--dark);
-    --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: var(--dark);
-    --sidebar-accent: var(--base-muted);
-    --sidebar-accent-foreground: var(--dark);
-    --sidebar-border: var(--base-muted);
-    --sidebar-ring: var(--dark-muted-hex);
-    --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
-    --font-serif: Georgia, serif;
-    --font-mono: Fira Code, monospace;
-    --shadow-color: hsl(0 0% 20% / 0.1);
-    --shadow-opacity: 0.15;
-    --shadow-blur: 0px;
-    --shadow-spread: 0px;
-    --shadow-offset-x: 0px;
-    --shadow-offset-y: 2px;
-    --letter-spacing: 0em;
-    --spacing: 0.25rem;
-    --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 20% / 0.07);
-    --shadow-xs: 0px 2px 0px 0px hsl(0 0% 20% / 0.07);
-    --shadow-sm: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 1px 2px -1px hsl(0 0% 20% / 0.15);
-    --shadow: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 1px 2px -1px hsl(0 0% 20% / 0.15);
-    --shadow-md: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 2px 4px -1px hsl(0 0% 20% / 0.15);
-    --shadow-lg: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 4px 6px -1px hsl(0 0% 20% / 0.15);
-    --shadow-xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 8px 10px -1px hsl(0 0% 20% / 0.15);
-    --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.38);
-    --tracking-normal: 0em;
-    --gridline-color: var(--dark-muted);
 }
 
 .dark {
@@ -153,59 +89,46 @@
     --card-foreground: var(--base);
     --popover: var(--dark);
     --popover-foreground: var(--base);
-    --primary: var(--primary-vue);
-    --primary-foreground: var(--dark);
     --secondary: var(--dark-muted);
     --secondary-foreground: var(--base);
     --muted: var(--dark-muted);
     --muted-foreground: var(--base-muted-hex);
     --accent: var(--dark-muted);
     --accent-foreground: var(--base);
-    --destructive: var(--primary-laravel);
-    --destructive-foreground: var(--dark);
     --border: var(--base);
     --input: var(--dark-muted);
     --ring: var(--base-muted-hex);
-    --chart-1: var(--primary-vue);
-    --chart-2: var(--primary-laravel);
-    --chart-3: var(--primary-tailwind);
-    --chart-4: var(--base);
-    --chart-5: var(--dark-muted-hex);
-    --radius: 0.35rem;
-    --sidebar: var(--dark);
-    --sidebar-foreground: var(--base);
-    --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: var(--dark);
-    --sidebar-accent: var(--dark-muted);
-    --sidebar-accent-foreground: var(--base);
-    --sidebar-border: var(--dark-muted);
-    --sidebar-ring: var(--base-muted-hex);
-    --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
-    --font-serif: Georgia, serif;
-    --font-mono: Fira Code, monospace;
-    --shadow-color: hsl(0 0% 20% / 0.1);
-    --shadow-opacity: 0.15;
-    --shadow-blur: 0px;
-    --shadow-spread: 0px;
-    --shadow-offset-x: 0px;
-    --shadow-offset-y: 2px;
-    --letter-spacing: 0em;
-    --spacing: 0.25rem;
-    --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 20% / 0.07);
-    --shadow-xs: 0px 2px 0px 0px hsl(0 0% 20% / 0.07);
-    --shadow-sm: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 1px 2px -1px hsl(0 0% 20% / 0.15);
-    --shadow: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 1px 2px -1px hsl(0 0% 20% / 0.15);
-    --shadow-md: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 2px 4px -1px hsl(0 0% 20% / 0.15);
-    --shadow-lg: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 4px 6px -1px hsl(0 0% 20% / 0.15);
-    --shadow-xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 8px 10px -1px hsl(0 0% 20% / 0.15);
-    --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.38);
-    --gridline-color: var(--base-muted);
+    --gridline: var(--base-muted);
 }
 
 @layer base {
-    body {
-        letter-spacing: var(--tracking-normal);
+    /* The cell is odd, so half-rows alternate floor/ceil: a `--cell-half` + `--cell-half-other` pair lands on a gridline.
+       They're derived on every element, not just :root, so overriding `--cell` on a subtree keeps them in step. */
+    *,
+    ::before,
+    ::after {
+        --cell-half: round(down, var(--cell) / 2, 1px);
+        --cell-half-other: calc(var(--cell) - var(--cell-half));
     }
+}
+
+/* The three accents are named themes; every component must work in all of them. */
+:root[data-accent='vue'] {
+    --primary: var(--primary-vue);
+}
+
+:root[data-accent='laravel'] {
+    --primary: var(--primary-laravel);
+}
+
+:root[data-accent='tailwind'] {
+    --primary: var(--primary-tailwind);
+}
+
+@utility centered-column {
+    /* `mx-auto` centres an odd-width column on a half pixel at even viewport widths, blurring 1px lines on 1x screens. */
+    width: calc(var(--cell) * 3);
+    margin-left: max(0px, round(down, (100% - var(--cell) * 3) / 2, 1px));
 }
 
 @layer utilities {
