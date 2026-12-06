@@ -63,5 +63,10 @@ export interface TopTrack {
 export interface TopItems {
     profile: string;
     tracks: TopTrack[];
-    artists: { name: string; url: string }[];
+    artists: TopArtist[];
+}
+
+export interface TopArtist {
+    name: string;
+    url: string;
 }

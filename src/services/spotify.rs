@@ -240,6 +240,7 @@ struct Track {
 }
 
 impl Track {
+    // Spotify lists album covers widest first...
     fn into_top_track(mut self) -> Option<TopTrack> {
         let art = self.album.take().and_then(|album| album.images.into_iter().last());
 
@@ -280,7 +281,6 @@ struct ExternalUrls {
     spotify: Option<String>,
 }
 
-// Spotify lists album covers widest first...
 #[derive(Deserialize)]
 struct Album {
     #[serde(default)]

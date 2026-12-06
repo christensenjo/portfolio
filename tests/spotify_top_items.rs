@@ -93,6 +93,10 @@ fn is_api_request(request: &Request) -> bool {
     request.url().starts_with("https://api.spotify.com/")
 }
 
+fn count_sent(http: &HttpFake, matches: fn(&Request) -> bool) -> usize {
+    http.sent().iter().filter(|request| matches(request)).count()
+}
+
 async fn home(app: &Application) -> AssertablePage {
     app.get("/")
         .await
@@ -155,23 +159,11 @@ async fn top_items_are_cached_for_hours(app: Application) {
     home(&app).await;
     app.travel(5.hours());
     home(&app).await.has_count("spotify.tracks", 5);
-    assert_eq!(
-        http.sent()
-            .iter()
-            .filter(|request| is_top_tracks_request(request))
-            .count(),
-        1
-    );
+    assert_eq!(count_sent(&http, is_top_tracks_request), 1);
 
     app.travel(2.hours());
     home(&app).await;
-    assert_eq!(
-        http.sent()
-            .iter()
-            .filter(|request| is_top_tracks_request(request))
-            .count(),
-        2
-    );
+    assert_eq!(count_sent(&http, is_top_tracks_request), 2);
 }
 
 #[laravel::test]
@@ -235,13 +227,7 @@ async fn a_failed_fetch_is_retried_after_a_few_minutes(app: Application) {
 
     home(&app).await.equals("spotify", Value::Null);
     home(&app).await.equals("spotify", Value::Null);
-    assert_eq!(
-        http.sent()
-            .iter()
-            .filter(|request| is_top_tracks_request(request))
-            .count(),
-        1
-    );
+    assert_eq!(count_sent(&http, is_top_tracks_request), 1);
 
     app.travel(11.minutes());
     home(&app).await.has_count("spotify.tracks", 5);

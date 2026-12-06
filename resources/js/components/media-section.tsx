@@ -123,7 +123,7 @@ const SpotifyCell = ({ spotify }: { spotify: TopItems }) => (
                 href={spotify.profile}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-base transition-colors hover:text-primary"
+                className="text-base transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
             >
                 /<span className="font-bold">spotify</span>
             </a>
@@ -167,12 +167,17 @@ const SpotifyCell = ({ spotify }: { spotify: TopItems }) => (
             PLACEHOLDER: artists{' '}
             {spotify.artists.map((artist, index) => (
                 <span key={artist.url}>
-                    {index > 0 && <span className="text-muted-foreground"> · </span>}
+                    {index > 0 && (
+                        <span aria-hidden className="text-muted-foreground">
+                            {' '}
+                            ·{' '}
+                        </span>
+                    )}
                     <a
                         href={artist.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="transition-colors hover:text-primary"
+                        className="transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {artist.name}
                     </a>
