@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { halfRows } from '@/lib/grid';
 
 type WorkItem = {
     name: string;
@@ -33,11 +34,13 @@ export const WorkSection = ({
         company: "dunc'd on",
     },
 }: WorkSectionProps) => {
+    const { half, otherHalf } = halfRows(cellSize);
+
     return (
         <div className={cn('relative', className)}>
             <div
-                className="border-2 border-border bg-background"
-                style={{ height: `${cellSize / 2}px`, marginBottom: `${cellSize / 2}px` }}
+                className="-mx-px border-2 border-border bg-background"
+                style={{ height: `${half}px`, marginBottom: `${otherHalf}px` }}
             >
                 <div className="flex h-full flex-col justify-center px-3">
                     <h2 className="font-title text-xl font-bold text-balance">{'{ work }'}</h2>
@@ -45,8 +48,8 @@ export const WorkSection = ({
             </div>
 
             <div
-                className="relative border-2 border-border bg-background"
-                style={{ height: `${cellSize * 2.5}px`, marginBottom: `${cellSize / 2}px` }}
+                className="relative -mx-px border-2 border-border bg-background"
+                style={{ height: `${cellSize * 2 + half}px`, marginBottom: `${otherHalf}px` }}
             >
                 <span className="font-title absolute top-2 right-3 text-base font-bold">showcase</span>
                 <div className="flex h-full flex-col items-center justify-center gap-4">
@@ -73,13 +76,13 @@ export const WorkSection = ({
             </div>
 
             <div className="relative grid grid-cols-3" style={{ gridTemplateRows: `repeat(3, ${cellSize}px)` }}>
-                <div className="col-start-1 row-start-1 border-2 border-r-0 border-b-0 border-border bg-background" />
-                <div className="col-start-2 row-start-1 border-2 border-b-0 border-l-0 border-border bg-background" />
-                <div className="col-start-1 row-start-2 border-2 border-t-0 border-r-0 bg-background" />
-                <div className="col-start-2 row-start-2 border-0 border-r-2 bg-background" />
-                <div className="col-start-3 row-start-2 border-0" />
-                <div className="col-start-2 row-start-3 border-2 border-t-0 border-r-0 border-border bg-background" />
-                <div className="col-start-3 row-start-3 border-2 border-t-2 border-l-0 bg-background" />
+                <div className="col-start-1 row-start-1 -m-px border-2 border-r-0 border-b-0 border-border bg-background" />
+                <div className="col-start-2 row-start-1 -m-px border-2 border-b-0 border-l-0 border-border bg-background" />
+                <div className="col-start-1 row-start-2 -m-px border-2 border-t-0 border-r-0 bg-background" />
+                <div className="col-start-2 row-start-2 -m-px border-0 border-r-2 bg-background" />
+                <div className="col-start-3 row-start-2 -m-px border-0" />
+                <div className="col-start-2 row-start-3 -m-px border-2 border-t-0 border-r-0 border-border bg-background" />
+                <div className="col-start-3 row-start-3 -m-px border-2 border-t-2 border-l-0 bg-background" />
 
                 <div
                     className="absolute top-0 left-0 p-4"
@@ -109,7 +112,7 @@ export const WorkSection = ({
 
                 <div
                     className="absolute right-0 flex flex-col justify-center p-3 text-right"
-                    style={{ width: `${cellSize * 2}px`, height: `${cellSize * 2}px`, top: `${cellSize * 1.5}px` }}
+                    style={{ width: `${cellSize * 2}px`, height: `${cellSize * 2}px`, top: `${cellSize + half}px` }}
                 >
                     <p className="mb-3 text-base">side projects, etc</p>
                     <div className="grid grid-cols-2 grid-rows-2 gap-2" style={{ justifyItems: 'end' }}>

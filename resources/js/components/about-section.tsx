@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { halfRows } from '@/lib/grid';
 
 type AboutSectionProps = {
     cellSize?: number;
@@ -80,31 +81,30 @@ const PassionsIcon = ({ className = 'size-5' }: { className?: string }) => (
 );
 
 export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) => {
+    const { half, otherHalf } = halfRows(cellSize);
+
     return (
         <div className={cn('relative', className)}>
             <div
-                className="flex flex-col justify-center border-2 border-border bg-background px-3"
-                style={{ height: `${Math.floor(cellSize * 0.5)}px`, marginBottom: `${cellSize / 2}px` }}
+                className="-mx-px flex flex-col justify-center border-2 border-border bg-background px-3"
+                style={{ height: `${half}px`, marginBottom: `${otherHalf}px` }}
             >
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
             </div>
 
-            <div
-                className="grid grid-cols-3"
-                style={{ gridTemplateRows: `${Math.floor(cellSize * 0.67)}px`, marginBottom: `${cellSize * 0.33}px` }}
-            >
+            <div className="grid grid-cols-3" style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${half}px` }}>
                 <div className="col-start-1" />
                 <div className="col-span-2 grid grid-cols-2">
-                    <div className="relative border-2 border-r-0 border-border bg-background">
+                    <div className="relative -m-px border-2 border-r-0 border-border bg-background">
                         <span className="absolute top-1.5 left-2 flex size-6 items-center justify-center text-primary">
                             <EducationIcon />
                         </span>
                     </div>
-                    <div className="border-2 border-l-0 border-border bg-background" />
+                    <div className="-m-px border-2 border-l-0 border-border bg-background" />
                 </div>
                 <div
-                    className="absolute right-3 pt-2 text-right text-base leading-snug"
-                    style={{ top: `${Math.floor(cellSize)}px`, width: `${cellSize * 2 - 24}px` }}
+                    className="absolute right-3 flex flex-col justify-center text-right text-base leading-snug"
+                    style={{ top: `${cellSize}px`, width: `${cellSize * 2 - 24}px`, height: `${cellSize}px` }}
                 >
                     <p>utah state university</p>
                     <p>BS computer science 2022</p>
@@ -114,11 +114,11 @@ export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) =
 
             <div
                 className="grid grid-cols-3"
-                style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${cellSize * 0.5}px` }}
+                style={{ gridTemplateRows: `${cellSize}px`, marginBottom: `${otherHalf}px` }}
             >
                 <div className="relative col-span-2 grid grid-cols-2">
-                    <div className="border-2 border-r-0 border-border bg-background" />
-                    <div className="relative border-2 border-l-0 border-border bg-background">
+                    <div className="-m-px border-2 border-r-0 border-border bg-background" />
+                    <div className="relative -m-px border-2 border-l-0 border-border bg-background">
                         <span className="absolute right-2 bottom-2 flex size-6 items-center justify-center text-primary">
                             <AccomplishmentsIcon />
                         </span>
@@ -131,17 +131,20 @@ export const AboutSection = ({ cellSize = 123, className }: AboutSectionProps) =
                 <div className="col-start-3" />
             </div>
 
-            <div className="grid grid-cols-3" style={{ gridTemplateRows: `repeat(2, ${cellSize * 0.75}px)` }}>
+            <div
+                className="grid grid-cols-3"
+                style={{ gridTemplateRows: `${half}px ${cellSize}px`, marginBottom: `${otherHalf}px` }}
+            >
                 <div className="col-start-1 row-span-2" />
                 <div className="relative col-span-2 row-span-2 grid grid-cols-2 grid-rows-2">
-                    <div className="relative border-2 border-r-0 border-b-0 border-border bg-background">
+                    <div className="relative -m-px border-2 border-r-0 border-b-0 border-border bg-background">
                         <span className="absolute top-2 left-2 flex size-6 items-center justify-center text-primary">
                             <PassionsIcon />
                         </span>
                     </div>
-                    <div className="border-2 border-b-0 border-l-0 border-border bg-background" />
-                    <div className="border-2 border-t-0 border-r-0 border-border bg-background" />
-                    <div className="border-2 border-t-0 border-l-0 border-border bg-background" />
+                    <div className="-m-px border-2 border-b-0 border-l-0 border-border bg-background" />
+                    <div className="-m-px border-2 border-t-0 border-r-0 border-border bg-background" />
+                    <div className="-m-px border-2 border-t-0 border-l-0 border-border bg-background" />
                     <div className="absolute inset-0 flex flex-col justify-center space-y-1 p-3 text-right text-base leading-relaxed">
                         <p className="mb-1">also passionate about:</p>
                         <p className="mt-2">my family</p>

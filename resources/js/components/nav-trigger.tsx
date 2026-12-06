@@ -55,7 +55,7 @@ export const NavTrigger = ({ links, className }: NavTriggerProps) => {
     }, [open, closeMenu]);
 
     return (
-        <div ref={containerRef} className={cn('relative h-full w-full', className)}>
+        <div ref={containerRef} className={cn('relative -m-px', className)}>
             <button
                 ref={buttonRef}
                 type="button"

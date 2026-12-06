@@ -27,14 +27,12 @@ export const HeroVisual = ({ cellSize = 123, className }: HeroVisualProps) => {
                 className="pointer-events-none absolute inset-0"
                 style={{
                     clipPath: `polygon(
-                        2px 2px,
-                        ${cellSize - 3}px 2px,
-                        ${cellSize - 3}px ${cellSize}px,
+                        0 0,
+                        ${cellSize}px 0,
                         ${cellSize}px ${cellSize}px,
-                        ${cellSize}px ${cellSize + 2}px,
-                        ${cellSize * 3 - 2}px ${cellSize + 2}px,
-                        ${cellSize * 3 - 2}px ${cellSize * 2 - 2}px,
-                        2px ${cellSize * 2 - 2}px
+                        ${cellSize * 3}px ${cellSize}px,
+                        ${cellSize * 3}px ${cellSize * 2}px,
+                        0 ${cellSize * 2}px
                     )`,
                 }}
             >
@@ -63,16 +61,11 @@ export const HeroVisual = ({ cellSize = 123, className }: HeroVisualProps) => {
                 </Shader>
             </div>
 
-            <div className="relative z-10 col-start-1 row-start-1 border-t-2 border-r-2 border-l-2 border-border" />
+            <div className="relative z-10 col-start-1 row-start-1 -m-px border-t-2 border-r-2 border-l-2 border-border" />
             <div className="col-span-2 col-start-2 row-start-1" />
-            <div className="relative z-10 col-start-1 row-start-2 border-b-2 border-l-2 border-border" />
-            <div className="relative z-10 col-start-2 row-start-2 border-t-2 border-b-2 border-border" />
-            <div className="relative z-10 col-start-3 row-start-2 border-t-2 border-r-2 border-b-2 border-border" />
-
-            <div
-                className="pointer-events-none absolute z-10 bg-border"
-                style={{ left: `${cellSize - 2}px`, top: `${cellSize}px`, width: '2px', height: '2px' }}
-            />
+            <div className="relative z-10 col-start-1 row-start-2 -m-px border-b-2 border-l-2 border-border" />
+            <div className="relative z-10 col-start-2 row-start-2 -m-px border-t-2 border-b-2 border-border" />
+            <div className="relative z-10 col-start-3 row-start-2 -m-px border-t-2 border-r-2 border-b-2 border-border" />
         </div>
     );
 };

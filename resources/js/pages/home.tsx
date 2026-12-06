@@ -9,6 +9,7 @@ import { NavTrigger } from '@/components/nav-trigger';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
+import { centeredColumn } from '@/lib/grid';
 
 const CELL_SIZE = 123;
 const FIRST_ROW_HEIGHT = Math.floor(CELL_SIZE / 2);
@@ -63,7 +64,7 @@ export default function Home() {
                 </a>
 
                 <main id="main-content" className="relative z-10">
-                    <div className="mx-auto px-1" style={{ width: `${CELL_SIZE * 3}px` }}>
+                    <div style={centeredColumn(CELL_SIZE * 3)}>
                         <div
                             className="grid grid-cols-3"
                             style={{ gridTemplateRows: `${FIRST_ROW_HEIGHT}px repeat(6, ${CELL_SIZE}px)` }}
