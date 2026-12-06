@@ -18,6 +18,7 @@ type NavLink = {
 
 type PageNavigationProps = Placement & {
     links: NavLink[];
+    'data-morph'?: string;
 };
 
 const scrollToSection = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -29,12 +30,12 @@ const scrollToSection = (event: MouseEvent<HTMLAnchorElement>) => {
 };
 
 /** The `<?` menu: in-page links in a panel that opens below its cell. */
-export const PageNavigation = ({ links, ...placement }: PageNavigationProps) => {
+export const PageNavigation = ({ links, 'data-morph': morph, ...placement }: PageNavigationProps) => {
     // The panel lines up with the cell's outer stroke rather than the trigger inside it.
     const [cell, setCell] = useState<HTMLDivElement | null>(null);
 
     return (
-        <Cell ref={setCell} {...placement} stroke="r b l" surface>
+        <Cell ref={setCell} data-morph={morph} {...placement} stroke="r b l" surface>
             <NavigationMenu aria-label="Navigation" openOnHover={false} className="h-full">
                 <NavigationMenuList className="h-full">
                     <NavigationMenuItem className="w-full">
