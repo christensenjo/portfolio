@@ -16,6 +16,7 @@ pub fn configure() -> ApplicationBuilder {
         ("INERTIA_SSR", "false"),
         ("OTEL_SDK_DISABLED", "true"),
         ("QUEUE_CONNECTION", "sync"),
+        ("LETTERBOXD_REVIEWS", "false"),
         ("SESSION_DRIVER", "memory"),
         ("SPOTIFY_CONNECT_SECRET", ""),
         ("SPOTIFY_REFRESH_TOKEN", ""),
