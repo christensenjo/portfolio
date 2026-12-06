@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { Cell, Grid } from '@/components/grid';
 
 type AboutSectionProps = {
     className?: string;
@@ -80,64 +80,55 @@ const PassionsIcon = ({ className = 'size-5' }: { className?: string }) => (
 
 export const AboutSection = ({ className }: AboutSectionProps) => {
     return (
-        <div className={cn('relative', className)}>
-            <div className="-mx-px mb-cell-half-other flex h-cell-half flex-col justify-center border-2 border-border bg-background px-3">
+        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1]} className={className}>
+            <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
-            </div>
+            </Cell>
 
-            <div className="mb-cell-half grid grid-cols-3 grid-rows-[var(--cell)]">
-                <div className="col-start-1" />
-                <div className="col-span-2 grid grid-cols-2">
-                    <div className="relative -m-px border-2 border-r-0 border-border bg-background">
-                        <span className="absolute top-1.5 left-2 flex size-6 items-center justify-center text-primary">
-                            <EducationIcon />
-                        </span>
-                    </div>
-                    <div className="-m-px border-2 border-l-0 border-border bg-background" />
-                </div>
-                <div className="absolute top-cell right-3 flex h-cell w-[calc(var(--cell)*2-24px)] flex-col justify-center text-right text-base leading-snug">
-                    <p>utah state university</p>
-                    <p>BS computer science 2022</p>
-                    <p>magna cum laude</p>
-                </div>
-            </div>
+            <Cell col={2} row={3} colSpan={2} stroke="t r b l" surface className="relative">
+                <span className="absolute top-1.5 left-2 flex size-6 items-center justify-center text-primary">
+                    <EducationIcon />
+                </span>
+            </Cell>
+            <Cell
+                col={2}
+                row={3}
+                colSpan={2}
+                className="relative flex flex-col justify-center px-3 text-right text-base leading-snug"
+            >
+                <p>utah state university</p>
+                <p>BS computer science 2022</p>
+                <p>magna cum laude</p>
+            </Cell>
 
-            <div className="mb-cell-half-other grid grid-cols-3 grid-rows-[var(--cell)]">
-                <div className="relative col-span-2 grid grid-cols-2">
-                    <div className="-m-px border-2 border-r-0 border-border bg-background" />
-                    <div className="relative -m-px border-2 border-l-0 border-border bg-background">
-                        <span className="absolute right-2 bottom-2 flex size-6 items-center justify-center text-primary">
-                            <AccomplishmentsIcon />
-                        </span>
-                    </div>
-                    <div className="absolute inset-0 p-3 text-base leading-snug">
-                        <p className="mb-2">member of first high-school age google developer group</p>
-                        <p>data science club leadership at usu</p>
-                    </div>
-                </div>
-                <div className="col-start-3" />
-            </div>
+            <Cell col={1} row={5} colSpan={2} stroke="t r b l" surface className="relative">
+                <span className="absolute right-2 bottom-2 flex size-6 items-center justify-center text-primary">
+                    <AccomplishmentsIcon />
+                </span>
+            </Cell>
+            <Cell col={1} row={5} colSpan={2} className="relative p-3 text-base leading-snug">
+                <p className="mb-2">member of first high-school age google developer group</p>
+                <p>data science club leadership at usu</p>
+            </Cell>
 
-            <div className="mb-cell-half-other grid grid-cols-3 grid-rows-[var(--cell-half)_var(--cell)]">
-                <div className="col-start-1 row-span-2" />
-                <div className="relative col-span-2 row-span-2 grid grid-cols-2 grid-rows-2">
-                    <div className="relative -m-px border-2 border-r-0 border-b-0 border-border bg-background">
-                        <span className="absolute top-2 left-2 flex size-6 items-center justify-center text-primary">
-                            <PassionsIcon />
-                        </span>
-                    </div>
-                    <div className="-m-px border-2 border-b-0 border-l-0 border-border bg-background" />
-                    <div className="-m-px border-2 border-t-0 border-r-0 border-border bg-background" />
-                    <div className="-m-px border-2 border-t-0 border-l-0 border-border bg-background" />
-                    <div className="absolute inset-0 flex flex-col justify-center space-y-1 p-3 text-right text-base leading-relaxed">
-                        <p className="mb-1">also passionate about:</p>
-                        <p className="mt-2">my family</p>
-                        <p>basketball</p>
-                        <p>running</p>
-                        <p>fantasy games and books</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <Cell col={2} row={7} colSpan={2} rowSpan={2} stroke="t r b l" surface className="relative">
+                <span className="absolute top-2 left-2 flex size-6 items-center justify-center text-primary">
+                    <PassionsIcon />
+                </span>
+            </Cell>
+            <Cell
+                col={2}
+                row={7}
+                colSpan={2}
+                rowSpan={2}
+                className="relative flex flex-col justify-center space-y-1 p-3 text-right text-base leading-relaxed"
+            >
+                <p className="mb-1">also passionate about:</p>
+                <p className="mt-2">my family</p>
+                <p>basketball</p>
+                <p>running</p>
+                <p>fantasy games and books</p>
+            </Cell>
+        </Grid>
     );
 };

@@ -1,13 +1,15 @@
-import { cn } from '@/lib/utils';
+import { Cell, Grid, type Placement } from '@/components/grid';
 
-type HeroSectionProps = {
-    className?: string;
-};
-
-export const HeroSection = ({ className }: HeroSectionProps) => {
+export const HeroSection = (placement: Placement) => {
     return (
-        <div className={cn('relative grid grid-cols-3 grid-rows-2', className)}>
-            <div className="col-start-1 row-start-1 -m-px flex flex-col items-center justify-between border-t-2 border-b-2 border-l-2 border-border bg-background p-3 pb-2">
+        <Grid cols={3} rows={2} {...placement}>
+            <Cell
+                col={1}
+                row={1}
+                stroke="t b l"
+                surface
+                className="flex flex-col items-center justify-between p-3 pb-2"
+            >
                 <img
                     src="/images/profile.jpg"
                     alt="joel christensen"
@@ -18,9 +20,17 @@ export const HeroSection = ({ className }: HeroSectionProps) => {
                 <h1 className="font-title text-lg leading-tight font-bold text-balance whitespace-nowrap">
                     joel christensen
                 </h1>
-            </div>
+            </Cell>
 
-            <div className="col-span-2 col-start-2 row-span-2 row-start-1 -m-px flex flex-col justify-between border-t-2 border-r-2 border-b-2 border-border bg-background p-3 pt-6 pb-4 pl-4">
+            <Cell
+                col={2}
+                row={1}
+                colSpan={2}
+                rowSpan={2}
+                stroke="t r b"
+                surface
+                className="flex flex-col justify-between p-3 pt-6 pb-4 pl-4"
+            >
                 <p className="text-right text-base leading-snug text-pretty">
                     hello, i'm joel christensen,
                     <br />a software engineer. i love to build experiences for the web and work with data, especially
@@ -29,9 +39,9 @@ export const HeroSection = ({ className }: HeroSectionProps) => {
                 <p className="text-right text-base text-pretty">
                     currently working at <span className="font-title font-bold">dunc'd on</span>
                 </p>
-            </div>
+            </Cell>
 
-            <div className="col-start-1 row-start-2 -m-px border-r-2 border-border" />
-        </div>
+            <Cell col={1} row={2} stroke="r" />
+        </Grid>
     );
 };

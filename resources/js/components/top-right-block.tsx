@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { Cell, type Placement } from '@/components/grid';
 
 import { useTheme } from '@/hooks/use-theme';
 
@@ -7,9 +7,8 @@ type SocialLink = {
     href: string;
 };
 
-type TopRightBlockProps = {
+type TopRightBlockProps = Placement & {
     socialLinks: SocialLink[];
-    className?: string;
 };
 
 type IconProps = {
@@ -47,45 +46,43 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
     </svg>
 );
 
-export const TopRightBlock = ({ socialLinks, className }: TopRightBlockProps) => {
+export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps) => {
     const { isDark, toggleTheme } = useTheme();
 
     return (
-        <div className={cn('-m-px', className)}>
-            <div className="flex h-full w-full flex-col border-2 border-t-0 border-border bg-background">
-                <div className="flex items-start justify-end">
-                    <button
-                        type="button"
-                        className="cursor-pointer rounded-sm p-3 text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                        onClick={(event) => toggleTheme({ x: event.clientX, y: event.clientY })}
-                    >
-                        {isDark ? <MoonIcon /> : <SunIcon />}
-                    </button>
-                </div>
-
-                <nav className="mt-7 flex grow items-center px-3 pb-4" aria-label="Social links">
-                    <ul className="grid w-full gap-2 text-sm">
-                        {socialLinks.map((link) => (
-                            <li key={link.href}>
-                                <a
-                                    href={link.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex w-full items-center justify-between gap-4 rounded-sm text-base text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                >
-                                    <span>{link.label}</span>
-                                    <span className="text-primary">
-                                        {link.label === '/twitter' && <TwitterIcon />}
-                                        {link.label === '/github' && <GitHubIcon />}
-                                        {link.label === '/linkedin' && <LinkedInIcon />}
-                                    </span>
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
+        <Cell {...placement} stroke="r b l" surface className="flex flex-col">
+            <div className="flex items-start justify-end">
+                <button
+                    type="button"
+                    className="cursor-pointer rounded-sm p-3 text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                    onClick={(event) => toggleTheme({ x: event.clientX, y: event.clientY })}
+                >
+                    {isDark ? <MoonIcon /> : <SunIcon />}
+                </button>
             </div>
-        </div>
+
+            <nav className="mt-7 flex grow items-center px-3 pb-4" aria-label="Social links">
+                <ul className="grid w-full gap-2 text-sm">
+                    {socialLinks.map((link) => (
+                        <li key={link.href}>
+                            <a
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex w-full items-center justify-between gap-4 rounded-sm text-base text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            >
+                                <span>{link.label}</span>
+                                <span className="text-primary">
+                                    {link.label === '/twitter' && <TwitterIcon />}
+                                    {link.label === '/github' && <GitHubIcon />}
+                                    {link.label === '/linkedin' && <LinkedInIcon />}
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        </Cell>
     );
 };

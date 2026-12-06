@@ -2,7 +2,7 @@ import { usePage } from '@inertiajs/react';
 
 import { AboutSection } from '@/components/about-section';
 import { FooterSection } from '@/components/footer-section';
-import { GridBackground } from '@/components/grid-background';
+import { Grid, Gridlines } from '@/components/grid';
 import { HeroSection } from '@/components/hero-section';
 import { HeroVisual } from '@/components/hero-visual';
 import { NavTrigger } from '@/components/nav-trigger';
@@ -38,7 +38,7 @@ export default function Home() {
             />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
-                <GridBackground rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} />
+                <Gridlines rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} />
 
                 <a
                     href="#main-content"
@@ -49,18 +49,19 @@ export default function Home() {
 
                 <main id="main-content" className="relative z-10">
                     <div className="centered-column">
-                        <div className="grid grid-cols-3 grid-rows-[var(--cell-half)_repeat(6,var(--cell))]">
+                        <Grid cols={3} rows={[0.5, 1, 1, 1, 1, 1, 1]}>
                             <NavTrigger
-                                className="col-start-1 row-start-1"
+                                col={1}
+                                row={1}
                                 links={[
                                     { href: '#work', label: '{work}' },
                                     { href: '#moreaboutme', label: '{more about me}' },
                                 ]}
                             />
-                            <TopRightBlock className="col-start-3 row-span-2 row-start-1" socialLinks={SOCIAL_LINKS} />
-                            <HeroSection className="col-span-3 col-start-1 row-span-2 row-start-4" />
-                            <HeroVisual className="col-span-3 col-start-1 row-span-2 row-start-6" />
-                        </div>
+                            <TopRightBlock col={3} row={1} rowSpan={2} socialLinks={SOCIAL_LINKS} />
+                            <HeroSection col={1} row={4} colSpan={3} rowSpan={2} />
+                            <HeroVisual col={1} row={6} colSpan={3} rowSpan={2} />
+                        </Grid>
 
                         <div className="h-cell" />
 
