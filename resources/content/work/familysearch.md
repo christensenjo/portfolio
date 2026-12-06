@@ -10,6 +10,5 @@ letter = true
 summary = "PLACEHOLDER: Joel writes a one-line summary of this role. It becomes the page description and social preview text."
 +++
 
-<!-- PLACEHOLDER: Joel writes this page. Everything below is stand-in text. -->
-
-**Placeholder.** Joel will write about this role: the work, the stack, and the lessons.
+- worked in a team practicing agile techniques to develop java spring boot web apps
+- created an in-house command line tool for data ingestion

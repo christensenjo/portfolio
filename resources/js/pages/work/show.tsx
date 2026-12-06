@@ -29,6 +29,18 @@ export default function Show({ job }: { job: Job }) {
                 className="space-y-4 [&_a]:underline [&_a:hover]:text-primary"
                 dangerouslySetInnerHTML={{ __html: job.body }}
             />
+
+            {job.letter && (
+                <a
+                    href="mailto:joelchristensen.dev@gmail.com"
+                    className="mt-8 inline-flex items-center gap-2 text-sm transition-colors hover:text-primary"
+                >
+                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="currentColor">
+                        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z" />
+                    </svg>
+                    contact me for references
+                </a>
+            )}
         </main>
     );
 }

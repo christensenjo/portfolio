@@ -10,6 +10,10 @@ letter = true
 summary = "PLACEHOLDER: Joel writes a one-line summary of this role. It becomes the page description and social preview text."
 +++
 
-<!-- PLACEHOLDER: Joel writes this page. Everything below is stand-in text. -->
+<!-- PLACEHOLDER: Joel writes the opening paragraph. The bullets below are confirmed. -->
 
-**Placeholder.** Joel will write about this role: the work, the stack, and the lessons.
+**Placeholder.** Joel will write a short paragraph about this role.
+
+- project manager and lead developer for [WCR mobile app](https://apps.apple.com/us/app/wcr-connect/id6449136010)
+- developed in-house npm and composer packages
+- engineered a CRM platform used by a medium-sized solar energy sales company, built on a robust laravel backend with mysql database and vue frontend
