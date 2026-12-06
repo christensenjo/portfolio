@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -105,6 +105,8 @@ export const Cell = ({ stroke, surface, className, children, ref, ...placement }
 };
 
 type GridlinesProps = {
+    /** Columns in the centred column; it sets `--cols` for `centered-column`. */
+    cols?: number;
     rows?: number;
     extendedRows?: number[];
 };
@@ -116,8 +118,10 @@ const gridlineTop = (row: number) => (row === 0 ? '0px' : cellLength(0, row - 0.
 
 // Strokes are 2px and centred on cell boundaries, so each gridline is a single 1px line drawn just inside
 // its boundary, where any stroke on it fully covers it.
-export const Gridlines = ({ rows = 18, extendedRows = [] }: GridlinesProps) => {
-    const columnLines = ['0px', 'var(--cell)', 'calc(var(--cell) * 2)', 'calc(var(--cell) * 3 - 1px)'];
+export const Gridlines = ({ cols = 3, rows = 18, extendedRows = [] }: GridlinesProps) => {
+    const columnLines = Array.from({ length: cols + 1 }, (_, col) =>
+        col === cols ? `calc(var(--cell) * ${cols} - 1px)` : cellLength(0, col),
+    );
     const rowLines = Array.from({ length: rows + 1 }, (_, row) => row).filter((row) => !extendedRows.includes(row));
 
     return (
@@ -130,7 +134,10 @@ export const Gridlines = ({ rows = 18, extendedRows = [] }: GridlinesProps) => {
                 />
             ))}
 
-            <div className="relative centered-column" style={{ height: gridlineTop(rows) }}>
+            <div
+                className="relative centered-column"
+                style={{ '--cols': cols, height: gridlineTop(rows) } as CSSProperties}
+            >
                 {columnLines.map((left) => (
                     <div key={`column-${left}`} className={cn(GRIDLINE, 'inset-y-0 border-l')} style={{ left }} />
                 ))}

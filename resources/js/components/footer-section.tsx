@@ -1,9 +1,7 @@
-import { cn } from '@/lib/utils';
+import { Link } from '@inertiajs/react';
 
-type SocialLink = {
-    label: string;
-    href: string;
-};
+import type { SocialLink } from '@/lib/social-links';
+import { cn } from '@/lib/utils';
 
 type FooterSectionProps = {
     className?: string;
@@ -160,6 +158,12 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                             </span>
                         </a>
                     ))}
+                    <Link
+                        href="/system"
+                        className="text-base text-primary transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                        /system
+                    </Link>
                 </nav>
             </div>
         </footer>

@@ -64,24 +64,39 @@ const pressOrigin = (event?: Event) => {
     return rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 };
 
-export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps) => {
+/** The dark theme switch: a Toggle that is pressed while the page is dark. */
+export const ThemeToggle = () => {
     const { isDark, toggleTheme } = useTheme();
 
     return (
+        <Toggle
+            className="p-3"
+            aria-label="Dark theme"
+            pressed={isDark}
+            onPressedChange={(_, { event }) => toggleTheme(pressOrigin(event))}
+        >
+            <ToggleIcon>
+                {/* Keyed to the `dark` class, not `data-pressed`, so server-rendered HTML shows the right icon before hydration */}
+                <SunIcon className="size-5 dark:hidden" />
+                <MoonIcon className="size-5 not-dark:hidden" />
+            </ToggleIcon>
+        </Toggle>
+    );
+};
+
+/** Sun while unpressed, moon while pressed, read from the Toggle around it; for Toggles that aren't the live theme switch. */
+export const ThemeIcons = () => (
+    <ToggleIcon>
+        <SunIcon className="size-5 group-data-pressed/toggle:hidden" />
+        <MoonIcon className="size-5 group-not-data-pressed/toggle:hidden" />
+    </ToggleIcon>
+);
+
+export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps) => {
+    return (
         <Cell {...placement} stroke="r b l" surface className="flex flex-col">
             <div className="flex items-start justify-end">
-                <Toggle
-                    className="p-3"
-                    aria-label="Dark theme"
-                    pressed={isDark}
-                    onPressedChange={(_, { event }) => toggleTheme(pressOrigin(event))}
-                >
-                    <ToggleIcon>
-                        {/* Keyed to the `dark` class, not `data-pressed`, so server-rendered HTML shows the right icon before hydration */}
-                        <SunIcon className="size-5 dark:hidden" />
-                        <MoonIcon className="size-5 not-dark:hidden" />
-                    </ToggleIcon>
-                </Toggle>
+                <ThemeToggle />
             </div>
 
             <nav className="mt-7 flex grow items-center px-3 pb-4" aria-label="Social links">
