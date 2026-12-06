@@ -10,8 +10,8 @@ export const badgeVariants = cva(
             variant: {
                 outline: 'border-border text-foreground',
                 solid: 'border-primary bg-primary text-primary-foreground',
-                // `--muted` is a translucent tint of the page colour, so it vanishes on the page; the gridline tint reads in both schemes.
-                subtle: 'border-transparent bg-gridline text-foreground',
+                // `--muted` is a translucent tint of the page colour, so it vanishes on the page; a foreground tint reads in both schemes.
+                subtle: 'border-transparent bg-foreground/20 text-foreground',
             },
         },
         defaultVariants: {
