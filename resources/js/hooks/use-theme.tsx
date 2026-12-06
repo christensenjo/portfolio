@@ -60,6 +60,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         const { x, y } = origin ?? { x: window.innerWidth - 32, y: 32 };
         const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
+        // A passions morph in flight would otherwise lend its named layers to this snapshot (see passions.tsx).
+        delete root.dataset.morph;
         const transition = doc.startViewTransition(() => {
             updateTheme();
         });

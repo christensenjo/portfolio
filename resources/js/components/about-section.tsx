@@ -1,6 +1,6 @@
 import { Cell, Grid } from '@/components/grid';
-import { PassionDetail, PassionList, passionDetailRows, type PassionId } from '@/components/passions';
-import type { SideProject } from '@/components/work-section';
+import { PassionDetail, PassionList, aboutTrailingRows, type PassionId } from '@/components/passions';
+import type { SideProject } from '@/types';
 
 const EducationIcon = ({ className = 'size-5' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -70,10 +70,9 @@ type AboutSectionProps = {
     sideProjects: SideProject[];
 };
 
-// The last row is the open passion's detail, or a half-row so the section still ends on a gridline.
 export const AboutSection = ({ openPassion, onOpenPassionChange, sideProjects }: AboutSectionProps) => {
     return (
-        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1, passionDetailRows(openPassion) || 0.5]}>
+        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1, aboutTrailingRows(openPassion)]}>
             <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
             </Cell>

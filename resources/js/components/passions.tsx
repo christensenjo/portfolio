@@ -3,8 +3,8 @@ import { flushSync } from 'react-dom';
 
 import { Cell } from '@/components/grid';
 import { HoverHint } from '@/components/hover-hint';
-import type { SideProject } from '@/components/work-section';
 import { cn } from '@/lib/utils';
+import type { SideProject } from '@/types';
 
 type Passion = {
     id: string;
@@ -16,7 +16,7 @@ type Passion = {
     photos?: { src: string; alt: string }[];
 };
 
-export const PASSIONS = [
+const PASSIONS = [
     {
         id: 'family',
         label: 'my family',
@@ -51,9 +51,9 @@ const DETAIL_ID = 'passion-detail';
 
 const findPassion = (id: PassionId): Passion => PASSIONS.find((passion) => passion.id === id)!;
 
-/** Rows the detail cell takes, in cell units: photos need the taller cell. */
-export const passionDetailRows = (id: PassionId | null) => {
-    if (id === null) return 0;
+/** The about grid's last row, in cell units: the open passion's detail (taller with photos), or a half-row so the section still ends on a gridline. */
+export const aboutTrailingRows = (id: PassionId | null) => {
+    if (id === null) return 0.5;
     return (findPassion(id).photos?.length ?? 0) > 0 ? 2.5 : 1.5;
 };
 
@@ -104,7 +104,7 @@ export const PassionList = ({ open, onOpenChange }: Omit<PassionsProps, 'sidePro
                             hint={passion.hint}
                             side="left"
                             aria-expanded={expanded}
-                            aria-controls={DETAIL_ID}
+                            aria-controls={open === null ? undefined : DETAIL_ID}
                             data-passion={passion.id}
                             onClick={() => toggle(passion.id)}
                             className="inline-flex items-baseline gap-1.5 text-right"
@@ -147,7 +147,10 @@ export const PassionDetail = ({ open, onOpenChange, sideProjects, row }: Passion
         if (open === null) return;
 
         const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !event.defaultPrevented) close();
+            // Only from the passions themselves, so Escape in another popup (like the <? menu) leaves the detail open.
+            const fromPassions =
+                event.target instanceof Element && event.target.closest('[data-passion], .passion-detail');
+            if (event.key === 'Escape' && !event.defaultPrevented && fromPassions) close();
         };
         document.addEventListener('keydown', closeOnEscape);
         return () => document.removeEventListener('keydown', closeOnEscape);
@@ -173,8 +176,8 @@ export const PassionDetail = ({ open, onOpenChange, sideProjects, row }: Passion
                 aria-hidden="true"
                 className="absolute top-0 -left-(--stroke) h-(--stroke) w-[calc(var(--cell)+var(--stroke))] bg-border"
             />
-            <section id={DETAIL_ID} aria-labelledby={`${DETAIL_ID}-title`} className="flex h-full flex-col">
-                <div className="mb-1.5 flex items-baseline justify-between">
+            <section id={DETAIL_ID} aria-labelledby={`${DETAIL_ID}-title`} className="flex h-full flex-col gap-2">
+                <div className="flex items-baseline justify-between">
                     <h3 id={`${DETAIL_ID}-title`} className="font-title text-xl font-bold">
                         {passion.label}
                     </h3>
@@ -190,7 +193,7 @@ export const PassionDetail = ({ open, onOpenChange, sideProjects, row }: Passion
                 </div>
                 <p className="text-sm">{passion.body}</p>
                 {projects.length > 0 && (
-                    <div className="mt-3.5 flex gap-4 text-sm">
+                    <div className="mt-1.5 flex gap-4 text-sm">
                         {projects.map((project) => (
                             <a
                                 key={project.name}
@@ -205,7 +208,7 @@ export const PassionDetail = ({ open, onOpenChange, sideProjects, row }: Passion
                     </div>
                 )}
                 {photos.length > 0 && (
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="mt-1 grid grid-cols-3 gap-2">
                         {photos.map((photo) => (
                             <img
                                 key={photo.src}

@@ -1,14 +1,10 @@
 import { Cell, Grid } from '@/components/grid';
+import type { SideProject } from '@/types';
 
 type WorkItem = {
     name: string;
     role: string;
     href?: string;
-};
-
-export type SideProject = {
-    name: string;
-    href: string;
 };
 
 type WorkSectionProps = {

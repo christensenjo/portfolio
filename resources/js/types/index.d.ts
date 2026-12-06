@@ -19,6 +19,12 @@ export interface User {
     [key: string]: unknown; // This allows for additional properties...
 }
 
+/** A side project linked from the work section (and from a passion's detail). */
+export interface SideProject {
+    name: string;
+    href: string;
+}
+
 /** A job from `resources/content/work/{slug}.md`; `body` is the Markdown rendered to HTML. */
 export interface Job {
     slug: string;

@@ -9,7 +9,7 @@ import { HeroVisual } from '@/components/hero-visual';
 import { MediaSection } from '@/components/media-section';
 import { NowPlaying } from '@/components/now-playing';
 import { PageNavigation } from '@/components/page-navigation';
-import { passionDetailRows, type PassionId } from '@/components/passions';
+import { aboutTrailingRows, type PassionId } from '@/components/passions';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
@@ -33,7 +33,7 @@ export default function Home() {
     const { appUrl, jobs, reviews } = usePage<{ appUrl: string; jobs: Job[]; reviews?: Review[] }>().props;
     const [openPassion, setOpenPassion] = useState<PassionId | null>(null);
     // An open passion replaces the about section's trailing half-row with its detail cell.
-    const aboutGrowth = Math.max(passionDetailRows(openPassion) - 0.5, 0);
+    const aboutGrowth = aboutTrailingRows(openPassion) - 0.5;
 
     return (
         <>
