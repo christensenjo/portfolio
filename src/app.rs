@@ -38,7 +38,7 @@ pub fn configure() -> ApplicationBuilder {
                     .title(name)
                     .title_template(format!("%s | {name}"))
                     .description(
-                        "Joel Christensen - Full-stack developer specializing in Laravel, Typescript, and modern web technologies.",
+                        "Full-Stack Software Engineer building primestats.net and more",
                     )
                     .og_type(OgType::Website)
                     .og_site_name(name)

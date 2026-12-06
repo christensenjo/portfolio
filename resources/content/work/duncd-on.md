@@ -1,7 +1,7 @@
 +++
 name = "dunc'd on"
 role = "lead dev"
-href = "https://duncdon.supportingcast.fm/"
+href = "https://primestats.net/login"
 order = 1
 start = "2024-11"
 stack = ["Laravel", "PHP", "Inertia", "Vue", "PostgreSQL", "Redis", "Laravel Reverb", "Laravel Cloud"]
