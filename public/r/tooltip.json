@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "title": "Tooltip",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@joel/theme"
+  ],
+  "files": [
+    {
+      "path": "resources/js/components/ui/tooltip.tsx",
+      "content": "import {\n    Tooltip as TooltipRoot,\n    TooltipContent as TooltipContentPart,\n    TooltipTrigger as TooltipTriggerPart,\n} from '@ui-sdk/react/tooltip';\nimport type { ComponentProps } from 'react';\n\nimport { cn } from '@/lib/utils';\n\n// UI SDK also accepts a function of state for `className`; these parts take a string so `cn` can merge it.\ntype Styled<P> = Omit<P, 'className'> & { className?: string };\n\nexport const Tooltip = (props: ComponentProps<typeof TooltipRoot>) => <TooltipRoot {...props} />;\n\nexport const TooltipTrigger = ({ className, ...props }: Styled<ComponentProps<typeof TooltipTriggerPart>>) => (\n    <TooltipTriggerPart\n        className={cn(\n            'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none',\n            className,\n        )}\n        {...props}\n    />\n);\n\n// A tooltip that opens at once because another was just open (`data-instant`) skips the transition.\nexport const TooltipContent = ({ className, ...props }: Styled<ComponentProps<typeof TooltipContentPart>>) => (\n    <TooltipContentPart\n        className={cn(\n            'origin-(--transform-origin) border-(length:--stroke) border-border bg-background px-2 py-1 text-sm text-foreground',\n            'transition-[opacity,scale] duration-150 ease-out data-ending-style:opacity-0 data-instant:transition-none data-starting-style:opacity-0',\n            'motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95',\n            className,\n        )}\n        {...props}\n    />\n);\n",
+      "type": "registry:ui"
+    }
+  ],
+  "css": {
+    "@import \"@ui-sdk/core/layer.css\"": {}
+  },
+  "type": "registry:ui"
+}

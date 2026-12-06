@@ -14,7 +14,14 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**', 'components.json', 'public/site.webmanifest', '.cursor/**'],
+        ignorePatterns: [
+            '**/*.md',
+            'resources/views/**',
+            'components.json',
+            'public/site.webmanifest',
+            'public/r/**',
+            '.cursor/**',
+        ],
     },
     plugins: lazyPlugins(() => [
         laravel({

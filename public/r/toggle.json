@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle",
+  "title": "Toggle",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@joel/theme"
+  ],
+  "files": [
+    {
+      "path": "resources/js/components/ui/toggle.tsx",
+      "content": "import { Toggle as TogglePart, ToggleIcon as ToggleIconPart } from '@ui-sdk/react/toggle';\nimport type { ComponentProps } from 'react';\n\nimport { cn } from '@/lib/utils';\n\n// UI SDK also accepts a function of state for `className`; these parts take a string so `cn` can merge it.\ntype Styled<P> = Omit<P, 'className'> & { className?: string };\n\nexport const Toggle = ({ className, ...props }: Styled<ComponentProps<typeof TogglePart>>) => (\n    <TogglePart\n        className={cn(\n            'group/toggle cursor-pointer rounded-sm text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',\n            className,\n        )}\n        {...props}\n    />\n);\n\nexport const ToggleIcon = (props: Styled<ComponentProps<typeof ToggleIconPart>>) => <ToggleIconPart {...props} />;\n",
+      "type": "registry:ui"
+    }
+  ],
+  "css": {
+    "@import \"@ui-sdk/core/layer.css\"": {}
+  },
+  "type": "registry:ui"
+}
