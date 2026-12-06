@@ -1,0 +1,184 @@
+{
+    "$schema": "https://ui.shadcn.com/schema/registry.json",
+    "name": "joel",
+    "homepage": "https://joelchristensen.dev",
+    "items": [
+        {
+            "name": "theme",
+            "type": "registry:theme",
+            "title": "Theme",
+            "cssVars": {
+                "theme": {
+                    "color-background": "var(--background)",
+                    "color-foreground": "var(--foreground)",
+                    "color-card": "var(--card)",
+                    "color-card-foreground": "var(--card-foreground)",
+                    "color-popover": "var(--popover)",
+                    "color-popover-foreground": "var(--popover-foreground)",
+                    "color-primary": "var(--primary)",
+                    "color-primary-foreground": "var(--primary-foreground)",
+                    "color-secondary": "var(--secondary)",
+                    "color-secondary-foreground": "var(--secondary-foreground)",
+                    "color-muted": "var(--muted)",
+                    "color-muted-foreground": "var(--muted-foreground)",
+                    "color-accent": "var(--accent)",
+                    "color-accent-foreground": "var(--accent-foreground)",
+                    "color-destructive": "var(--destructive)",
+                    "color-destructive-foreground": "var(--destructive-foreground)",
+                    "color-border": "var(--border)",
+                    "color-input": "var(--input)",
+                    "color-ring": "var(--ring)",
+                    "color-gridline": "var(--gridline)",
+                    "spacing-cell": "var(--cell)",
+                    "spacing-cell-half": "var(--cell-half)",
+                    "spacing-cell-half-other": "var(--cell-half-other)",
+                    "radius-sm": "calc(var(--radius) - 4px)",
+                    "radius-md": "calc(var(--radius) - 2px)",
+                    "radius-lg": "var(--radius)",
+                    "radius-xl": "calc(var(--radius) + 4px)",
+                    "radius-2xl": "calc(var(--radius) + 8px)",
+                    "radius-3xl": "calc(var(--radius) + 12px)",
+                    "radius-4xl": "calc(var(--radius) + 16px)"
+                },
+                "light": {
+                    "base": "#f1f9fe",
+                    "dark": "#111212",
+                    "base-muted-hex": "#c4cbcf",
+                    "dark-muted-hex": "#3e4041",
+                    "base-muted": "rgb(241 249 254 / 0.2)",
+                    "dark-muted": "rgb(17 18 18 / 0.2)",
+                    "primary-vue": "#3fb27f",
+                    "primary-laravel": "#f23b2f",
+                    "primary-tailwind": "#36b7f0",
+                    "cell": "123px",
+                    "stroke": "2px",
+                    "background": "var(--base)",
+                    "foreground": "var(--dark)",
+                    "card": "var(--base)",
+                    "card-foreground": "var(--dark)",
+                    "popover": "var(--base)",
+                    "popover-foreground": "var(--dark)",
+                    "primary": "var(--primary-vue)",
+                    "primary-foreground": "var(--dark)",
+                    "secondary": "var(--base-muted)",
+                    "secondary-foreground": "var(--dark)",
+                    "muted": "var(--base-muted)",
+                    "muted-foreground": "var(--dark-muted-hex)",
+                    "accent": "var(--base-muted)",
+                    "accent-foreground": "var(--dark)",
+                    "destructive": "var(--primary-laravel)",
+                    "destructive-foreground": "var(--dark)",
+                    "border": "var(--dark)",
+                    "input": "var(--base-muted)",
+                    "ring": "var(--dark-muted-hex)",
+                    "gridline": "var(--dark-muted)",
+                    "radius": "0.35rem"
+                },
+                "dark": {
+                    "background": "var(--dark)",
+                    "foreground": "var(--base)",
+                    "card": "var(--dark)",
+                    "card-foreground": "var(--base)",
+                    "popover": "var(--dark)",
+                    "popover-foreground": "var(--base)",
+                    "secondary": "var(--dark-muted)",
+                    "secondary-foreground": "var(--base)",
+                    "muted": "var(--dark-muted)",
+                    "muted-foreground": "var(--base-muted-hex)",
+                    "accent": "var(--dark-muted)",
+                    "accent-foreground": "var(--base)",
+                    "border": "var(--base)",
+                    "input": "var(--dark-muted)",
+                    "ring": "var(--base-muted-hex)",
+                    "gridline": "var(--base-muted)"
+                }
+            },
+            "css": {
+                ":root": {
+                    "color-scheme": "light"
+                },
+                ".dark": {
+                    "color-scheme": "dark"
+                },
+                "@layer base": {
+                    "*, ::before, ::after": {
+                        "--cell-half": "round(down, var(--cell) / 2, 1px)",
+                        "--cell-half-other": "calc(var(--cell) - var(--cell-half))"
+                    }
+                },
+                ":root[data-accent='vue']": {
+                    "--primary": "var(--primary-vue)"
+                },
+                ":root[data-accent='laravel']": {
+                    "--primary": "var(--primary-laravel)"
+                },
+                ":root[data-accent='tailwind']": {
+                    "--primary": "var(--primary-tailwind)"
+                }
+            }
+        },
+        {
+            "name": "badge",
+            "type": "registry:ui",
+            "title": "Badge",
+            "dependencies": ["class-variance-authority"],
+            "registryDependencies": ["utils", "@joel/theme"],
+            "files": [
+                {
+                    "path": "resources/js/components/ui/badge.tsx",
+                    "type": "registry:ui"
+                }
+            ]
+        },
+        {
+            "name": "navigation-menu",
+            "type": "registry:ui",
+            "title": "Navigation Menu",
+            "dependencies": ["@ui-sdk/react@0.1.0-beta.24", "@ui-sdk/core@0.1.0-beta.24"],
+            "registryDependencies": ["utils", "@joel/theme"],
+            "files": [
+                {
+                    "path": "resources/js/components/ui/navigation-menu.tsx",
+                    "type": "registry:ui"
+                }
+            ],
+            "css": {
+                "@import \"@ui-sdk/core/layer.css\"": {}
+            }
+        },
+        {
+            "name": "toggle",
+            "type": "registry:ui",
+            "title": "Toggle",
+            "dependencies": ["@ui-sdk/react@0.1.0-beta.24", "@ui-sdk/core@0.1.0-beta.24"],
+            "registryDependencies": ["utils", "@joel/theme"],
+            "files": [
+                {
+                    "path": "resources/js/components/ui/toggle.tsx",
+                    "type": "registry:ui"
+                }
+            ],
+            "css": {
+                "@import \"@ui-sdk/core/layer.css\"": {}
+            }
+        },
+        {
+            "name": "grid",
+            "type": "registry:component",
+            "title": "Grid",
+            "registryDependencies": ["utils", "@joel/theme"],
+            "files": [
+                {
+                    "path": "resources/js/components/grid.tsx",
+                    "type": "registry:component"
+                }
+            ],
+            "css": {
+                "@utility centered-column": {
+                    "width": "calc(var(--cell) * 3)",
+                    "margin-left": "max(0px, round(down, (100% - var(--cell) * 3) / 2, 1px))"
+                }
+            }
+        }
+    ]
+}
