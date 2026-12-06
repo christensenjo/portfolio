@@ -22,6 +22,7 @@ const SOCIAL_LINKS = [
     { href: 'https://github.com/christensenjo', label: '/github' },
     { href: 'https://twitter.com/dataSaysJoel', label: '/twitter' },
     { href: 'https://www.linkedin.com/in/full-stack-joel-christensen/', label: '/linkedin' },
+    { href: 'mailto:joelchristensen.dev@gmail.com', label: '/email' },
 ];
 
 export default function Home() {
@@ -29,13 +30,7 @@ export default function Home() {
 
     return (
         <>
-            <Seo
-                title=""
-                description="Joel Christensen is a full-stack developer specializing in Laravel, Typescript, and modern web technologies. Building scalable, beautiful web applications."
-                image={`${appUrl}/images/og-image.jpg`}
-                imageAlt="Joel Christensen - Full-Stack Developer"
-                type="website"
-            />
+            <Seo title="" image={`${appUrl}/images/og-image.jpg`} type="website" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
                 <Gridlines rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} />

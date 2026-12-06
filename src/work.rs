@@ -14,6 +14,12 @@ pub struct Job {
     pub role: String,
     pub href: String,
     pub summary: String,
+    /// `YYYY-MM`, like `end`, which is `None` while the job is current.
+    pub start: String,
+    pub end: Option<String>,
+    pub stack: Vec<String>,
+    /// Whether a letter of recommendation is available on request.
+    pub letter: bool,
     /// The Markdown body, rendered to HTML.
     pub body: String,
     #[serde(skip)]
@@ -28,6 +34,11 @@ struct Frontmatter {
     href: String,
     summary: String,
     order: u32,
+    start: String,
+    end: Option<String>,
+    stack: Vec<String>,
+    #[serde(default)]
+    letter: bool,
 }
 
 impl Job {
@@ -77,6 +88,10 @@ impl Job {
             role: frontmatter.role,
             href: frontmatter.href,
             summary: frontmatter.summary,
+            start: frontmatter.start,
+            end: frontmatter.end,
+            stack: frontmatter.stack,
+            letter: frontmatter.letter,
             body,
             order: frontmatter.order,
         })
@@ -85,6 +100,8 @@ impl Job {
 
 impl From<&Job> for Head {
     fn from(job: &Job) -> Self {
-        Head::new().title(&job.name).description(&job.summary)
+        Head::new()
+            .title(format!("{} @ {}", job.role, job.name))
+            .description(&job.summary)
     }
 }

@@ -26,5 +26,9 @@ export interface Job {
     role: string;
     href: string;
     summary: string;
+    start: string;
+    end: string | null;
+    stack: string[];
+    letter: boolean;
     body: string;
 }

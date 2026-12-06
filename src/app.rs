@@ -45,7 +45,9 @@ pub fn configure() -> ApplicationBuilder {
                     .og_image(
                         OgImage::new("/images/og-image.jpg")
                             .size(1200, 630)
-                            .alt("Joel Christensen - Full-stack Developer"),
+                            .alt(
+                                "joel christensen's portfolio card: the \"joel\" wordmark, a photo of joel, and the line \"Full Stack Software Engineer - joelchristensen.dev\" on a green background",
+                            ),
                     )
                     .twitter_card(TwitterCard::SummaryLargeImage)
                     .twitter_site("@dataSaysJoel")
