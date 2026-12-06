@@ -76,7 +76,7 @@ const PassionsIcon = ({ className = 'size-5' }: { className?: string }) => (
 
 export const AboutSection = () => {
     return (
-        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1]}>
+        <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1, 0.5]}>
             <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
                 <h2 className="font-title text-xl font-bold text-balance">{'{ more about me }'}</h2>
             </Cell>
