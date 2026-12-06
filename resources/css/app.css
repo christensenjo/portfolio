@@ -55,10 +55,7 @@
     --primary-laravel: #f23b2f;
     --primary-tailwind: #36b7f0;
 
-    /* The cell is odd, so half-rows alternate floor/ceil: a `--cell-half` + `--cell-half-other` pair lands on a gridline. */
     --cell: 123px;
-    --cell-half: round(down, var(--cell) / 2, 1px);
-    --cell-half-other: calc(var(--cell) - var(--cell-half));
     --stroke: 2px;
 
     --background: var(--base);
@@ -102,6 +99,17 @@
     --input: var(--dark-muted);
     --ring: var(--base-muted-hex);
     --gridline: var(--base-muted);
+}
+
+@layer base {
+    /* The cell is odd, so half-rows alternate floor/ceil: a `--cell-half` + `--cell-half-other` pair lands on a gridline.
+       They're derived on every element, not just :root, so overriding `--cell` on a subtree keeps them in step. */
+    *,
+    ::before,
+    ::after {
+        --cell-half: round(down, var(--cell) / 2, 1px);
+        --cell-half-other: calc(var(--cell) - var(--cell-half));
+    }
 }
 
 /* The three accents are named themes; every component must work in all of them. */
