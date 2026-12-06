@@ -4,7 +4,7 @@ use laravel::http::header::{CACHE_CONTROL, REFERRER_POLICY};
 use laravel::prelude::*;
 
 use crate::config::Spotify;
-use crate::services::spotify;
+use crate::support::spotify;
 
 #[laravel::query]
 pub struct ConnectKey {

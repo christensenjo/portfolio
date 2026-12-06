@@ -4,7 +4,7 @@ use laravel::inertia;
 
 use crate::http::middleware::{ALIAS_HOSTS, HandleInertiaRequests, redirect_alias_hosts};
 use crate::routes;
-use crate::services::spotify;
+use crate::support::spotify;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
@@ -26,7 +26,7 @@ pub fn configure() -> ApplicationBuilder {
             });
         })
         .with_services(|app| {
-            app.social().extend(spotify::PROVIDER, |_| spotify::Accounts);
+            app.social().extend(spotify::PROVIDER, |_| spotify::Driver);
         })
 }
 

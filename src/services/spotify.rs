@@ -1,24 +1,10 @@
-use laravel::auth::social::{self, Profile, Tokens};
 use laravel::cache;
 use laravel::http::client::{self, Response};
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::config::Spotify;
-
-/// The social login provider that connects Joel's account.
-pub const PROVIDER: &str = "spotify";
-
-const SCOPES: [&str; 3] = [
-    "user-read-currently-playing",
-    "user-read-recently-played",
-    "user-top-read",
-];
-
-const AUTHORIZE_URL: &str = "https://accounts.spotify.com/authorize";
-const TOKEN_URL: &str = "https://accounts.spotify.com/api/token";
-const API_URL: &str = "https://api.spotify.com/v1";
+use crate::support::spotify::{API_URL, PROVIDER, TOKEN_URL};
 
 const ACCESS_TOKEN_KEY: &str = "spotify.access_token";
 const NOW_PLAYING_KEY: &str = "spotify.now_playing";
@@ -58,7 +44,9 @@ async fn current_track(refresh_token: &str) -> Option<NowPlaying> {
     match response.status() {
         StatusCode::OK => response.json::<Playback>().ok()?.now_playing(),
         StatusCode::UNAUTHORIZED => {
-            let _ = cache::forget(ACCESS_TOKEN_KEY).await;
+            if let Err(error) = cache::forget(ACCESS_TOKEN_KEY).await {
+                tracing::warn!(%error, "couldn't forget Spotify's rejected access token");
+            }
             None
         }
         StatusCode::NO_CONTENT => None,
@@ -79,15 +67,22 @@ async fn access_token(refresh_token: &str) -> Option<String> {
     if !response.successful() {
         tracing::warn!(
             status = %response.status(),
-            body = %response.text(),
             "Spotify refused the refresh token: reconnect at /spotify/connect and update SPOTIFY_REFRESH_TOKEN",
         );
         return None;
     }
 
     let grant: AccessGrant = response.json().ok()?;
+    if grant.refresh_token.is_some_and(|rotated| rotated != refresh_token) {
+        tracing::warn!(
+            "Spotify rotated the refresh token: reconnect at /spotify/connect and update SPOTIFY_REFRESH_TOKEN"
+        );
+    }
+
     let lifetime = (grant.expires_in - 60).max(0);
-    let _ = cache::put(ACCESS_TOKEN_KEY, &grant.access_token, lifetime.seconds()).await;
+    if let Err(error) = cache::put(ACCESS_TOKEN_KEY, &grant.access_token, lifetime.seconds()).await {
+        tracing::warn!(%error, "couldn't cache Spotify's access token");
+    }
 
     Some(grant.access_token)
 }
@@ -109,6 +104,7 @@ async fn refresh(refresh_token: &str) -> Option<Response> {
 struct AccessGrant {
     access_token: String,
     expires_in: i64,
+    refresh_token: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -124,14 +120,7 @@ impl Playback {
             return None;
         }
 
-        let track = self.item?;
-
-        Some(NowPlaying {
-            id: track.id?,
-            name: track.name,
-            artists: track.artists.into_iter().map(|artist| artist.name).collect(),
-            url: track.external_urls.spotify?,
-        })
+        self.item?.into_now_playing()
     }
 }
 
@@ -146,6 +135,17 @@ struct Track {
     external_urls: ExternalUrls,
 }
 
+impl Track {
+    fn into_now_playing(self) -> Option<NowPlaying> {
+        Some(NowPlaying {
+            id: self.id?,
+            name: self.name,
+            artists: self.artists.into_iter().map(|artist| artist.name).collect(),
+            url: self.external_urls.spotify?,
+        })
+    }
+}
+
 #[derive(Deserialize)]
 struct Artist {
     name: String,
@@ -154,38 +154,4 @@ struct Artist {
 #[derive(Default, Deserialize)]
 struct ExternalUrls {
     spotify: Option<String>,
-}
-
-/// Spotify's accounts service, as a social login provider that grants read-only scopes.
-pub struct Accounts;
-
-impl social::Driver for Accounts {
-    fn authorize_url(&self) -> String {
-        AUTHORIZE_URL.to_owned()
-    }
-
-    fn token_url(&self) -> String {
-        TOKEN_URL.to_owned()
-    }
-
-    fn scopes(&self) -> &[&str] {
-        &SCOPES
-    }
-
-    async fn user(&self, tokens: &Tokens<'_>) -> Result<Profile, social::Error> {
-        let profile: Value = client::get(format!("{API_URL}/me"))
-            .token(tokens.access_token())
-            .accept_json()
-            .ensure_successful()
-            .await
-            .and_then(|response| response.json())
-            .map_err(|error| social::Error::Provider(format!("couldn't read the Spotify profile: {error}")))?;
-
-        Ok(Profile {
-            id: profile["id"].as_str().unwrap_or_default().to_owned(),
-            name: profile["display_name"].as_str().map(str::to_owned),
-            raw: profile,
-            ..Profile::default()
-        })
-    }
 }

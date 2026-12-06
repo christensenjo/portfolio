@@ -53,6 +53,10 @@ fn is_currently_playing_request(request: &Request) -> bool {
     request.url() == CURRENTLY_PLAYING_URL
 }
 
+fn count_sent(http: &HttpFake, matches: fn(&Request) -> bool) -> usize {
+    http.sent().iter().filter(|request| matches(request)).count()
+}
+
 #[laravel::test]
 async fn nothing_is_playing_without_a_refresh_token(app: Application) {
     let http = client::fake();
@@ -102,15 +106,12 @@ async fn now_playing_is_cached_briefly_and_the_access_token_for_its_lifetime(app
 
     app.travel(31.seconds());
     app.get("/api/spotify/now-playing").await.assert_ok();
-    assert_eq!(http.sent().iter().filter(|r| is_token_request(r)).count(), 1);
-    assert_eq!(
-        http.sent().iter().filter(|r| is_currently_playing_request(r)).count(),
-        2
-    );
+    assert_eq!(count_sent(&http, is_token_request), 1);
+    assert_eq!(count_sent(&http, is_currently_playing_request), 2);
 
     app.travel(1.hours());
     app.get("/api/spotify/now-playing").await.assert_ok();
-    assert_eq!(http.sent().iter().filter(|r| is_token_request(r)).count(), 2);
+    assert_eq!(count_sent(&http, is_token_request), 2);
 }
 
 #[laravel::test(app = connected)]
@@ -167,7 +168,7 @@ async fn a_rejected_access_token_is_refreshed_on_the_next_request(app: Applicati
         .await
         .assert_json_path("name", "Never Gonna Give You Up");
 
-    assert_eq!(http.sent().iter().filter(|r| is_token_request(r)).count(), 2);
+    assert_eq!(count_sent(&http, is_token_request), 2);
 }
 
 #[laravel::test(app = connected)]
