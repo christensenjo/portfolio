@@ -1,9 +1,20 @@
+import { lazy, Suspense, useSyncExternalStore } from 'react';
+
 import { Cell, Grid, type Placement } from '@/components/grid';
 import { useTheme } from '@/hooks/use-theme';
-import { CursorTrail, Dither, Shader, SimplexNoise, SolidColor } from 'shaders/react';
+
+// WebGL has nothing to server-render, and `shaders` takes seconds to load in Node, so the shader only loads in the browser.
+const HeroShader = lazy(() => import('@/components/hero-shader'));
+
+const subscribe = () => () => {};
 
 export const HeroVisual = (placement: Placement) => {
     const { primary } = useTheme();
+    const isClient = useSyncExternalStore(
+        subscribe,
+        () => true,
+        () => false,
+    );
 
     return (
         <Grid cols={3} rows={2} {...placement}>
@@ -15,29 +26,11 @@ export const HeroVisual = (placement: Placement) => {
                         'polygon(0 0, var(--cell) 0, var(--cell) var(--cell), 100% var(--cell), 100% 100%, 0 100%)',
                 }}
             >
-                <Shader className="size-full">
-                    <SolidColor color="#f1f9fe" />
-                    <Dither blendMode="multiply" colorA={primary.hex} colorB="#ffffff00" pixelSize={4} threshold={0}>
-                        <CursorTrail
-                            colorA="#00aaff"
-                            colorB="#ff00aa"
-                            colorSpace="linear"
-                            length={0.5}
-                            radius={0.5}
-                            shrink={1}
-                        />
-                        <SimplexNoise
-                            balance={0.6}
-                            colorA="#ffffff"
-                            colorB="transparent"
-                            contrast={0}
-                            scale={-0.2}
-                            seed={90}
-                            speed={0.2}
-                            visible={true}
-                        />
-                    </Dither>
-                </Shader>
+                {isClient && (
+                    <Suspense>
+                        <HeroShader hex={primary.hex} />
+                    </Suspense>
+                )}
             </div>
 
             <Cell col={1} row={1} stroke="t r l" className="relative z-10" />

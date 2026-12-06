@@ -16,6 +16,20 @@
 
         <meta name="theme-color" content="#f1f9fe" id="theme-color-meta">
 
+        {# Runs before first paint so a dark-scheme visitor never sees the light theme, and server-rendered HTML paints in its final accent; ThemeProvider reads both back #}
+        <script>
+            (() => {
+                const root = document.documentElement;
+                const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const accents = ['vue', 'laravel', 'tailwind'];
+
+                root.classList.toggle('dark', isDark);
+                root.style.colorScheme = isDark ? 'dark' : 'light';
+                root.dataset.accent = accents[Math.floor(Math.random() * accents.length)];
+                document.getElementById('theme-color-meta').content = isDark ? '#111212' : '#f1f9fe';
+            })();
+        </script>
+
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 

@@ -18,38 +18,19 @@ const primaryOptions: PrimaryOption[] = [
     { name: 'tailwind', hex: '#36b7f0' },
 ];
 
-const getRandomPrimary = (): PrimaryOption => {
-    return primaryOptions[Math.floor(Math.random() * primaryOptions.length)];
-};
-
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const [primary, setPrimary] = useState<PrimaryOption>(primaryOptions[0]);
     const [isDark, setIsDark] = useState(false);
 
-    useEffect(() => {
-        const nextPrimary = getRandomPrimary();
-        setPrimary(nextPrimary);
-        document.documentElement.dataset.accent = nextPrimary.name;
-    }, []);
-
+    // The root view's inline script sets the scheme and accent before first paint. The server can't know either,
+    // so state starts at the defaults to hydrate cleanly, then syncs here.
     useEffect(() => {
         const root = document.documentElement;
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const initialIsDark = root.classList.contains('dark') || prefersDark;
 
-        if (initialIsDark && !root.classList.contains('dark')) {
-            root.classList.add('dark');
-        }
-
-        setIsDark(initialIsDark);
-        root.style.colorScheme = initialIsDark ? 'dark' : 'light';
-
-        const themeColorMeta = document.getElementById('theme-color-meta') as HTMLMetaElement | null;
-        if (themeColorMeta) {
-            themeColorMeta.content = initialIsDark ? '#111212' : '#f1f9fe';
-        }
+        setIsDark(root.classList.contains('dark'));
+        setPrimary(primaryOptions.find((option) => option.name === root.dataset.accent) ?? primaryOptions[0]);
     }, []);
 
     const toggleTheme = useCallback((origin?: { x: number; y: number }) => {

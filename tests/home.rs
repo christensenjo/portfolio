@@ -51,3 +51,12 @@ async fn the_home_page_lists_jobs_from_content(app: Application) {
             job.equals("slug", "duncd-on").equals("name", "dunc'd on").etc()
         });
 }
+
+#[laravel::test]
+async fn the_theme_is_applied_before_first_paint(app: Application) {
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_see("matchMedia('(prefers-color-scheme: dark)')")
+        .assert_see("root.dataset.accent =");
+}
