@@ -25,52 +25,61 @@ export const fetchNowPlaying = async (signal: AbortSignal): Promise<Track | null
     }
 };
 
-/** The track playing on Spotify, refreshed while the page is visible and paused while it's hidden. */
-export const useNowPlaying = () => {
+/** Reports the playing track now and every 45s while the page is visible, pausing while it's hidden. Returns a stop function. */
+export const watchNowPlaying = (onTrack: (track: Track | null) => void) => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let inFlight = false;
+    let lastFetchedAt = -Infinity;
+
+    const schedule = (delay: number) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => void poll(), delay);
+    };
+
+    const poll = async () => {
+        inFlight = true;
+        const track = await fetchNowPlaying(controller.signal);
+        inFlight = false;
+        if (controller.signal.aborted) return;
+
+        lastFetchedAt = Date.now();
+        onTrack(track);
+        if (document.visibilityState === 'visible') schedule(POLL_INTERVAL_MS);
+    };
+
+    // Coming back to the page waits out the current interval, so switching tabs can't outpace the poll.
+    const resume = () => {
+        if (inFlight || document.visibilityState !== 'visible') return;
+        schedule(Math.max(0, lastFetchedAt + POLL_INTERVAL_MS - Date.now()));
+    };
+
+    const onVisibilityChange = () => (document.visibilityState === 'visible' ? resume() : clearTimeout(timer));
+
+    resume();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+        controller.abort();
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+};
+
+const useNowPlaying = () => {
     const [track, setTrack] = useState<Track | null>(null);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        let timer: number | undefined;
-
-        const poll = async () => {
-            window.clearTimeout(timer);
-            const next = await fetchNowPlaying(controller.signal);
-            if (controller.signal.aborted) return;
-
-            setTrack(next);
-            if (document.visibilityState === 'visible') {
-                timer = window.setTimeout(poll, POLL_INTERVAL_MS);
-            }
-        };
-
-        const onVisibilityChange = () => {
-            if (document.visibilityState === 'visible') {
-                void poll();
-            } else {
-                window.clearTimeout(timer);
-            }
-        };
-
-        if (document.visibilityState === 'visible') void poll();
-        document.addEventListener('visibilitychange', onVisibilityChange);
-
-        return () => {
-            controller.abort();
-            window.clearTimeout(timer);
-            document.removeEventListener('visibilitychange', onVisibilityChange);
-        };
-    }, []);
+    useEffect(() => watchNowPlaying(setTrack), []);
 
     return track;
 };
 
 // Seeded from the track id, so a track always draws the same bars.
-export const waveformBars = (id: string, count = 10) => {
+export const waveformBars = (id: string) => {
     let seed = Array.from(id, (char) => char.charCodeAt(0)).reduce((hash, code) => (hash * 33 + code) >>> 0, 5381);
     const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 
-    return Array.from({ length: count }, () => ({
+    return Array.from({ length: 10 }, () => ({
         height: 4 + Math.round(random() * 12),
         delay: -random() * 1.2,
     }));
@@ -105,11 +114,11 @@ export const NowPlayingTab = ({ track, ...placement }: Placement & { track: Trac
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Now playing: ${track.name} by ${artists}`}
-                className="group flex w-full min-w-0 items-center justify-end gap-2 px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                className="flex w-full min-w-0 items-center justify-end gap-2 px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
             >
                 <Waveform id={track.id} />
                 <span className="flex min-w-0 flex-col text-right">
-                    <span className="truncate transition-colors group-hover:text-primary">
+                    <span className="truncate">
                         <span className="text-primary">▶</span> <span className="font-bold">{track.name}</span>
                     </span>
                     <span className="truncate text-muted-foreground">{artists}</span>

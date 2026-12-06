@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { fetchNowPlaying, NowPlayingTab, waveformBars, type Track } from '@/components/now-playing';
+import { fetchNowPlaying, NowPlayingTab, waveformBars, watchNowPlaying, type Track } from '@/components/now-playing';
 
 const TRACK: Track = {
     id: '4uLU6hMCjMI75M1A2tKUQC',
@@ -37,6 +37,89 @@ describe('fetchNowPlaying', () => {
 
         respondWith(new TypeError('Failed to fetch'));
         await expect(fetchNowPlaying(new AbortController().signal)).resolves.toBeNull();
+    });
+});
+
+describe('watchNowPlaying', () => {
+    const page = Object.assign(new EventTarget(), { visibilityState: 'visible' as DocumentVisibilityState });
+    const setVisibility = (state: DocumentVisibilityState) => {
+        page.visibilityState = state;
+        page.dispatchEvent(new Event('visibilitychange'));
+    };
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json(TRACK)));
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        page.visibilityState = 'visible';
+        fetchMock.mockClear();
+        vi.stubGlobal('document', page);
+        vi.stubGlobal('fetch', fetchMock);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('reports the track at once and every 45 seconds while the page is visible', async () => {
+        const onTrack = vi.fn();
+        const stop = watchNowPlaying(onTrack);
+
+        await vi.advanceTimersByTimeAsync(0);
+        expect(onTrack).toHaveBeenLastCalledWith(TRACK);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(45_000);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        stop();
+    });
+
+    it('pauses while the page is hidden and refreshes when it comes back', async () => {
+        const stop = watchNowPlaying(vi.fn());
+        await vi.advanceTimersByTimeAsync(0);
+
+        setVisibility('hidden');
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        setVisibility('visible');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        stop();
+    });
+
+    it('does not refetch on a quick tab switch before the interval is up', async () => {
+        const stop = watchNowPlaying(vi.fn());
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        setVisibility('hidden');
+        setVisibility('visible');
+        await vi.advanceTimersByTimeAsync(34_000);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        stop();
+    });
+
+    it('reports null when nothing is playing', async () => {
+        fetchMock.mockImplementationOnce(() => Promise.resolve(Response.json(null)));
+        const onTrack = vi.fn();
+        const stop = watchNowPlaying(onTrack);
+
+        await vi.advanceTimersByTimeAsync(0);
+        expect(onTrack).toHaveBeenLastCalledWith(null);
+        stop();
+    });
+
+    it('stops polling once stopped', async () => {
+        const stop = watchNowPlaying(vi.fn());
+        await vi.advanceTimersByTimeAsync(0);
+        stop();
+
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+        setVisibility('visible');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 });
 
