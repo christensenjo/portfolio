@@ -27,7 +27,7 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Home() {
-    const { appUrl, jobs, reviews } = usePage<{ appUrl: string; jobs: Job[]; reviews: Review[] }>().props;
+    const { appUrl, jobs, reviews } = usePage<{ appUrl: string; jobs: Job[]; reviews?: Review[] }>().props;
 
     return (
         <>

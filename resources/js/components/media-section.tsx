@@ -17,7 +17,8 @@ const TOP_FOUR = [
 const stars = (rating: number) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');
 
 type MediaSectionProps = {
-    reviews: Review[];
+    /** Deferred: undefined until it loads after the first render. */
+    reviews?: Review[];
 };
 
 export const MediaSection = ({ reviews }: MediaSectionProps) => (
@@ -61,42 +62,40 @@ export const MediaSection = ({ reviews }: MediaSectionProps) => (
             </ul>
         </Cell>
 
-        {reviews.length > 0 && (
+        {reviews && reviews.length > 0 && (
             <Cell col={2} row={5} colSpan={2} stroke="t r b l" surface className="flex flex-col px-3 pt-2.5">
                 <h3 className="text-sm">PLACEHOLDER: recent reviews</h3>
                 <ul className="divide-y divide-dashed divide-gridline">
                     {reviews.map((review) => (
-                        <li key={review.url}>
-                            <a
-                                href={review.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group block py-2.5 leading-snug"
-                            >
-                                <div className="flex items-baseline justify-between gap-2">
-                                    <p className="truncate">
-                                        <span className="font-bold transition-colors group-hover:text-primary">
-                                            {review.title}
-                                        </span>
-                                        {review.year && (
-                                            <span className="text-sm text-muted-foreground"> {review.year}</span>
-                                        )}
-                                    </p>
-                                    {review.rating !== null && (
-                                        <span
-                                            className="shrink-0 text-sm text-primary"
-                                            role="img"
-                                            aria-label={`${review.rating} out of 5`}
-                                        >
-                                            {stars(review.rating)}
-                                        </span>
+                        <li key={review.url} className="group relative py-2.5 leading-snug">
+                            <div className="flex items-baseline justify-between gap-2">
+                                <p className="truncate">
+                                    <a
+                                        href={review.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-bold transition-colors group-hover:text-primary after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                                    >
+                                        {review.title}
+                                    </a>
+                                    {review.year && (
+                                        <span className="text-sm text-muted-foreground"> {review.year}</span>
                                     )}
-                                </div>
-                                <p className="mt-0.5 line-clamp-2 text-sm">{review.text}</p>
-                                <time dateTime={review.published} className="text-xs text-muted-foreground">
-                                    {review.date}
-                                </time>
-                            </a>
+                                </p>
+                                {review.rating !== null && (
+                                    <span
+                                        className="shrink-0 text-sm text-primary"
+                                        role="img"
+                                        aria-label={`${review.rating} out of 5 stars`}
+                                    >
+                                        {stars(review.rating)}
+                                    </span>
+                                )}
+                            </div>
+                            <p className="mt-0.5 line-clamp-2 text-sm">{review.text}</p>
+                            <time dateTime={review.published} className="text-xs text-muted-foreground">
+                                {review.date}
+                            </time>
                         </li>
                     ))}
                 </ul>

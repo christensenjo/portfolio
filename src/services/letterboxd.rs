@@ -84,42 +84,42 @@ fn parse(feed: &str) -> Option<Vec<Review>> {
         .inspect_err(|error| tracing::warn!(%error, "Letterboxd's feed isn't valid XML"))
         .ok()?;
 
-    Some(
-        document
-            .descendants()
-            .filter(|node| node.has_tag_name("item"))
-            .filter_map(review)
-            .take(REVIEW_COUNT)
-            .collect(),
-    )
+    let items: Vec<Node> = document
+        .descendants()
+        .filter(|node| node.has_tag_name("item"))
+        .collect();
+    let reviews: Vec<Review> = items
+        .iter()
+        .filter_map(|item| review(*item))
+        .take(REVIEW_COUNT)
+        .collect();
+    if reviews.is_empty() && !items.is_empty() {
+        tracing::warn!(items = items.len(), "none of Letterboxd's feed items read as a review");
+    }
+
+    Some(reviews)
 }
 
 // Diary entries without text share the feed with reviews; only reviews have a `letterboxd-review-` guid...
 fn review(item: Node) -> Option<Review> {
-    if !child_text(item, "guid")?.starts_with("letterboxd-review-") {
+    if !child_text(item, None, "guid")?.starts_with("letterboxd-review-") {
         return None;
     }
 
+    let letterboxd = Some(NAMESPACE);
     Some(Review {
-        title: letterboxd_text(item, "filmTitle")?.to_owned(),
-        year: letterboxd_text(item, "filmYear").and_then(|year| year.parse().ok()),
-        rating: letterboxd_text(item, "memberRating").and_then(|rating| rating.parse().ok()),
-        text: plain_text(child_text(item, "description")?),
-        url: child_text(item, "link")?.to_owned(),
-        published: rfc2822::parse(child_text(item, "pubDate")?).ok()?.timestamp(),
+        title: child_text(item, letterboxd, "filmTitle")?.to_owned(),
+        year: child_text(item, letterboxd, "filmYear").and_then(|year| year.parse().ok()),
+        rating: child_text(item, letterboxd, "memberRating").and_then(|rating| rating.parse().ok()),
+        text: plain_text(child_text(item, None, "description")?),
+        url: child_text(item, None, "link")?.to_owned(),
+        published: rfc2822::parse(child_text(item, None, "pubDate")?).ok()?.timestamp(),
     })
 }
 
-fn child_text<'a>(item: Node<'a, '_>, name: &str) -> Option<&'a str> {
+fn child_text<'a>(item: Node<'a, '_>, namespace: Option<&str>, name: &str) -> Option<&'a str> {
     item.children()
-        .find(|child| child.tag_name().namespace().is_none() && child.has_tag_name(name))?
-        .text()
-        .map(str::trim)
-}
-
-fn letterboxd_text<'a>(item: Node<'a, '_>, name: &str) -> Option<&'a str> {
-    item.children()
-        .find(|child| child.has_tag_name((NAMESPACE, name)))?
+        .find(|child| child.tag_name().namespace() == namespace && child.tag_name().name() == name)?
         .text()
         .map(str::trim)
 }
@@ -142,8 +142,10 @@ fn plain_text(html: &str) -> String {
 
     let text = decode_entities(&text).split_whitespace().collect::<Vec<_>>().join(" ");
 
-    text.strip_prefix(SPOILER_NOTICE)
-        .map_or(text.clone(), |rest| rest.trim_start().to_owned())
+    match text.strip_prefix(SPOILER_NOTICE) {
+        Some(rest) => rest.trim_start().to_owned(),
+        None => text,
+    }
 }
 
 fn decode_entities(text: &str) -> String {
@@ -154,13 +156,15 @@ fn decode_entities(text: &str) -> String {
         decoded.push_str(&rest[..start]);
         rest = &rest[start..];
 
-        let entity = rest[1..]
+        let character = rest[1..]
             .find(';')
             .filter(|&end| end <= 10)
             .and_then(|end| Some((entity(&rest[1..=end])?, end + 2)));
-        match entity {
+        match character {
             Some((character, length)) => {
-                decoded.push(character);
+                if !character.is_control() {
+                    decoded.push(character);
+                }
                 rest = &rest[length..];
             }
             None => {

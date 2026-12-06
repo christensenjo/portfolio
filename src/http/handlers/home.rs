@@ -7,7 +7,13 @@ use crate::work::Job;
 
 pub async fn show(letterboxd: Section<Letterboxd>) -> laravel::Result<Page> {
     let jobs = Job::all().await?;
-    let reviews = letterboxd::recent_reviews(&letterboxd).await;
+    let letterboxd = Letterboxd::clone(&letterboxd);
 
-    Ok(inertia::render("home", props! { jobs => jobs, reviews => reviews }))
+    Ok(inertia::render(
+        "home",
+        props! {
+            jobs => jobs,
+            reviews => inertia::defer(async move || letterboxd::recent_reviews(&letterboxd).await),
+        },
+    ))
 }

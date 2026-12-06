@@ -1,4 +1,5 @@
 use laravel::http::client::{self, HttpFake};
+use laravel::inertia::AssertablePage;
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use serde_json::Value;
@@ -62,7 +63,7 @@ fn joels_feed() -> String {
             "1999",
             Some("3.0"),
             "Mon, 16 Nov 2026 18:44:42 +1300",
-            r#"<p><img src="https://a.ltrbxd.com/poster.jpg"/></p> <p><em>This review may contain spoilers.</em></p> <p>Kubrick&#039;s final movie &amp; a <b>big</b> deal.</p><p>Second&nbsp;paragraph.</p>"#,
+            r#"<p><img src="https://a.ltrbxd.com/poster.jpg"/></p> <p><em>This review may contain spoilers.</em></p> <p>Kubrick&#039;s final movie &amp; a <b>big</b> deal.</p><p>Second&nbsp;paragraph, Q&A&#0;.</p>"#,
         ),
         item(
             "letterboxd-review-4",
@@ -83,7 +84,7 @@ fn joels_feed() -> String {
     ])
 }
 
-fn joel() -> Application {
+fn with_reviews() -> Application {
     app::testing::configure()
         .with_envs([("LETTERBOXD_REVIEWS", "true")])
         .create()
@@ -93,14 +94,39 @@ fn letterboxd(response: impl Into<client::FakeHandler>) -> HttpFake {
     client::fake().with(FEED_URL, response).prevent_stray_requests()
 }
 
-#[laravel::test(app = joel)]
-async fn the_home_page_shows_the_three_latest_reviews(app: Application) {
-    let _http = letterboxd(joels_feed());
-    app.travel_to(now());
+async fn home(app: &Application) -> AssertablePage {
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .load_deferred_props()
+        .await
+}
+
+fn now() -> Timestamp {
+    "2026-12-01T12:00:00Z".parse().expect("a valid timestamp")
+}
+
+#[laravel::test(app = with_reviews)]
+async fn reviews_load_after_the_first_render(app: Application) {
+    let http = letterboxd(joels_feed());
 
     app.get("/")
         .await
         .assert_inertia()
+        .missing("reviews")
+        .deferred("default", &["reviews"]);
+
+    http.assert_nothing_sent();
+}
+
+#[laravel::test(app = with_reviews)]
+async fn the_home_page_shows_the_three_latest_reviews(app: Application) {
+    let _http = letterboxd(joels_feed());
+    app.travel_to(now());
+
+    home(&app)
+        .await
         .has_count("reviews", 3)
         .first("reviews", |review| {
             review
@@ -116,104 +142,94 @@ async fn the_home_page_shows_the_three_latest_reviews(app: Application) {
         .equals("reviews.2.title", "Dune");
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn review_text_is_plain_text_without_the_spoiler_notice(app: Application) {
     let _http = letterboxd(joels_feed());
 
-    app.get("/").await.assert_inertia().equals(
+    home(&app).await.equals(
         "reviews.1.text",
-        "Kubrick's final movie & a big deal. Second paragraph.",
+        "Kubrick's final movie & a big deal. Second paragraph, Q&A.",
     );
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn unrated_reviews_have_no_rating(app: Application) {
     let _http = letterboxd(joels_feed());
 
-    app.get("/")
-        .await
-        .assert_inertia()
-        .equals("reviews.2.rating", Value::Null);
+    home(&app).await.equals("reviews.2.rating", Value::Null);
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn the_feed_is_cached_for_hours(app: Application) {
     let http = letterboxd(joels_feed());
 
-    app.get("/").await.assert_ok();
+    home(&app).await;
     app.travel(5.hours());
-    app.get("/").await.assert_inertia().has_count("reviews", 3);
+    home(&app).await.has_count("reviews", 3);
     http.assert_sent_count(1);
 
     app.travel(2.hours());
-    app.get("/").await.assert_ok();
+    home(&app).await;
     http.assert_sent_count(2);
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn relative_dates_stay_current_while_the_feed_is_cached(app: Application) {
     let _http = letterboxd(joels_feed());
     app.travel_to(now());
 
-    app.get("/").await.assert_ok();
+    home(&app).await;
     app.travel(1.days());
 
-    app.get("/")
-        .await
-        .assert_inertia()
-        .equals("reviews.0.date", "3 days ago");
+    home(&app).await.equals("reviews.0.date", "3 days ago");
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_letterboxd_is_down(app: Application) {
     let _http = letterboxd(503);
 
-    app.get("/").await.assert_ok().assert_inertia().has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_letterboxd_is_unreachable(app: Application) {
     let _http = letterboxd(client::failed_connection());
 
-    app.get("/").await.assert_ok().assert_inertia().has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_the_feed_is_not_xml(app: Application) {
     let _http = letterboxd("<html>Something went wrong</html");
 
-    app.get("/").await.assert_ok().assert_inertia().has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_the_feed_is_empty(app: Application) {
     let _http = letterboxd(feed(&[]));
 
-    app.get("/").await.assert_ok().assert_inertia().has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
 }
 
-#[laravel::test(app = joel)]
+#[laravel::test(app = with_reviews)]
 async fn a_failed_feed_is_retried_after_a_few_minutes(app: Application) {
     let http = letterboxd(client::sequence().push(503).push(joels_feed()));
 
-    app.get("/").await.assert_inertia().has_count("reviews", 0);
-    app.get("/").await.assert_inertia().has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
     http.assert_sent_count(1);
 
     app.travel(11.minutes());
-    app.get("/").await.assert_inertia().has_count("reviews", 3);
+    home(&app).await.has_count("reviews", 3);
     http.assert_sent_count(2);
-}
-
-fn now() -> Timestamp {
-    "2026-12-01T12:00:00Z".parse().expect("a valid timestamp")
 }
 
 #[laravel::test]
 async fn the_feed_is_skipped_when_reviews_are_off(app: Application) {
     let http = client::fake();
 
-    app.get("/").await.assert_inertia().has_count("reviews", 0);
+    home(&app).await.has_count("reviews", 0);
 
     http.assert_nothing_sent();
 }
