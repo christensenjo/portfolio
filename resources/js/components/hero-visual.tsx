@@ -6,12 +6,12 @@ import { useTheme } from '@/hooks/use-theme';
 // WebGL has nothing to server-render, and `shaders` takes seconds to load in Node, so the shader only loads in the browser.
 const HeroShader = lazy(() => import('@/components/hero-shader'));
 
-const subscribe = () => () => {};
+const subscribeToNothing = () => () => {};
 
 export const HeroVisual = (placement: Placement) => {
     const { primary } = useTheme();
     const isClient = useSyncExternalStore(
-        subscribe,
+        subscribeToNothing,
         () => true,
         () => false,
     );
@@ -28,7 +28,7 @@ export const HeroVisual = (placement: Placement) => {
             >
                 {isClient && (
                     <Suspense>
-                        <HeroShader hex={primary.hex} />
+                        <HeroShader color={primary.hex} />
                     </Suspense>
                 )}
             </div>

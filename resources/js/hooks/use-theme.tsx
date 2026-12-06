@@ -12,6 +12,7 @@ type ThemeContextValue = {
     toggleTheme: (origin?: { x: number; y: number }) => void;
 };
 
+// The root view's inline script picks from these names in this order, so keep them in step.
 const primaryOptions: PrimaryOption[] = [
     { name: 'vue', hex: '#3fb27f' },
     { name: 'laravel', hex: '#f23b2f' },

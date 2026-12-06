@@ -1,10 +1,10 @@
 import { CursorTrail, Dither, Shader, SimplexNoise, SolidColor } from 'shaders/react';
 
-export default function HeroShader({ hex }: { hex: string }) {
+export default function HeroShader({ color }: { color: string }) {
     return (
         <Shader className="size-full">
             <SolidColor color="#f1f9fe" />
-            <Dither blendMode="multiply" colorA={hex} colorB="#ffffff00" pixelSize={4} threshold={0}>
+            <Dither blendMode="multiply" colorA={color} colorB="#ffffff00" pixelSize={4} threshold={0}>
                 <CursorTrail
                     colorA="#00aaff"
                     colorB="#ff00aa"
