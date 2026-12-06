@@ -5,7 +5,7 @@ import { FooterSection } from '@/components/footer-section';
 import { Grid, Gridlines } from '@/components/grid';
 import { HeroSection } from '@/components/hero-section';
 import { HeroVisual } from '@/components/hero-visual';
-import { NavTrigger } from '@/components/nav-trigger';
+import { PageNavigation } from '@/components/page-navigation';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
@@ -50,7 +50,7 @@ export default function Home() {
                 <main id="main-content" className="relative z-10">
                     <div className="centered-column">
                         <Grid cols={3} rows={[0.5, 1, 1, 1, 1, 1, 1]}>
-                            <NavTrigger
+                            <PageNavigation
                                 col={1}
                                 row={1}
                                 links={[
