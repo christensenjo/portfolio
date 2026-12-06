@@ -1,9 +1,12 @@
 import '../css/app.css';
 
 import { ThemeProvider } from '@/hooks/use-theme';
+import { installJobMorph } from '@/lib/job-morph';
 import { createInertiaApp, router } from '@inertiajs/react';
 
 const appName = import.meta.env.VITE_APP_NAME || 'joel christensen';
+
+if (typeof window !== 'undefined') installJobMorph();
 
 void createInertiaApp({
     serverHead: true,
