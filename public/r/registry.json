@@ -203,8 +203,8 @@
             ],
             "css": {
                 "@utility centered-column": {
-                    "width": "calc(var(--cell) * 3)",
-                    "margin-left": "max(0px, round(down, (100% - var(--cell) * 3) / 2, 1px))"
+                    "width": "calc(var(--cell) * var(--cols, 3))",
+                    "margin-left": "max(0px, round(down, (100% - var(--cell) * var(--cols, 3)) / 2, 1px))"
                 }
             }
         }

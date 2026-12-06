@@ -13,6 +13,7 @@ import { aboutTrailingRows, type PassionId } from '@/components/passions';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
+import { SOCIAL_LINKS } from '@/lib/social-links';
 import type { Job, Review, TopItems } from '@/types';
 
 const SIDE_PROJECTS = [
@@ -20,13 +21,6 @@ const SIDE_PROJECTS = [
     { name: 'la clippers', href: 'https://github.com/christensenjo/la-clippers-data-visualization' },
     { name: 'image gallery', href: 'https://github.com/christensenjo/t3gallery' },
     { name: 'golang api', href: 'https://github.com/christensenjo/go-dinner-reservations' },
-];
-
-const SOCIAL_LINKS = [
-    { href: 'https://github.com/christensenjo', label: '/github' },
-    { href: 'https://twitter.com/dataSaysJoel', label: '/twitter' },
-    { href: 'https://www.linkedin.com/in/full-stack-joel-christensen/', label: '/linkedin' },
-    { href: 'mailto:joelchristensen.dev@gmail.com', label: '/email' },
 ];
 
 export default function Home() {
@@ -66,6 +60,7 @@ export default function Home() {
                                 links={[
                                     { href: '#work', label: '{work}' },
                                     { href: '#moreaboutme', label: '{more about me}' },
+                                    { href: '/system', label: '/system' },
                                 ]}
                             />
                             <TopRightBlock col={3} row={1} rowSpan={2} socialLinks={SOCIAL_LINKS} />

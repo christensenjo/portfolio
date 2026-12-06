@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useState, type MouseEvent } from 'react';
 
 import { Cell, type Placement } from '@/components/grid';
@@ -53,9 +54,15 @@ export const PageNavigation = ({ links, ...placement }: PageNavigationProps) => 
                             <ul className="grid gap-2">
                                 {links.map((link) => (
                                     <li key={link.href}>
-                                        <NavigationMenuLink href={link.href} onClick={scrollToSection}>
-                                            {link.label}
-                                        </NavigationMenuLink>
+                                        {link.href.startsWith('#') ? (
+                                            <NavigationMenuLink href={link.href} onClick={scrollToSection}>
+                                                {link.label}
+                                            </NavigationMenuLink>
+                                        ) : (
+                                            <NavigationMenuLink render={<Link href={link.href} />}>
+                                                {link.label}
+                                            </NavigationMenuLink>
+                                        )}
                                     </li>
                                 ))}
                             </ul>

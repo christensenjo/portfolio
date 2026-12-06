@@ -1,7 +1,9 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+export type AccentName = 'vue' | 'laravel' | 'tailwind';
+
 type PrimaryOption = {
-    name: 'vue' | 'laravel' | 'tailwind';
+    name: AccentName;
     // WebGL shaders can't read CSS variables, so the hex mirrors `--primary-<name>` in app.css.
     hex: string;
 };
@@ -10,10 +12,11 @@ type ThemeContextValue = {
     isDark: boolean;
     primary: PrimaryOption;
     toggleTheme: (origin?: { x: number; y: number }) => void;
+    setAccent: (name: AccentName) => void;
 };
 
 // The root view's inline script picks from these names in this order, so keep them in step.
-const primaryOptions: PrimaryOption[] = [
+export const primaryOptions: PrimaryOption[] = [
     { name: 'vue', hex: '#3fb27f' },
     { name: 'laravel', hex: '#f23b2f' },
     { name: 'tailwind', hex: '#36b7f0' },
@@ -80,13 +83,20 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         });
     }, []);
 
+    const setAccent = useCallback((name: AccentName) => {
+        const next = primaryOptions.find((option) => option.name === name) ?? primaryOptions[0];
+        setPrimary(next);
+        document.documentElement.dataset.accent = next.name;
+    }, []);
+
     const value = useMemo(
         () => ({
             isDark,
             primary,
             toggleTheme,
+            setAccent,
         }),
-        [isDark, primary, toggleTheme],
+        [isDark, primary, toggleTheme, setAccent],
     );
 
     return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
