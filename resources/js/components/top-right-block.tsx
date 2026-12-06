@@ -1,4 +1,5 @@
 import { Cell, type Placement } from '@/components/grid';
+import { Toggle, ToggleIcon } from '@/components/ui/toggle';
 
 import { useTheme } from '@/hooks/use-theme';
 
@@ -46,20 +47,34 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
     </svg>
 );
 
+// A keyboard press has no pointer position, so the reveal grows from the centre of the button.
+const pressOrigin = (event: Event | undefined, source: string) => {
+    if (event instanceof MouseEvent && source !== 'keyboard') {
+        return { x: event.clientX, y: event.clientY };
+    }
+
+    const rect = event?.target instanceof Element ? event.target.getBoundingClientRect() : undefined;
+
+    return rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+};
+
 export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps) => {
     const { isDark, toggleTheme } = useTheme();
 
     return (
         <Cell {...placement} stroke="r b l" surface className="flex flex-col">
             <div className="flex items-start justify-end">
-                <button
-                    type="button"
-                    className="cursor-pointer rounded-sm p-3 text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                    onClick={(event) => toggleTheme({ x: event.clientX, y: event.clientY })}
+                <Toggle
+                    className="p-3"
+                    aria-label="PLACEHOLDER: Joel to write"
+                    pressed={isDark}
+                    onPressedChange={(_, { event, source }) => toggleTheme(pressOrigin(event, source))}
                 >
-                    {isDark ? <MoonIcon /> : <SunIcon />}
-                </button>
+                    <ToggleIcon>
+                        <SunIcon className="size-5 in-data-pressed:hidden" />
+                        <MoonIcon className="size-5 not-in-data-pressed:hidden" />
+                    </ToggleIcon>
+                </Toggle>
             </div>
 
             <nav className="mt-7 flex grow items-center px-3 pb-4" aria-label="Social links">
