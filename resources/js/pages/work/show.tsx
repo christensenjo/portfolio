@@ -1,18 +1,18 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import type { MouseEvent } from 'react';
 
 import { FooterSection } from '@/components/footer-section';
 import { Cell, Grid, Gridlines } from '@/components/grid';
 import { PageNavigation } from '@/components/page-navigation';
+import { Seo } from '@/components/seo';
 import { Badge } from '@/components/ui/badge';
 import { useSnappedRows } from '@/hooks/use-snapped-rows';
-import { closeJob } from '@/lib/job-morph';
+import { closeJob, isPlainClick } from '@/lib/job-morph';
 import { SITE_EMAIL, SOCIAL_LINKS } from '@/lib/site-links';
 import type { Job } from '@/types';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/** `2024-11` as `<time>nov 2024</time>`. */
 const Month = ({ value }: { value: string }) => {
     const [year, month] = value.split('-');
     return <time dateTime={value}>{`${MONTHS[Number(month) - 1]} ${year}`}</time>;
@@ -28,6 +28,8 @@ const gapAfter = (position: number) => {
 };
 
 const CONTENT_START = 2.5;
+
+const sum = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0);
 
 const ExternalIcon = () => (
     <svg
@@ -53,27 +55,26 @@ export default function Show({ job }: { job: Job }) {
     const [[stackRows, bodyRows], measureRef] = useSnappedRows([0.5, 2]);
 
     const back = (event: MouseEvent) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!isPlainClick(event)) return;
         event.preventDefault();
         closeJob(job.slug);
     };
 
-    // Content rows, from the title cell's bottom edge: stack, gap, body, then the references cell after a gap.
     const rows = [stackRows];
     rows.push(gapAfter(CONTENT_START + stackRows));
     const bodyRow = rows.length + 1;
     rows.push(bodyRows);
     let letterRow: number | null = null;
     if (job.letter) {
-        rows.push(gapAfter(CONTENT_START + rows.reduce((sum, size) => sum + size, 0)));
+        rows.push(gapAfter(CONTENT_START + sum(rows)));
         letterRow = rows.length + 1;
         rows.push(0.5);
     }
-    const contentRows = rows.reduce((sum, size) => sum + size, 0);
+    const contentRows = sum(rows);
 
     return (
         <>
-            <Head title={`${job.role} @ ${job.name}`} />
+            <Seo title={`${job.role} @ ${job.name}`} description={job.summary} type="article" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
                 <Gridlines rows={Math.ceil(CONTENT_START + contentRows + 1.5)} extendedRows={[2, 3]} />
@@ -98,7 +99,7 @@ export default function Show({ job }: { job: Job }) {
                                 className="flex items-center justify-end pr-3.5"
                             >
                                 <Link
-                                    href="/"
+                                    href="/#work"
                                     onClick={back}
                                     className="text-base transition-colors hover:text-primary"
                                 >
@@ -119,7 +120,7 @@ export default function Show({ job }: { job: Job }) {
                                     <span className="block text-base leading-6">
                                         <span data-morph="role" className="inline-block">
                                             {job.role} <span className="text-muted-foreground">@</span>
-                                        </span>
+                                        </span>{' '}
                                     </span>
                                     <span
                                         data-morph="name"

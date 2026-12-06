@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 // A block's height snapped up to whole half-cells, so the next block starts on a gridline. The extra pixels
 // cover the cell's stroke, which straddles its edge and eats into the track.
@@ -38,12 +38,12 @@ export const useSnappedRows = (estimates: number[]) => {
         return () => observer.disconnect();
     }, []);
 
-    const measureRef = useCallback(
-        (index: number) => (element: HTMLElement | null) => {
+    // One stable callback per block, so React doesn't detach and reattach them on every render.
+    const [refs] = useState(() =>
+        estimates.map((_, index) => (element: HTMLElement | null) => {
             elements.current[index] = element;
-        },
-        [],
+        }),
     );
 
-    return [rows, measureRef] as const;
+    return [rows, (index: number) => refs[index]] as const;
 };

@@ -3,7 +3,7 @@ import type { MouseEvent } from 'react';
 
 import { Cell, Grid } from '@/components/grid';
 import { HoverHint } from '@/components/hover-hint';
-import { openJob } from '@/lib/job-morph';
+import { isPlainClick, openJob } from '@/lib/job-morph';
 import type { Job, SideProject } from '@/types';
 
 type WorkSectionProps = {
@@ -16,9 +16,8 @@ type WorkSectionProps = {
     };
 };
 
-// Modified clicks (new tab, new window) keep the link's default behaviour.
 const morphOnPlainClick = (event: MouseEvent, job: Job) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!isPlainClick(event)) return;
     event.preventDefault();
     openJob(job);
 };
@@ -76,6 +75,7 @@ export const WorkSection = ({
                         <li key={job.slug}>
                             <HoverHint
                                 hint={job.summary}
+                                hintClassName="max-w-[calc(var(--cell)*2-16px)] text-pretty"
                                 side="top"
                                 align="start"
                                 delay={300}

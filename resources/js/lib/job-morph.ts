@@ -39,20 +39,22 @@ const nameParts = (slug: string, includeNav: boolean) => {
 
 const clearNames = () => morphParts().forEach((element) => element.style.removeProperty('view-transition-name'));
 
+// Resolves when the new page is in. A failed visit never fires `navigate`, but it does fire `finish`.
 const nextNavigate = () =>
     new Promise<void>((resolve) => {
-        // A failed visit never fires `navigate`; don't hold the page frozen waiting for it.
-        const timeout = window.setTimeout(done, 3000);
-        const stop = router.on('navigate', done);
+        const stops = [router.on('navigate', done), router.on('finish', done)];
 
         function done() {
-            window.clearTimeout(timeout);
-            stop();
+            stops.forEach((stop) => stop());
             resolve();
         }
     });
 
-let running: ViewTransition | null = null;
+let running: { transition: ViewTransition; classes: string[] } | null = null;
+
+/** Modified clicks (new tab, new window) keep a link's default behaviour. */
+export const isPlainClick = (event: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>) =>
+    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /** Runs `navigate` inside a job morph; `settle` runs once the new page is in, before the new state is captured. */
 const morph = (slug: string, direction: Direction, navigate: () => void, settle?: () => void) => {
@@ -67,9 +69,12 @@ const morph = (slug: string, direction: Direction, navigate: () => void, settle?
         return;
     }
 
-    running?.skipTransition();
-
     const root = document.documentElement;
+    if (running) {
+        running.transition.skipTransition();
+        root.classList.remove(...running.classes);
+    }
+
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const classes = [calm ? 'job-calm' : 'job-morph', `job-${direction}`];
     root.classList.add(...classes);
@@ -80,12 +85,12 @@ const morph = (slug: string, direction: Direction, navigate: () => void, settle?
         await arrive();
         if (!calm) nameParts(slug, navNamed);
     });
-    running = transition;
+    running = { transition, classes };
 
     // A skipped transition rejects `ready`; the update still runs, so there's nothing to handle.
     transition.ready.catch(() => {});
     void transition.finished.finally(() => {
-        if (running !== transition) return;
+        if (running?.transition !== transition) return;
         running = null;
         clearNames();
         root.classList.remove(...classes);
@@ -110,9 +115,11 @@ const onPopstate = (event: PopStateEvent) => {
     if (replaying || !crossing || event.hasUAVisualTransition) return;
 
     event.stopImmediatePropagation();
+    currentPath = to;
     const replay = () => {
         replaying = true;
-        window.dispatchEvent(new PopStateEvent('popstate', { state: event.state }));
+        // The current entry, not the event's: another press may have moved history on since.
+        window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state as unknown }));
         replaying = false;
     };
 
