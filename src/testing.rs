@@ -8,6 +8,7 @@ pub fn create() -> Application {
 
 pub fn configure() -> ApplicationBuilder {
     crate::configure().for_testing(env!("CARGO_MANIFEST_DIR")).with_envs([
+        ("APP_NAME", "Joel Christensen"),
         ("APP_ENV", "testing"),
         ("APP_DEBUG", "true"),
         ("APP_URL", "https://joelchristensen.dev"),

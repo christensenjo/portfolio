@@ -9,14 +9,7 @@ import { NavTrigger } from '@/components/nav-trigger';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
-
-const WORK_HISTORY = [
-    { name: "dunc'd on", role: 'dev', href: 'https://duncdon.supportingcast.fm/' },
-    { name: 'voyyance', role: 'cto', href: 'https://www.voyyance.com/' },
-    { name: 'maiden voyage', role: 'dev', href: 'https://yourmaidenvoyage.com/' },
-    { name: 'health catalyst', role: 'intern', href: 'https://www.healthcatalyst.com/' },
-    { name: 'familysearch', role: 'intern', href: 'https://www.familysearch.org/' },
-];
+import type { Job } from '@/types';
 
 const SIDE_PROJECTS = [
     { name: 'nba shot viz', href: 'https://github.com/christensenjo/NBA-Shot-Data-Visualizer' },
@@ -32,7 +25,7 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Home() {
-    const { appUrl } = usePage<{ appUrl: string }>().props;
+    const { appUrl, jobs } = usePage<{ appUrl: string; jobs: Job[] }>().props;
 
     return (
         <>
@@ -72,7 +65,7 @@ export default function Home() {
                         <div className="h-cell" />
 
                         <section id="work" className="scroll-mt-16" aria-label="Work">
-                            <WorkSection workHistory={WORK_HISTORY} sideProjects={SIDE_PROJECTS} />
+                            <WorkSection workHistory={jobs} sideProjects={SIDE_PROJECTS} />
                         </section>
 
                         <div className="h-cell" />

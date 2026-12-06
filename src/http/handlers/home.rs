@@ -1,5 +1,9 @@
-use laravel::inertia::{self, Page};
+use laravel::inertia::{self, Page, props};
 
-pub async fn show() -> Page {
-    inertia::render("home", ())
+use crate::work::Job;
+
+pub async fn show() -> laravel::Result<Page> {
+    let jobs = Job::all().await?;
+
+    Ok(inertia::render("home", props! { jobs => jobs }))
 }

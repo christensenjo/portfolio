@@ -18,3 +18,13 @@ export interface User {
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
 }
+
+/** A job from `resources/content/work/{slug}.md`; `body` is the Markdown rendered to HTML. */
+export interface Job {
+    slug: string;
+    name: string;
+    role: string;
+    href: string;
+    summary: string;
+    body: string;
+}

@@ -4,31 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {# Default meta description (can be overridden by Inertia Head) #}
-        <meta data-inertia="description" name="description" content="Joel Christensen - Full-stack developer specializing in Laravel, Typescript, and modern web technologies.">
-
-        {# Canonical URL #}
+        {# Title, description, Open Graph and Twitter tags come from the head defaults in src/app.rs and each handler's head::merge #}
         <link rel="canonical" href="{{ url(page.url) }}">
-
-        {# Open Graph defaults (can be overridden by Inertia Head) #}
-        <meta data-inertia="og:type" property="og:type" content="website">
-        <meta data-inertia="og:site_name" property="og:site_name" content="{{ app_name }}">
-        <meta data-inertia="og:title" property="og:title" content="{{ app_name }}">
-        <meta data-inertia="og:description" property="og:description" content="Full-stack developer specializing in Laravel, Typescript, and modern web technologies.">
         <meta data-inertia="og:url" property="og:url" content="{{ url(page.url) }}">
-        <meta data-inertia="og:image" property="og:image" content="{{ url('/images/og-image.jpg') }}">
-        <meta data-inertia="og:image:width" property="og:image:width" content="1200">
-        <meta data-inertia="og:image:height" property="og:image:height" content="630">
-        <meta data-inertia="og:image:alt" property="og:image:alt" content="Joel Christensen - Full-stack Developer">
-
-        {# Twitter Card defaults (can be overridden by Inertia Head) #}
-        <meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
-        <meta data-inertia="twitter:site" name="twitter:site" content="@dataSaysJoel">
-        <meta data-inertia="twitter:creator" name="twitter:creator" content="@dataSaysJoel">
-        <meta data-inertia="twitter:title" name="twitter:title" content="{{ app_name }}">
-        <meta data-inertia="twitter:description" name="twitter:description" content="Full-stack developer specializing in Laravel, Typescript, and modern web technologies.">
-        <meta data-inertia="twitter:image" name="twitter:image" content="{{ url('/images/og-image.jpg') }}">
-        <meta data-inertia="twitter:image:alt" name="twitter:image:alt" content="Joel Christensen - Full-stack Developer">
 
         {# Favicons #}
         <link rel="icon" href="/favicon.ico" sizes="any">
