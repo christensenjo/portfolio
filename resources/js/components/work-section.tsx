@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { Cell, Grid } from '@/components/grid';
 
 type WorkItem = {
     name: string;
@@ -12,7 +12,6 @@ type SideProject = {
 };
 
 type WorkSectionProps = {
-    className?: string;
     workHistory: WorkItem[];
     sideProjects: SideProject[];
     showcaseProject?: {
@@ -23,7 +22,6 @@ type WorkSectionProps = {
 };
 
 export const WorkSection = ({
-    className,
     workHistory,
     sideProjects,
     showcaseProject = {
@@ -32,14 +30,12 @@ export const WorkSection = ({
     },
 }: WorkSectionProps) => {
     return (
-        <div className={cn('relative', className)}>
-            <div className="-mx-px mb-cell-half-other h-cell-half border-2 border-border bg-background">
-                <div className="flex h-full flex-col justify-center px-3">
-                    <h2 className="font-title text-xl font-bold text-balance">{'{ work }'}</h2>
-                </div>
-            </div>
+        <Grid cols={3} rows={[0.5, 0.5, 2.5, 0.5, 1, 1, 1]}>
+            <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
+                <h2 className="font-title text-xl font-bold text-balance">{'{ work }'}</h2>
+            </Cell>
 
-            <div className="relative -mx-px mb-cell-half-other h-[calc(var(--cell)*2+var(--cell-half))] border-2 border-border bg-background">
+            <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface className="relative">
                 <span className="font-title absolute top-2 right-3 text-base font-bold">showcase</span>
                 <div className="flex h-full flex-col items-center justify-center gap-4">
                     <p className="text-center text-sm">
@@ -62,57 +58,60 @@ export const WorkSection = ({
                         />
                     </a>
                 </div>
-            </div>
+            </Cell>
 
-            <div className="relative grid grid-cols-3 grid-rows-[repeat(3,var(--cell))]">
-                <div className="col-start-1 row-start-1 -m-px border-2 border-r-0 border-b-0 border-border bg-background" />
-                <div className="col-start-2 row-start-1 -m-px border-2 border-b-0 border-l-0 border-border bg-background" />
-                <div className="col-start-1 row-start-2 -m-px border-2 border-t-0 border-r-0 bg-background" />
-                <div className="col-start-2 row-start-2 -m-px border-0 border-r-2 bg-background" />
-                <div className="col-start-3 row-start-2 -m-px border-0" />
-                <div className="col-start-2 row-start-3 -m-px border-2 border-t-0 border-r-0 border-border bg-background" />
-                <div className="col-start-3 row-start-3 -m-px border-2 border-t-2 border-l-0 bg-background" />
+            <Cell col={1} row={5} stroke="t l" surface />
+            <Cell col={2} row={5} stroke="t r" surface />
+            <Cell col={1} row={6} stroke="b l" surface />
+            <Cell col={2} row={6} stroke="r" surface />
+            <Cell col={2} row={7} stroke="b l" surface />
+            <Cell col={3} row={7} stroke="t r b" surface />
 
-                <div className="absolute top-0 left-0 size-[calc(var(--cell)*2)] p-4">
-                    <p className="mb-3 text-base">work history</p>
-                    <ul className="space-y-1.5">
-                        {workHistory.map((item) => (
-                            <li key={item.name} className="flex items-baseline justify-between gap-2 text-base">
-                                {item.href ? (
-                                    <a
-                                        href={item.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="font-bold transition-colors hover:text-primary"
-                                    >
-                                        {item.name}
-                                    </a>
-                                ) : (
-                                    <span className="font-bold">{item.name}</span>
-                                )}
-                                <span className="text-sm">{item.role}</span>
-                            </li>
-                        ))}
-                    </ul>
+            <Cell col={1} row={5} colSpan={2} rowSpan={2} className="p-4">
+                <p className="mb-3 text-base">work history</p>
+                <ul className="space-y-1.5">
+                    {workHistory.map((item) => (
+                        <li key={item.name} className="flex items-baseline justify-between gap-2 text-base">
+                            {item.href ? (
+                                <a
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-bold transition-colors hover:text-primary"
+                                >
+                                    {item.name}
+                                </a>
+                            ) : (
+                                <span className="font-bold">{item.name}</span>
+                            )}
+                            <span className="text-sm">{item.role}</span>
+                        </li>
+                    ))}
+                </ul>
+            </Cell>
+
+            <Cell
+                col={2}
+                row={6}
+                colSpan={2}
+                rowSpan={2}
+                className="relative top-(--cell-half) flex flex-col justify-center p-3 text-right"
+            >
+                <p className="mb-3 text-base">side projects, etc</p>
+                <div className="grid grid-cols-2 grid-rows-2 gap-2" style={{ justifyItems: 'end' }}>
+                    {sideProjects.slice(0, 4).map((project) => (
+                        <a
+                            key={project.name}
+                            href={project.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-fit max-w-26 text-base whitespace-nowrap transition-colors hover:text-primary"
+                        >
+                            /<span className="font-bold">{project.name}</span>
+                        </a>
+                    ))}
                 </div>
-
-                <div className="absolute top-[calc(var(--cell)+var(--cell-half))] right-0 flex size-[calc(var(--cell)*2)] flex-col justify-center p-3 text-right">
-                    <p className="mb-3 text-base">side projects, etc</p>
-                    <div className="grid grid-cols-2 grid-rows-2 gap-2" style={{ justifyItems: 'end' }}>
-                        {sideProjects.slice(0, 4).map((project) => (
-                            <a
-                                key={project.name}
-                                href={project.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-fit max-w-26 text-base whitespace-nowrap transition-colors hover:text-primary"
-                            >
-                                /<span className="font-bold">{project.name}</span>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
+            </Cell>
+        </Grid>
     );
 };

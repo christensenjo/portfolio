@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { cn } from '@/lib/utils';
+import { Cell, type Placement } from '@/components/grid';
 
 type NavLink = {
     href: string;
     label: string;
 };
 
-type NavTriggerProps = {
+type NavTriggerProps = Placement & {
     links: NavLink[];
-    className?: string;
 };
 
-export const NavTrigger = ({ links, className }: NavTriggerProps) => {
+export const NavTrigger = ({ links, ...placement }: NavTriggerProps) => {
     const [open, setOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -55,11 +54,11 @@ export const NavTrigger = ({ links, className }: NavTriggerProps) => {
     }, [open, closeMenu]);
 
     return (
-        <div ref={containerRef} className={cn('relative -m-px', className)}>
+        <Cell ref={containerRef} {...placement} stroke="r b l" surface className="relative">
             <button
                 ref={buttonRef}
                 type="button"
-                className="flex h-full w-full cursor-pointer items-center justify-start border-2 border-t-0 border-border bg-background pl-4 text-lg transition-colors hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                className="flex h-full w-full cursor-pointer items-center justify-start pl-4 text-lg transition-colors hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 onClick={() => setOpen((prev) => !prev)}
                 aria-expanded={open}
                 aria-haspopup="menu"
@@ -70,7 +69,7 @@ export const NavTrigger = ({ links, className }: NavTriggerProps) => {
 
             {open ? (
                 <nav
-                    className="absolute top-full left-0 z-20 mt-2 w-48 border-2 border-border bg-background p-3 text-sm"
+                    className="absolute top-[calc(100%+var(--stroke))] -left-(--stroke) z-20 mt-2 w-48 border-2 border-border bg-background p-3 text-sm"
                     role="menu"
                     aria-label="Navigation"
                 >
@@ -89,6 +88,6 @@ export const NavTrigger = ({ links, className }: NavTriggerProps) => {
                     </div>
                 </nav>
             ) : null}
-        </div>
+        </Cell>
     );
 };

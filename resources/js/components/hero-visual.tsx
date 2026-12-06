@@ -1,16 +1,12 @@
+import { Cell, Grid, type Placement } from '@/components/grid';
 import { useTheme } from '@/hooks/use-theme';
-import { cn } from '@/lib/utils';
 import { CursorTrail, Dither, Shader, SimplexNoise, SolidColor } from 'shaders/react';
 
-type HeroVisualProps = {
-    className?: string;
-};
-
-export const HeroVisual = ({ className }: HeroVisualProps) => {
+export const HeroVisual = (placement: Placement) => {
     const { primary } = useTheme();
 
     return (
-        <div className={cn('relative grid grid-cols-3 grid-rows-2', className)}>
+        <Grid cols={3} rows={2} {...placement}>
             <div
                 key={primary.name}
                 className="pointer-events-none absolute inset-0"
@@ -44,11 +40,10 @@ export const HeroVisual = ({ className }: HeroVisualProps) => {
                 </Shader>
             </div>
 
-            <div className="relative z-10 col-start-1 row-start-1 -m-px border-t-2 border-r-2 border-l-2 border-border" />
-            <div className="col-span-2 col-start-2 row-start-1" />
-            <div className="relative z-10 col-start-1 row-start-2 -m-px border-b-2 border-l-2 border-border" />
-            <div className="relative z-10 col-start-2 row-start-2 -m-px border-t-2 border-b-2 border-border" />
-            <div className="relative z-10 col-start-3 row-start-2 -m-px border-t-2 border-r-2 border-b-2 border-border" />
-        </div>
+            <Cell col={1} row={1} stroke="t r l" className="relative z-10" />
+            <Cell col={1} row={2} stroke="b l" className="relative z-10" />
+            <Cell col={2} row={2} stroke="t b" className="relative z-10" />
+            <Cell col={3} row={2} stroke="t r b" className="relative z-10" />
+        </Grid>
     );
 };
