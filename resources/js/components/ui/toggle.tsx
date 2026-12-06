@@ -9,7 +9,7 @@ type Styled<P> = Omit<P, 'className'> & { className?: string };
 export const Toggle = ({ className, ...props }: Styled<ComponentProps<typeof TogglePart>>) => (
     <TogglePart
         className={cn(
-            'cursor-pointer rounded-sm text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            'group/toggle cursor-pointer rounded-sm text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
             className,
         )}
         {...props}

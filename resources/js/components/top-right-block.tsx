@@ -47,13 +47,13 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
     </svg>
 );
 
-// A keyboard press has no pointer position, so the reveal grows from the centre of the button.
-const pressOrigin = (event: Event | undefined, source: string) => {
-    if (event instanceof MouseEvent && source !== 'keyboard') {
+// A click made by a key or assistive tech has `detail` 0 and no real position, so the reveal grows from the centre of the button.
+const pressOrigin = (event?: Event) => {
+    if (event instanceof MouseEvent && event.detail > 0) {
         return { x: event.clientX, y: event.clientY };
     }
 
-    const rect = event?.target instanceof Element ? event.target.getBoundingClientRect() : undefined;
+    const rect = event?.target instanceof Element ? event.target.closest('button')?.getBoundingClientRect() : undefined;
 
     return rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 };
@@ -66,13 +66,13 @@ export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps)
             <div className="flex items-start justify-end">
                 <Toggle
                     className="p-3"
-                    aria-label="PLACEHOLDER: Joel to write"
+                    aria-label="Dark theme"
                     pressed={isDark}
-                    onPressedChange={(_, { event, source }) => toggleTheme(pressOrigin(event, source))}
+                    onPressedChange={(_, { event }) => toggleTheme(pressOrigin(event))}
                 >
                     <ToggleIcon>
-                        <SunIcon className="size-5 in-data-pressed:hidden" />
-                        <MoonIcon className="size-5 not-in-data-pressed:hidden" />
+                        <SunIcon className="size-5 group-data-pressed/toggle:hidden" />
+                        <MoonIcon className="size-5 group-not-data-pressed/toggle:hidden" />
                     </ToggleIcon>
                 </Toggle>
             </div>
