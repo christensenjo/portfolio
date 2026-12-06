@@ -51,3 +51,8 @@ async fn the_home_page_lists_jobs_from_content(app: Application) {
             job.equals("slug", "duncd-on").equals("name", "dunc'd on").etc()
         });
 }
+
+#[laravel::test]
+async fn the_root_view_inlines_the_theme_script(app: Application) {
+    app.get("/").await.assert_ok().assert_see("prefers-color-scheme: dark");
+}

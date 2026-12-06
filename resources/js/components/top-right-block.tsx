@@ -77,8 +77,9 @@ export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps)
                     onPressedChange={(_, { event }) => toggleTheme(pressOrigin(event))}
                 >
                     <ToggleIcon>
-                        <SunIcon className="size-5 group-data-pressed/toggle:hidden" />
-                        <MoonIcon className="size-5 group-not-data-pressed/toggle:hidden" />
+                        {/* Keyed to the `dark` class, not `data-pressed`, so server-rendered HTML shows the right icon before hydration */}
+                        <SunIcon className="size-5 dark:hidden" />
+                        <MoonIcon className="size-5 not-dark:hidden" />
                     </ToggleIcon>
                 </Toggle>
             </div>
