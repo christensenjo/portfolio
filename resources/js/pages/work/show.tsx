@@ -154,8 +154,11 @@ export default function Show({ job }: { job: Job }) {
                                         surface
                                         className="flex items-center px-3.5"
                                     >
-                                        <p className="flex items-baseline gap-2 text-base">
-                                            <span aria-hidden="true" className="font-bold text-primary">
+                                        <p className="flex items-center gap-2 text-base">
+                                            <span
+                                                aria-hidden="true"
+                                                className="w-4.5 translate-y-1 text-center text-2xl leading-none font-bold text-primary"
+                                            >
                                                 *
                                             </span>
                                             ask me for references
