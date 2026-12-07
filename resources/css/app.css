@@ -252,7 +252,7 @@
     }
 
     .job-body li::before {
-        content: '/';
+        content: '>';
         position: absolute;
         left: 2px;
         font-weight: 700;
