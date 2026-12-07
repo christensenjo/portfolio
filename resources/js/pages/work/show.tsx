@@ -1,9 +1,8 @@
-import { Link } from '@inertiajs/react';
 import type { MouseEvent } from 'react';
 
+import { BackCell } from '@/components/back-cell';
 import { FooterSection } from '@/components/footer-section';
 import { Cell, Grid, Gridlines } from '@/components/grid';
-import { PageNavigation } from '@/components/page-navigation';
 import { Seo } from '@/components/seo';
 import { Badge } from '@/components/ui/badge';
 import { useSnappedRows } from '@/hooks/use-snapped-rows';
@@ -82,30 +81,7 @@ export default function Show({ job }: { job: Job }) {
                 <main className="relative z-10">
                     <div className="centered-column">
                         <Grid cols={3} rows={[0.5, 1, 1, contentRows]}>
-                            <PageNavigation
-                                data-job-part="nav"
-                                col={1}
-                                row={1}
-                                links={[
-                                    { href: '/#work', label: '{work}' },
-                                    { href: '/#moreaboutme', label: '{more about me}' },
-                                ]}
-                            />
-                            <Cell
-                                col={3}
-                                row={1}
-                                stroke="r b l"
-                                surface
-                                className="flex items-center justify-end pr-3.5"
-                            >
-                                <Link
-                                    href="/#work"
-                                    onClick={back}
-                                    className="text-base transition-colors hover:text-primary"
-                                >
-                                    ← back
-                                </Link>
-                            </Cell>
+                            <BackCell data-job-part="nav" col={1} row={1} href="/#work" label="Back" onClick={back} />
 
                             <Cell
                                 data-job-part="frame"
