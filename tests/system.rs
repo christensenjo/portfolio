@@ -14,7 +14,7 @@ async fn the_system_page_has_its_own_title(app: Application) {
     app.get("/system")
         .await
         .assert_head()
-        .title("/system | Joel Christensen")
-        .meta("og:title", "/system | Joel Christensen")
+        .title("PLACEHOLDER: Joel Christensen design system")
+        .meta("og:title", "PLACEHOLDER: Joel Christensen design system")
         .meta("og:image", "https://joelchristensen.dev/images/og-image.jpg");
 }

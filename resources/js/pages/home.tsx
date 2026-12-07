@@ -36,7 +36,7 @@ export default function Home() {
 
     return (
         <>
-            <Seo title="" image={`${appUrl}/images/og-image.jpg`} type="website" />
+            <Seo image={`${appUrl}/images/og-image.jpg`} type="website" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
                 <Gridlines
@@ -61,7 +61,6 @@ export default function Home() {
                                 links={[
                                     { href: '#work', label: '{work}' },
                                     { href: '#moreaboutme', label: '{more about me}' },
-                                    { href: '/system', label: '/system' },
                                 ]}
                             />
                             <TopRightBlock col={3} row={1} rowSpan={2} socialLinks={SOCIAL_LINKS} />

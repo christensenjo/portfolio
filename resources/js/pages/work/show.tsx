@@ -67,7 +67,7 @@ export default function Show({ job }: { job: Job }) {
 
     return (
         <>
-            <Seo title={`${job.role} @ ${job.name}`} description={job.summary} type="article" />
+            <Seo description={job.summary} type="article" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
                 <Gridlines rows={Math.ceil(CONTENT_START + contentRows + 1.5)} extendedRows={[2, 3]} />
