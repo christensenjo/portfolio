@@ -7,7 +7,7 @@ import { Seo } from '@/components/seo';
 import { Badge } from '@/components/ui/badge';
 import { useSnappedRows } from '@/hooks/use-snapped-rows';
 import { closeJob, isPlainClick } from '@/lib/job-morph';
-import { SITE_EMAIL, SOCIAL_LINKS } from '@/lib/social-links';
+import { SOCIAL_LINKS } from '@/lib/social-links';
 import type { Job } from '@/types';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -43,15 +43,9 @@ const ExternalIcon = () => (
     </svg>
 );
 
-const MailIcon = () => (
-    <svg viewBox="0 0 24 24" className="size-4.5 shrink-0 text-primary" aria-hidden="true" fill="currentColor">
-        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z" />
-    </svg>
-);
-
 export default function Show({ job }: { job: Job }) {
-    // Stack strip and body are measured; these estimates are the first render, on the server and the client alike.
-    const [[stackRows, bodyRows], measureRef] = useSnappedRows([0.5, 2]);
+    // Body and stack strip are measured; these estimates are the first render, on the server and the client alike.
+    const [[bodyRows, stackRows], measureRef] = useSnappedRows([2, 0.5]);
 
     const back = (event: MouseEvent) => {
         if (!isPlainClick(event)) return;
@@ -59,10 +53,10 @@ export default function Show({ job }: { job: Job }) {
         closeJob(job.slug);
     };
 
-    const rows = [stackRows];
-    rows.push(gapAfter(CONTENT_START + stackRows));
-    const bodyRow = rows.length + 1;
-    rows.push(bodyRows);
+    const rows = [bodyRows];
+    rows.push(gapAfter(CONTENT_START + bodyRows));
+    const stackRow = rows.length + 1;
+    rows.push(stackRows);
     let letterRow: number | null = null;
     if (job.letter) {
         rows.push(gapAfter(CONTENT_START + sum(rows)));
@@ -122,16 +116,24 @@ export default function Show({ job }: { job: Job }) {
                             </Cell>
 
                             <Grid data-job-part="content" col={1} row={4} colSpan={3} cols={3} rows={rows}>
+                                <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface>
+                                    <div
+                                        ref={measureRef(0)}
+                                        className="job-body px-4 py-3.5"
+                                        dangerouslySetInnerHTML={{ __html: job.body }}
+                                    />
+                                </Cell>
+
                                 <Cell
                                     col={1}
-                                    row={1}
+                                    row={stackRow}
                                     colSpan={3}
                                     stroke="t r b l"
                                     surface
                                     className="flex flex-col justify-center"
                                 >
                                     <ul
-                                        ref={measureRef(0)}
+                                        ref={measureRef(1)}
                                         aria-label="Stack"
                                         className="flex flex-wrap content-center gap-x-1.5 gap-y-1 py-1.5 pr-3 pl-3.5"
                                     >
@@ -143,14 +145,6 @@ export default function Show({ job }: { job: Job }) {
                                     </ul>
                                 </Cell>
 
-                                <Cell col={1} row={bodyRow} colSpan={3} stroke="t r b l" surface>
-                                    <div
-                                        ref={measureRef(1)}
-                                        className="job-body px-4 py-3.5"
-                                        dangerouslySetInnerHTML={{ __html: job.body }}
-                                    />
-                                </Cell>
-
                                 {letterRow !== null && (
                                     <Cell
                                         col={1}
@@ -160,13 +154,12 @@ export default function Show({ job }: { job: Job }) {
                                         surface
                                         className="flex items-center px-3.5"
                                     >
-                                        <a
-                                            href={`mailto:${SITE_EMAIL}`}
-                                            className="flex items-center gap-2 text-base transition-colors hover:text-primary"
-                                        >
-                                            <MailIcon />
-                                            contact me for references
-                                        </a>
+                                        <p className="flex items-baseline gap-2 text-base">
+                                            <span aria-hidden="true" className="font-bold text-primary">
+                                                *
+                                            </span>
+                                            ask me for references
+                                        </p>
                                     </Cell>
                                 )}
                             </Grid>
