@@ -1,7 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { fetchNowPlaying, NowPlayingTab, waveformBars, watchNowPlaying, type Track } from '@/components/now-playing';
+import {
+    fetchNowPlaying,
+    footerClearance,
+    NowPlayingTab,
+    waveformBars,
+    watchNowPlaying,
+    type Track,
+} from '@/components/now-playing';
 
 const TRACK: Track = {
     id: '4uLU6hMCjMI75M1A2tKUQC',
@@ -124,7 +131,7 @@ describe('watchNowPlaying', () => {
 });
 
 describe('NowPlayingTab', () => {
-    const markup = renderToStaticMarkup(<NowPlayingTab track={TRACK} col={2} row={4} colSpan={2} />);
+    const markup = renderToStaticMarkup(<NowPlayingTab track={TRACK} />);
 
     it('links to the track in a new tab, named with the song and artists', () => {
         expect(markup).toContain(`href="${TRACK.url}"`);
@@ -135,6 +142,20 @@ describe('NowPlayingTab', () => {
     it('hides the waveform from assistive tech and only animates it under motion-safe', () => {
         expect(markup).toMatch(/<span class="[^"]*" aria-hidden="true"><span class="[^"]*motion-safe:animate-wave/);
         expect(markup).not.toMatch(/[" ]animate-wave/);
+    });
+});
+
+describe('footerClearance', () => {
+    const footerAt = (top: number) => ({ getBoundingClientRect: () => ({ top }) as DOMRect });
+
+    it('is zero while the footer is below the viewport or missing', () => {
+        expect(footerClearance(footerAt(1200), 800)).toBe(0);
+        expect(footerClearance(footerAt(800), 800)).toBe(0);
+        expect(footerClearance(null, 800)).toBe(0);
+    });
+
+    it('is how far the footer has scrolled into view', () => {
+        expect(footerClearance(footerAt(650), 800)).toBe(150);
     });
 });
 
