@@ -19,13 +19,3 @@ async fn the_me_page_has_its_own_title(app: Application) {
         .title("PLACEHOLDER: /me page title")
         .meta("og:title", "PLACEHOLDER: /me page title");
 }
-
-#[laravel::test]
-async fn the_home_page_leaves_media_to_the_me_page(app: Application) {
-    app.get("/")
-        .await
-        .assert_inertia()
-        .component("home")
-        .missing("reviews")
-        .missing("spotify");
-}

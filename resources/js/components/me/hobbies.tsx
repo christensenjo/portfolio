@@ -18,7 +18,7 @@ export const Hobbies = () => (
                 <div
                     id={hobby.id}
                     tabIndex={-1}
-                    className="flex h-full scroll-mt-16 flex-col justify-end p-3 text-sm leading-snug outline-none"
+                    className="flex h-full scroll-mt-16 flex-col justify-end p-3 text-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                     {hobby.label}
                 </div>

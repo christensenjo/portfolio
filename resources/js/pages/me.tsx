@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 
 import { BackCell } from '@/components/back-cell';
 import { FooterSection } from '@/components/footer-section';
-import { BREAKPOINTS, Cell, Grid, Gridlines, type Breakpoint, type Responsive } from '@/components/grid';
+import { Cell, Grid, Gridlines } from '@/components/grid';
 import { Hobbies } from '@/components/me/hobbies';
 import { Letterboxd } from '@/components/me/letterboxd';
 import { Photos } from '@/components/me/photos';
 import { Spotify } from '@/components/me/spotify';
+import type { PassionId } from '@/components/passions';
 import { Placeholder } from '@/components/placeholder';
 import { closePage, onPlainClick } from '@/lib/job-morph';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
@@ -16,14 +17,15 @@ import type { Review, TopItems } from '@/types';
 
 const HEADER_ROWS = [0.5, 1, 0.5, 0.5];
 
-// The scrapbook is laid out in half-rows. A group starting on an odd half-row sits on a gridline.
-type GroupPlacement = { rows: number } & Record<Breakpoint, [col: number, row: number]>;
+// The scrapbook is laid out in half-rows, a group's [column, row] per column count. A group starting on an odd
+// half-row sits on a gridline.
+type GroupPlacement = { rows: number } & Record<Columns, [col: number, row: number]>;
 
 const GROUPS = {
-    photos: { rows: 4, wide: [1, 1], sm: [1, 1], base: [1, 1] },
-    hobbies: { rows: 2, wide: [5, 3], sm: [3, 7], base: [1, 7] },
-    letterboxd: { rows: 10, wide: [7, 7], sm: [1, 11], base: [1, 11] },
-    spotify: { rows: 4, wide: [2, 9], sm: [3, 23], base: [1, 23] },
+    photos: { rows: 4, 9: [1, 1], 5: [1, 1], 3: [1, 1] },
+    hobbies: { rows: 2, 9: [5, 3], 5: [3, 7], 3: [1, 7] },
+    letterboxd: { rows: 10, 9: [7, 7], 5: [1, 11], 3: [1, 11] },
+    spotify: { rows: 4, 9: [2, 9], 5: [3, 23], 3: [1, 23] },
 } satisfies Record<string, GroupPlacement>;
 
 /** Half-rows in the scrapbook: groups spread across 9 columns, and stack in reading order below that. */
@@ -31,23 +33,14 @@ const scrapbookRows = (cols: Columns) => (cols === 9 ? 16 : 26);
 
 const sum = (rows: number[]) => rows.reduce((total, size) => total + size, 0);
 
-const perBreakpoint = <T,>(value: (breakpoint: Breakpoint) => T): Responsive<T> =>
-    Object.fromEntries(BREAKPOINTS.map((breakpoint) => [breakpoint, value(breakpoint)])) as Record<Breakpoint, T>;
+type GroupProps = { placement: GroupPlacement; part?: `passion-${PassionId}`; children: ReactNode };
 
 /** A group keeps its own 3-column layout, placed whole on the page grid. */
-const Group = ({
-    placement,
-    part,
-    children,
-}: {
-    placement: GroupPlacement;
-    part?: 'passion-family';
-    children: ReactNode;
-}) => (
+const Group = ({ placement, part, children }: GroupProps) => (
     <Cell
         data-page-part={part}
-        col={perBreakpoint((breakpoint) => placement[breakpoint][0])}
-        row={perBreakpoint((breakpoint) => placement[breakpoint][1])}
+        col={perColumns((cols) => placement[cols][0])}
+        row={perColumns((cols) => placement[cols][1])}
         colSpan={3}
         rowSpan={placement.rows}
     >
@@ -106,7 +99,11 @@ export default function Me() {
                             rows={perColumns((cols) => Array<number>(scrapbookRows(cols)).fill(0.5))}
                         >
                             <Group placement={GROUPS.photos} part="passion-family">
-                                <div id="family" tabIndex={-1} className="h-full scroll-mt-16 outline-none">
+                                <div
+                                    id="family"
+                                    tabIndex={-1}
+                                    className="h-full scroll-mt-16 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                >
                                     <Photos />
                                 </div>
                             </Group>

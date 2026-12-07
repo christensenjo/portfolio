@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 
+import type { PassionId } from '@/components/passions';
 import type { Job } from '@/types';
 
 // A job row on the homepage and the title cell of /work/{slug} are one element in two places: a View Transition
@@ -77,8 +78,11 @@ const pageParts =
 const systemParts = pageParts((part) => part === 'nav' || part === 'corner');
 
 /** /me shares its header, and the passion it opened on (if any) with that passion on the homepage. */
-const meParts = (passion: string | null) =>
+const meParts = (passion: PassionId | null) =>
     pageParts((part) => part === 'nav' || part === 'corner' || part === 'header' || part === `passion-${passion}`);
+
+/** The parts shared between the homepage and the page under it at `path`. */
+const pagePartsFor = (path: string, passion: PassionId | null) => (path === ME_PATH ? meParts(passion) : systemParts);
 
 const clearNames = () =>
     document.querySelectorAll<HTMLElement>('[data-job-part], [data-page-part]').forEach((element) => {
@@ -161,7 +165,7 @@ let homeScrollY: number | null = null;
 // The path the homepage last opened with a click, while it's still the current page.
 let openedFromHome: string | null = null;
 // The passion /me last opened on, so going back home shrinks its cell into the passion again.
-let mePassion: string | null = null;
+let mePassion: PassionId | null = null;
 let replaying = false;
 
 // Inertia restores the scroll on the next frame, after the new state is captured, and from a position it saves
@@ -194,8 +198,7 @@ const onPopstate = (event: PopStateEvent) => {
     };
 
     const replayMorph = (direction: Direction, settle?: () => void) => {
-        if (from === ME_PATH || to === ME_PATH) morph(meParts(mePassion), direction, replay, settle);
-        else if (crossingPage) morph(systemParts, direction, replay, settle);
+        if (crossingPage) morph(pagePartsFor(from === '/' ? to : from, mePassion), direction, replay, settle);
         else morph(jobParts((toSlug ?? fromSlug)!), direction, replay, settle);
     };
 
@@ -234,20 +237,18 @@ export const openSystem = () => {
     });
 };
 
-/** Lands with `element` mid-screen, before the new page is captured, and again after Inertia resets the scroll. */
+/** Scrolls so `element` sits mid-screen. */
 const centre = (element: Element) => {
     const { top, height } = element.getBoundingClientRect();
-    const y = Math.max(0, window.scrollY + top + height / 2 - window.innerHeight / 2);
-    window.scrollTo(0, y);
-    window.requestAnimationFrame(() => window.scrollTo(0, y));
+    window.scrollTo(0, Math.max(0, window.scrollY + top + height / 2 - window.innerHeight / 2));
 };
 
 /**
  * Opens /me from the homepage, on a passion's cell when given one (its element id on /me). Its media props are
- * deferred, so it renders at once and they load after. The visit has no hash: Inertia would scroll to it a beat
- * after the morph captured the page.
+ * deferred, so it renders at once and they load after. A passion visit preserves the scroll, or Inertia would
+ * scroll to the hash itself a beat after the morph captured the page; the cell is centred before the capture.
  */
-export const openMe = (passion: string | null = null) => {
+export const openMe = (passion: PassionId | null = null) => {
     homeScrollY = window.scrollY;
     mePassion = passion;
     morph(
@@ -255,7 +256,8 @@ export const openMe = (passion: string | null = null) => {
         'open',
         () => {
             openedFromHome = ME_PATH;
-            router.visit(ME_PATH, { component: 'me' });
+            const url = passion === null ? ME_PATH : `${ME_PATH}#${passion}`;
+            router.visit(url, { component: 'me', preserveScroll: passion !== null });
         },
         () => {
             const cell = passion === null ? null : document.getElementById(passion);
@@ -308,5 +310,5 @@ export const closePage = () => {
         return;
     }
 
-    morph(window.location.pathname === ME_PATH ? meParts(null) : systemParts, 'close', () => router.visit('/'));
+    morph(pagePartsFor(window.location.pathname, null), 'close', () => router.visit('/'));
 };

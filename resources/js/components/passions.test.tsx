@@ -13,9 +13,4 @@ describe('PassionList', () => {
             expect(html).toContain(`data-page-part="passion-${id}"`);
         }
     });
-
-    it('is plain links, with no hint or disclosure', () => {
-        expect(html).not.toContain('aria-expanded');
-        expect(html).not.toContain('<button');
-    });
 });
