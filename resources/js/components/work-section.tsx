@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 
 import { Cell, Grid } from '@/components/grid';
 import { HoverHint } from '@/components/hover-hint';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { isPlainClick, openJob } from '@/lib/job-morph';
 import type { Job, SideProject } from '@/types';
 
@@ -15,6 +16,13 @@ type WorkSectionProps = {
         href?: string;
     };
 };
+
+// A row's hint opens left of the grid when the margin fits it: the 3-cell column plus a 2-cell hint on each side is
+// 861px, and the rest is gap and edge room. Narrower, it opens above the row.
+const HINT_FITS_LEFT = '(min-width: 880px)';
+
+// The hint clears the cell's 16px padding as well as the usual 8px gap.
+const LEFT_HINT_OFFSET = 24;
 
 const morphOnPlainClick = (event: MouseEvent, job: Job) => {
     if (!isPlainClick(event)) return;
@@ -30,6 +38,8 @@ export const WorkSection = ({
         company: "dunc'd on",
     },
 }: WorkSectionProps) => {
+    const hintLeft = useMediaQuery(HINT_FITS_LEFT);
+
     return (
         <Grid cols={3} rows={[0.5, 0.5, 2.5, 0.5, 1, 1, 1]}>
             <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-center px-3">
@@ -76,7 +86,8 @@ export const WorkSection = ({
                             <HoverHint
                                 hint={job.summary}
                                 hintClassName="max-w-[calc(var(--cell)*2-16px)] text-pretty"
-                                side="top"
+                                side={hintLeft ? 'left' : 'top'}
+                                sideOffset={hintLeft ? LEFT_HINT_OFFSET : undefined}
                                 align="start"
                                 delay={300}
                                 render={
