@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
-
-import { Cell, type Placement } from '@/components/grid';
+import { type CSSProperties, useEffect, useState } from 'react';
 
 export type Track = {
     id: string;
@@ -97,33 +95,64 @@ const Waveform = ({ id }: { id: string }) => (
     </span>
 );
 
-/** A tab on top of the hero card while something plays on Spotify. Its row is reserved either way, so it never shifts the page. */
-export const NowPlaying = (placement: Placement) => {
-    const track = useNowPlaying();
+/** How far the page footer reaches up into the viewport, so the floating tab can sit above it. */
+export const footerClearance = (footer: Pick<Element, 'getBoundingClientRect'> | null, viewportHeight: number) =>
+    footer ? Math.max(0, viewportHeight - footer.getBoundingClientRect().top) : 0;
 
-    return track && <NowPlayingTab track={track} {...placement} />;
+// Rides up with the footer at the end of the page instead of covering its links.
+const useFooterClearance = () => {
+    const [clearance, setClearance] = useState(0);
+
+    useEffect(() => {
+        let frame = 0;
+        const measure = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() =>
+                setClearance(footerClearance(document.querySelector('footer'), window.innerHeight)),
+            );
+        };
+
+        measure();
+        window.addEventListener('scroll', measure, { passive: true });
+        window.addEventListener('resize', measure);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', measure);
+            window.removeEventListener('resize', measure);
+        };
+    }, []);
+
+    return clearance;
 };
 
-export const NowPlayingTab = ({ track, ...placement }: Placement & { track: Track }) => {
+/** Floats in the bottom-right corner of every page while something plays on Spotify; renders nothing otherwise. */
+export const NowPlaying = () => {
+    const track = useNowPlaying();
+    const clearance = useFooterClearance();
+
+    return track && <NowPlayingTab track={track} style={{ marginBottom: clearance }} />;
+};
+
+export const NowPlayingTab = ({ track, style }: { track: Track; style?: CSSProperties }) => {
     const artists = track.artists.join(', ');
 
     return (
-        <Cell {...placement} stroke="t r l" surface className="flex min-w-0">
-            <a
-                href={track.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Now playing: ${track.name} by ${artists}`}
-                className="flex w-full min-w-0 items-center justify-end gap-2 px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-            >
-                <Waveform id={track.id} />
-                <span className="flex min-w-0 flex-col text-right">
-                    <span className="truncate">
-                        <span className="text-primary">▶</span> <span className="font-bold">{track.name}</span>
-                    </span>
-                    <span className="truncate text-muted-foreground">{artists}</span>
+        <a
+            href={track.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Now playing: ${track.name} by ${artists}`}
+            style={style}
+            className="fixed right-4 bottom-4 z-40 flex max-w-[min(18rem,calc(100vw-2rem))] min-w-0 items-center gap-2 border-(length:--stroke) border-border bg-background px-3 py-2 text-sm [view-transition-name:now-playing] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+            <Waveform id={track.id} />
+            <span className="flex min-w-0 flex-col">
+                <span className="truncate">
+                    <span className="text-primary">▶</span> <span className="font-bold">{track.name}</span>
                 </span>
-            </a>
-        </Cell>
+                <span className="truncate text-muted-foreground">{artists}</span>
+            </span>
+        </a>
     );
 };
