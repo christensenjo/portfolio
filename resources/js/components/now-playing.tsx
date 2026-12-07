@@ -1,4 +1,5 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 export type Track = {
     id: string;
@@ -99,7 +100,8 @@ const Waveform = ({ id }: { id: string }) => (
 export const footerClearance = (footer: Pick<Element, 'getBoundingClientRect'> | null, viewportHeight: number) =>
     footer ? Math.max(0, viewportHeight - footer.getBoundingClientRect().top) : 0;
 
-// Rides up with the footer at the end of the page instead of covering its links.
+// Rides up with the footer at the end of the page instead of covering its links. Re-measures when the page
+// scrolls, resizes, changes height (a passion opening) or changes to another page without scrolling.
 const useFooterClearance = () => {
     const [clearance, setClearance] = useState(0);
 
@@ -112,12 +114,16 @@ const useFooterClearance = () => {
             );
         };
 
-        measure();
+        const pageSize = new ResizeObserver(measure);
+        pageSize.observe(document.body);
+        const stopListeningForVisits = router.on('navigate', measure);
         window.addEventListener('scroll', measure, { passive: true });
         window.addEventListener('resize', measure);
 
         return () => {
             cancelAnimationFrame(frame);
+            pageSize.disconnect();
+            stopListeningForVisits();
             window.removeEventListener('scroll', measure);
             window.removeEventListener('resize', measure);
         };
@@ -129,12 +135,17 @@ const useFooterClearance = () => {
 /** Floats in the bottom-right corner of every page while something plays on Spotify; renders nothing otherwise. */
 export const NowPlaying = () => {
     const track = useNowPlaying();
-    const clearance = useFooterClearance();
 
-    return track && <NowPlayingTab track={track} style={{ marginBottom: clearance }} />;
+    return track && <FloatingNowPlaying track={track} />;
 };
 
-export const NowPlayingTab = ({ track, style }: { track: Track; style?: CSSProperties }) => {
+const FloatingNowPlaying = ({ track }: { track: Track }) => {
+    const clearance = useFooterClearance();
+
+    return <NowPlayingTab track={track} lift={clearance} />;
+};
+
+export const NowPlayingTab = ({ track, lift = 0 }: { track: Track; lift?: number }) => {
     const artists = track.artists.join(', ');
 
     return (
@@ -143,7 +154,7 @@ export const NowPlayingTab = ({ track, style }: { track: Track; style?: CSSPrope
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Now playing: ${track.name} by ${artists}`}
-            style={style}
+            style={{ translate: `0 ${-lift}px` }}
             className="fixed right-4 bottom-4 z-40 flex max-w-[min(18rem,calc(100vw-2rem))] min-w-0 items-center gap-2 border-(length:--stroke) border-border bg-background px-3 py-2 text-sm [view-transition-name:now-playing] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
             <Waveform id={track.id} />
