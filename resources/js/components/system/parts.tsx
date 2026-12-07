@@ -1,22 +1,9 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
-import { BREAKPOINTS, Cell, VISIBLE_AT, type Breakpoint, type Responsive } from '@/components/grid';
+import { BREAKPOINTS, Cell, VISIBLE_AT } from '@/components/grid';
 import { Toggle } from '@/components/ui/toggle';
+import { COLUMNS, PAGE_COLUMNS, type Columns } from '@/lib/page-columns';
 import { cn } from '@/lib/utils';
-
-/** The page grid's column count: 3 below `sm`, 5 from `sm`, 9 from `wide`. */
-export type Columns = 3 | 5 | 9;
-
-const COLUMNS: Record<Breakpoint, Columns> = { base: 3, sm: 5, wide: 9 };
-
-/** A responsive value worked out from the page grid's column count at each breakpoint. */
-export const perColumns = <T,>(value: (cols: Columns) => T): Responsive<T> => ({
-    base: value(COLUMNS.base),
-    sm: value(COLUMNS.sm),
-    wide: value(COLUMNS.wide),
-});
-
-export const PAGE_COLUMNS = perColumns((cols) => cols);
 
 /** Inline text that differs with the page grid's column count; only the current one is shown or read. */
 export const ByColumns = ({ children }: { children: (cols: Columns) => ReactNode }) =>
@@ -29,11 +16,6 @@ export const ByColumns = ({ children }: { children: (cols: Columns) => ReactNode
 export const REGISTRY_URL = 'https://joelchristensen.dev/r';
 
 const installCommand = (item: string) => `npx shadcn add ${REGISTRY_URL}/${item}.json`;
-
-/** Copy Joel hasn't written yet: visible, and easy to find with a search for PLACEHOLDER. */
-export const Placeholder = ({ children, className }: { children: ReactNode; className?: string }) => (
-    <span className={cn('text-muted-foreground italic', className)}>PLACEHOLDER: {children}</span>
-);
 
 export const Label = ({ children, className }: { children: ReactNode; className?: string }) => (
     <span className={cn('font-mono text-[11.5px] leading-4 text-muted-foreground', className)}>{children}</span>

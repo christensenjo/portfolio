@@ -97,8 +97,8 @@ fn count_sent(http: &HttpFake, matches: fn(&Request) -> bool) -> usize {
     http.sent().iter().filter(|request| matches(request)).count()
 }
 
-async fn home(app: &Application) -> AssertablePage {
-    app.get("/")
+async fn me_page(app: &Application) -> AssertablePage {
+    app.get("/me")
         .await
         .assert_ok()
         .assert_inertia()
@@ -110,7 +110,7 @@ async fn home(app: &Application) -> AssertablePage {
 async fn top_items_load_after_the_first_render(app: Application) {
     let http = spotify(top_tracks());
 
-    app.get("/")
+    app.get("/me")
         .await
         .assert_inertia()
         .missing("spotify")
@@ -120,10 +120,10 @@ async fn top_items_load_after_the_first_render(app: Application) {
 }
 
 #[laravel::test(app = connected)]
-async fn the_home_page_shows_joels_top_tracks_and_artists(app: Application) {
+async fn the_me_page_shows_joels_top_tracks_and_artists(app: Application) {
     let http = spotify(top_tracks());
 
-    home(&app)
+    me_page(&app)
         .await
         .equals("spotify.profile", "https://open.spotify.com/user/joel")
         .has_count("spotify.tracks", 5)
@@ -156,13 +156,13 @@ async fn the_home_page_shows_joels_top_tracks_and_artists(app: Application) {
 async fn top_items_are_cached_for_hours(app: Application) {
     let http = spotify(top_tracks());
 
-    home(&app).await;
+    me_page(&app).await;
     app.travel(5.hours());
-    home(&app).await.has_count("spotify.tracks", 5);
+    me_page(&app).await.has_count("spotify.tracks", 5);
     assert_eq!(count_sent(&http, is_top_tracks_request), 1);
 
     app.travel(2.hours());
-    home(&app).await;
+    me_page(&app).await;
     assert_eq!(count_sent(&http, is_top_tracks_request), 2);
 }
 
@@ -170,7 +170,7 @@ async fn top_items_are_cached_for_hours(app: Application) {
 async fn top_items_are_hidden_without_a_refresh_token(app: Application) {
     let http = client::fake();
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
 
     http.assert_nothing_sent();
 }
@@ -186,7 +186,7 @@ async fn top_items_are_hidden_when_the_refresh_token_is_invalid(app: Application
         )
         .prevent_stray_requests();
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
 
     http.assert_not_sent(is_api_request);
 }
@@ -197,49 +197,49 @@ async fn top_items_are_hidden_when_the_token_lacks_the_top_read_scope(app: Appli
         "error": { "status": 403, "message": "Insufficient client scope" },
     })));
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
 }
 
 #[laravel::test(app = connected)]
 async fn top_items_are_hidden_when_spotify_is_down(app: Application) {
     let _http = spotify(503);
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
 }
 
 #[laravel::test(app = connected)]
 async fn top_items_are_hidden_when_spotify_is_unreachable(app: Application) {
     let _http = spotify(client::failed_connection());
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
 }
 
 #[laravel::test(app = connected)]
 async fn top_items_are_hidden_when_joel_has_no_top_tracks(app: Application) {
     let _http = spotify(json!({ "items": [] }));
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
 }
 
 #[laravel::test(app = connected)]
 async fn a_failed_fetch_is_retried_after_a_few_minutes(app: Application) {
     let http = spotify(client::sequence().push(503).push(top_tracks()));
 
-    home(&app).await.equals("spotify", Value::Null);
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
     assert_eq!(count_sent(&http, is_top_tracks_request), 1);
 
     app.travel(11.minutes());
-    home(&app).await.has_count("spotify.tracks", 5);
+    me_page(&app).await.has_count("spotify.tracks", 5);
 }
 
 #[laravel::test(app = connected)]
 async fn a_rejected_access_token_is_refreshed_on_the_next_fetch(app: Application) {
     let http = spotify(client::sequence().push(401).push(top_tracks()));
 
-    home(&app).await.equals("spotify", Value::Null);
+    me_page(&app).await.equals("spotify", Value::Null);
     app.travel(11.minutes());
-    home(&app).await.has_count("spotify.tracks", 5);
+    me_page(&app).await.has_count("spotify.tracks", 5);
 
     http.assert_sent_count(2 + 3 + 3);
 }

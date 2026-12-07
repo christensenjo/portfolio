@@ -94,8 +94,8 @@ fn letterboxd(response: impl Into<client::FakeHandler>) -> HttpFake {
     client::fake().with(FEED_URL, response).prevent_stray_requests()
 }
 
-async fn home(app: &Application) -> AssertablePage {
-    app.get("/")
+async fn me_page(app: &Application) -> AssertablePage {
+    app.get("/me")
         .await
         .assert_ok()
         .assert_inertia()
@@ -111,7 +111,7 @@ fn now() -> Timestamp {
 async fn reviews_load_after_the_first_render(app: Application) {
     let http = letterboxd(joels_feed());
 
-    app.get("/")
+    app.get("/me")
         .await
         .assert_inertia()
         .missing("reviews")
@@ -121,11 +121,11 @@ async fn reviews_load_after_the_first_render(app: Application) {
 }
 
 #[laravel::test(app = with_reviews)]
-async fn the_home_page_shows_the_three_latest_reviews(app: Application) {
+async fn the_me_page_shows_the_three_latest_reviews(app: Application) {
     let _http = letterboxd(joels_feed());
     app.travel_to(now());
 
-    home(&app)
+    me_page(&app)
         .await
         .has_count("reviews", 3)
         .first("reviews", |review| {
@@ -146,7 +146,7 @@ async fn the_home_page_shows_the_three_latest_reviews(app: Application) {
 async fn review_text_is_plain_text_without_the_spoiler_notice(app: Application) {
     let _http = letterboxd(joels_feed());
 
-    home(&app).await.equals(
+    me_page(&app).await.equals(
         "reviews.1.text",
         "Kubrick's final movie & a big deal. Second paragraph, Q&A.",
     );
@@ -156,20 +156,20 @@ async fn review_text_is_plain_text_without_the_spoiler_notice(app: Application) 
 async fn unrated_reviews_have_no_rating(app: Application) {
     let _http = letterboxd(joels_feed());
 
-    home(&app).await.equals("reviews.2.rating", Value::Null);
+    me_page(&app).await.equals("reviews.2.rating", Value::Null);
 }
 
 #[laravel::test(app = with_reviews)]
 async fn the_feed_is_cached_for_hours(app: Application) {
     let http = letterboxd(joels_feed());
 
-    home(&app).await;
+    me_page(&app).await;
     app.travel(5.hours());
-    home(&app).await.has_count("reviews", 3);
+    me_page(&app).await.has_count("reviews", 3);
     http.assert_sent_count(1);
 
     app.travel(2.hours());
-    home(&app).await;
+    me_page(&app).await;
     http.assert_sent_count(2);
 }
 
@@ -178,50 +178,50 @@ async fn relative_dates_stay_current_while_the_feed_is_cached(app: Application) 
     let _http = letterboxd(joels_feed());
     app.travel_to(now());
 
-    home(&app).await;
+    me_page(&app).await;
     app.travel(1.days());
 
-    home(&app).await.equals("reviews.0.date", "3 days ago");
+    me_page(&app).await.equals("reviews.0.date", "3 days ago");
 }
 
 #[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_letterboxd_is_down(app: Application) {
     let _http = letterboxd(503);
 
-    home(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
 }
 
 #[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_letterboxd_is_unreachable(app: Application) {
     let _http = letterboxd(client::failed_connection());
 
-    home(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
 }
 
 #[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_the_feed_is_not_xml(app: Application) {
     let _http = letterboxd("<html>Something went wrong</html");
 
-    home(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
 }
 
 #[laravel::test(app = with_reviews)]
 async fn reviews_are_hidden_when_the_feed_is_empty(app: Application) {
     let _http = letterboxd(feed(&[]));
 
-    home(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
 }
 
 #[laravel::test(app = with_reviews)]
 async fn a_failed_feed_is_retried_after_a_few_minutes(app: Application) {
     let http = letterboxd(client::sequence().push(503).push(joels_feed()));
 
-    home(&app).await.has_count("reviews", 0);
-    home(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
     http.assert_sent_count(1);
 
     app.travel(11.minutes());
-    home(&app).await.has_count("reviews", 3);
+    me_page(&app).await.has_count("reviews", 3);
     http.assert_sent_count(2);
 }
 
@@ -229,7 +229,7 @@ async fn a_failed_feed_is_retried_after_a_few_minutes(app: Application) {
 async fn the_feed_is_skipped_when_reviews_are_off(app: Application) {
     let http = client::fake();
 
-    home(&app).await.has_count("reviews", 0);
+    me_page(&app).await.has_count("reviews", 0);
 
     http.assert_nothing_sent();
 }

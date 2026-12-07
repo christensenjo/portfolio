@@ -1,14 +1,8 @@
 import { Cell } from '@/components/grid';
-import {
-    InstallCommand,
-    Label,
-    PAGE_COLUMNS,
-    perColumns,
-    Placeholder,
-    REGISTRY_URL,
-    type Columns,
-} from '@/components/system/parts';
+import { Placeholder } from '@/components/placeholder';
+import { InstallCommand, Label, REGISTRY_URL } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
+import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 
 const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip'];
 

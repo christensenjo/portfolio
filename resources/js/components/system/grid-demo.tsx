@@ -1,7 +1,8 @@
 import { useState, type ComponentProps } from 'react';
 
 import { Cell, Grid } from '@/components/grid';
-import { ByColumns, Chip, InstallCommand, Label, perColumns, type Columns } from '@/components/system/parts';
+import { ByColumns, Chip, InstallCommand, Label } from '@/components/system/parts';
+import { perColumns, type Columns } from '@/lib/page-columns';
 
 type Stroke = ComponentProps<typeof Cell>['stroke'];
 

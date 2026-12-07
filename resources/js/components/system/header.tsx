@@ -2,10 +2,12 @@ import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-
 
 import { BackCell } from '@/components/back-cell';
 import { Cell, Grid } from '@/components/grid';
-import { AccentDot, chipClassName, PAGE_COLUMNS, perColumns, Placeholder } from '@/components/system/parts';
+import { Placeholder } from '@/components/placeholder';
+import { AccentDot, chipClassName } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
-import { closeSystem, onPlainClick } from '@/lib/job-morph';
+import { PAGE_COLUMNS, perColumns } from '@/lib/page-columns';
+import { closePage, onPlainClick } from '@/lib/job-morph';
 import { cn } from '@/lib/utils';
 
 export type SectionLink = { id: string; name: string };
@@ -14,7 +16,7 @@ export const HEADER_ROWS = [0.5, 1, 1, 1];
 
 export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
     <Grid cols={PAGE_COLUMNS} rows={HEADER_ROWS}>
-        <BackCell data-job-part="nav" col={1} row={1} href="/" label="Back" onClick={onPlainClick(closeSystem)} />
+        <BackCell data-job-part="nav" col={1} row={1} href="/" label="Back" onClick={onPlainClick(closePage)} />
 
         <Cell
             data-page-part="corner"

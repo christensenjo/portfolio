@@ -7,9 +7,11 @@ import { ColorSwatches, colorRows } from '@/components/system/colors';
 import { ComponentSpecimens, componentRows } from '@/components/system/component-specimens';
 import { GridDemo, gridDemoRows } from '@/components/system/grid-demo';
 import { HEADER_ROWS, SystemHeader } from '@/components/system/header';
-import { PAGE_COLUMNS, perColumns, Placeholder, SectionHeading, type Columns } from '@/components/system/parts';
+import { Placeholder } from '@/components/placeholder';
+import { SectionHeading } from '@/components/system/parts';
 import { Registry, registryRows } from '@/components/system/registry';
 import { TypeAndSpacing, typeRows } from '@/components/system/type-and-spacing';
+import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 import { SOCIAL_LINKS } from '@/lib/social-links';
 
 type Section = {

@@ -1,11 +1,13 @@
 import { Fragment, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
-import { InstallCommand, Label, PAGE_COLUMNS, perColumns, Placeholder, type Columns } from '@/components/system/parts';
+import { Placeholder } from '@/components/placeholder';
+import { InstallCommand, Label } from '@/components/system/parts';
 import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 import { cn } from '@/lib/utils';
 
 type State = { label: string; specimen: ReactNode };

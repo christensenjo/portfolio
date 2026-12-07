@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 
+import type { PassionId } from '@/components/passions';
 import type { Job } from '@/types';
 
 // A job row on the homepage and the title cell of /work/{slug} are one element in two places: a View Transition
@@ -7,8 +8,9 @@ import type { Job } from '@/types';
 // `data-job-slug`, so only the clicked row is named. Names exist only while a morph runs, so every other view
 // transition (the theme toggle) still only sees `root`.
 //
-// The homepage and /system morph the same way: the `nav` cell and `data-page-part="corner"` slide between the
-// 3-column and the wide grid, and `data-page-part="content"` rises in like a job's content.
+// The homepage morphs into /system and /me the same way: the `nav` cell and `data-page-part="corner"` slide between
+// the 3-column and the wide grid, and `data-page-part="content"` rises in like a job's content. /me also shares the
+// `{ more about me }` heading with its page header (`header`) and each passion with its cell (`passion-{id}`).
 
 type Direction = 'open' | 'close';
 
@@ -18,6 +20,10 @@ type NameParts<Named> = (namedBefore?: Named) => Named;
 const JOB_PATH = /^\/work\/([^/]+)\/?$/;
 
 const SYSTEM_PATH = '/system';
+
+const ME_PATH = '/me';
+
+const PAGE_PATHS = [SYSTEM_PATH, ME_PATH];
 
 const jobSlug = (path: string) => JOB_PATH.exec(path)?.[1] ?? null;
 
@@ -51,24 +57,38 @@ const jobParts =
         nameParts(slug, navNamed);
 
 // Only parts on screen on the old page are shared, so nothing flies in from off screen; content is never shared.
-const pageParts: NameParts<Set<string>> = (namedBefore) => {
-    const named = new Set<string>();
+const pageParts =
+    (shares: (part: string) => boolean): NameParts<Set<string>> =>
+    (namedBefore) => {
+        const named = new Set<string>();
 
-    document.querySelectorAll<HTMLElement>('[data-page-part], [data-job-part="nav"]').forEach((element) => {
-        const part = element.dataset.pagePart ?? 'nav';
-        const shared = part !== 'content';
-        if (shared && (!inViewport(element) || (namedBefore && !namedBefore.has(part)))) return;
-        element.style.viewTransitionName = `job-${part}`;
-        named.add(part);
-    });
+        document.querySelectorAll<HTMLElement>('[data-page-part], [data-job-part="nav"]').forEach((element) => {
+            const part = element.dataset.pagePart ?? 'nav';
+            const shared = part !== 'content';
+            if (shared && (!shares(part) || !inViewport(element) || (namedBefore && !namedBefore.has(part)))) return;
+            element.style.viewTransitionName = `job-${part}`;
+            // CSS can't match names by prefix, so every passion's group shares a class for its animation.
+            if (part.startsWith('passion-')) element.style.setProperty('view-transition-class', 'job-passion');
+            named.add(part);
+        });
 
-    return named;
-};
+        return named;
+    };
+
+const systemParts = pageParts((part) => part === 'nav' || part === 'corner');
+
+/** /me shares its header, and the passion it opened on (if any) with that passion on the homepage. */
+const meParts = (passion: PassionId | null) =>
+    pageParts((part) => part === 'nav' || part === 'corner' || part === 'header' || part === `passion-${passion}`);
+
+/** The parts shared between the homepage and the page under it at `path`. */
+const pagePartsFor = (path: string, passion: PassionId | null) => (path === ME_PATH ? meParts(passion) : systemParts);
 
 const clearNames = () =>
-    document
-        .querySelectorAll<HTMLElement>('[data-job-part], [data-page-part]')
-        .forEach((element) => element.style.removeProperty('view-transition-name'));
+    document.querySelectorAll<HTMLElement>('[data-job-part], [data-page-part]').forEach((element) => {
+        element.style.removeProperty('view-transition-name');
+        element.style.removeProperty('view-transition-class');
+    });
 
 // Resolves when the new page is in. A failed visit never fires `navigate`, but it does fire `finish`.
 const nextNavigate = () =>
@@ -110,8 +130,6 @@ const morph = <Named>(name: NameParts<Named>, direction: Direction, navigate: ()
     }
 
     const root = document.documentElement;
-    // A passions reveal in flight would otherwise lend its named layers (detail cell, footer) to these snapshots.
-    delete root.dataset.morph;
     if (running) {
         running.transition.skipTransition();
         root.classList.remove(...running.classes);
@@ -146,6 +164,8 @@ let currentPath = typeof window === 'undefined' ? '/' : window.location.pathname
 let homeScrollY: number | null = null;
 // The path the homepage last opened with a click, while it's still the current page.
 let openedFromHome: string | null = null;
+// The passion /me last opened on, so going back home shrinks its cell into the passion again.
+let mePassion: PassionId | null = null;
 let replaying = false;
 
 // Inertia restores the scroll on the next frame, after the new state is captured, and from a position it saves
@@ -162,8 +182,8 @@ const onPopstate = (event: PopStateEvent) => {
     const to = window.location.pathname;
     const fromSlug = jobSlug(from);
     const toSlug = jobSlug(to);
-    const crossingSystem = (from === '/' && to === SYSTEM_PATH) || (from === SYSTEM_PATH && to === '/');
-    const crossing = (from === '/' && toSlug) || (fromSlug && to === '/') || crossingSystem;
+    const crossingPage = (from === '/' && PAGE_PATHS.includes(to)) || (PAGE_PATHS.includes(from) && to === '/');
+    const crossing = (from === '/' && toSlug) || (fromSlug && to === '/') || crossingPage;
 
     // A back swipe on a phone already animates the page; a morph on top of it would play twice.
     if (replaying || !crossing || event.hasUAVisualTransition) return;
@@ -177,10 +197,10 @@ const onPopstate = (event: PopStateEvent) => {
         replaying = false;
     };
 
-    const replayMorph = (direction: Direction, settle?: () => void) =>
-        crossingSystem
-            ? morph(pageParts, direction, replay, settle)
-            : morph(jobParts((toSlug ?? fromSlug)!), direction, replay, settle);
+    const replayMorph = (direction: Direction, settle?: () => void) => {
+        if (crossingPage) morph(pagePartsFor(from === '/' ? to : from, mePassion), direction, replay, settle);
+        else morph(jobParts((toSlug ?? fromSlug)!), direction, replay, settle);
+    };
 
     if (from === '/') {
         homeScrollY = window.scrollY;
@@ -211,10 +231,41 @@ export const openJob = (job: Job) => {
 /** Opens /system from the homepage. It has no props of its own, so it renders at once from the shared ones. */
 export const openSystem = () => {
     homeScrollY = window.scrollY;
-    morph(pageParts, 'open', () => {
+    morph(systemParts, 'open', () => {
         openedFromHome = SYSTEM_PATH;
         router.visit(SYSTEM_PATH, { component: 'system' });
     });
+};
+
+/** Scrolls so `element` sits mid-screen. */
+const centre = (element: Element) => {
+    const { top, height } = element.getBoundingClientRect();
+    window.scrollTo(0, Math.max(0, window.scrollY + top + height / 2 - window.innerHeight / 2));
+};
+
+/**
+ * Opens /me from the homepage, on a passion's cell when given one (its element id on /me). Its media props are
+ * deferred, so it renders at once and they load after. A passion visit preserves the scroll, or Inertia would
+ * scroll to the hash itself a beat after the morph captured the page; the cell is centred before the capture.
+ */
+export const openMe = (passion: PassionId | null = null) => {
+    homeScrollY = window.scrollY;
+    mePassion = passion;
+    morph(
+        meParts(passion),
+        'open',
+        () => {
+            openedFromHome = ME_PATH;
+            const url = passion === null ? ME_PATH : `${ME_PATH}#${passion}`;
+            router.visit(url, { component: 'me', preserveScroll: passion !== null });
+        },
+        () => {
+            const cell = passion === null ? null : document.getElementById(passion);
+            if (!cell) return;
+            centre(cell);
+            cell.focus({ preventScroll: true });
+        },
+    );
 };
 
 // The Navigation API isn't in every browser (or TypeScript's DOM types) yet; only these parts are used.
@@ -252,12 +303,12 @@ export const closeJob = (slug: string) => {
     );
 };
 
-/** The /system back cell: back through history when the homepage is behind it, otherwise a fresh homepage visit. */
-export const closeSystem = () => {
+/** The back cell on /system and /me: back through history when the homepage is behind it, otherwise a fresh homepage visit. */
+export const closePage = () => {
     if (previousIsHome()) {
         window.history.back();
         return;
     }
 
-    morph(pageParts, 'close', () => router.visit('/'));
+    morph(pagePartsFor(window.location.pathname, null), 'close', () => router.visit('/'));
 };

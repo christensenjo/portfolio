@@ -144,8 +144,8 @@ type CellProps = Placement & {
     ref?: Ref<HTMLDivElement>;
     /** Marks the cell as part of the job morph (see `lib/job-morph.ts`). */
     'data-job-part'?: string;
-    /** Marks the cell as part of the homepage and /system morph (see `lib/job-morph.ts`). */
-    'data-page-part'?: 'corner' | 'content';
+    /** Marks the cell as part of the morph between the homepage and /system or /me (see `lib/job-morph.ts`). */
+    'data-page-part'?: 'corner' | 'content' | 'header' | `passion-${string}`;
 };
 
 export const Cell = ({
