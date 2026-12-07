@@ -8,9 +8,11 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
+        "test": "vp test --config vitest.config.ts",
         "types:check": "tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "registry:build": "npx --yes shadcn@4.23.0 build"
     },
     "dependencies": {
         "@inertiajs/react": "^3.8.0",

@@ -1,14 +1,22 @@
 import '../css/app.css';
 
+import { NowPlaying } from '@/components/now-playing';
 import { ThemeProvider } from '@/hooks/use-theme';
+import { installJobMorph } from '@/lib/job-morph';
 import { createInertiaApp, router } from '@inertiajs/react';
 
-const appName = import.meta.env.VITE_APP_NAME || 'joel christensen';
+if (typeof window !== 'undefined') installJobMorph();
 
 void createInertiaApp({
+    // The server head is the only source of titles: it has already applied the title template.
     serverHead: true,
-    title: (title) => (title ? `${title} | ${appName}` : appName),
-    withApp: (app) => <ThemeProvider>{app}</ThemeProvider>,
+    // Mounted outside the page so it stays put, and keeps polling, across Inertia visits.
+    withApp: (app) => (
+        <ThemeProvider>
+            {app}
+            <NowPlaying />
+        </ThemeProvider>
+    ),
     progress: {
         color: '#4B5563',
     },

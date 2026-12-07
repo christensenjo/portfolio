@@ -7,6 +7,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme inline {
+    --breakpoint-wide: 72rem;
     --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
     --font-mono: Fira Code, monospace;
     --font-serif: Georgia, serif;
@@ -42,6 +43,16 @@
     --radius-2xl: calc(var(--radius) + 8px);
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
+    --animate-wave: wave 1.2s ease-in-out infinite alternate;
+
+    @keyframes wave {
+        from {
+            scale: 1 0.45;
+        }
+        to {
+            scale: 1 1;
+        }
+    }
 }
 
 :root {
@@ -102,6 +113,27 @@
     --gridline: var(--base-muted);
 }
 
+/* Pins a subtree to the light scheme inside a dark page, the way `.dark` pins one to dark. */
+.scheme-light {
+    color-scheme: light;
+    --background: var(--base);
+    --foreground: var(--dark);
+    --card: var(--base);
+    --card-foreground: var(--dark);
+    --popover: var(--base);
+    --popover-foreground: var(--dark);
+    --secondary: var(--base-muted);
+    --secondary-foreground: var(--dark);
+    --muted: var(--base-muted);
+    --muted-foreground: var(--dark-muted-hex);
+    --accent: var(--base-muted);
+    --accent-foreground: var(--dark);
+    --border: var(--dark);
+    --input: var(--base-muted);
+    --ring: var(--dark-muted-hex);
+    --gridline: var(--dark-muted);
+}
+
 @layer base {
     /* The cell is odd, so half-rows alternate floor/ceil: a `--cell-half` + `--cell-half-other` pair lands on a gridline.
        They're derived on every element, not just :root, so overriding `--cell` on a subtree keeps them in step. */
@@ -128,8 +160,8 @@
 
 @utility centered-column {
     /* `mx-auto` centres an odd-width column on a half pixel at even viewport widths, blurring 1px lines on 1x screens. */
-    width: calc(var(--cell) * 3);
-    margin-left: max(0px, round(down, (100% - var(--cell) * 3) / 2, 1px));
+    width: calc(var(--cell) * var(--cols, 3));
+    margin-left: max(0px, round(down, (100% - var(--cell) * var(--cols, 3)) / 2, 1px));
 }
 
 @layer utilities {
@@ -155,4 +187,173 @@
 
 ::view-transition-new(root) {
     z-index: 9999;
+}
+
+/* Job detail body: Markdown from `resources/content/work/*.md`. */
+@layer components {
+    .job-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 16px;
+        line-height: 26px;
+        text-wrap: pretty;
+    }
+
+    .job-body ul {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .job-body li {
+        position: relative;
+        padding-left: 18px;
+    }
+
+    .job-body li::before {
+        content: '>';
+        position: absolute;
+        left: 2px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .job-body a {
+        text-decoration: underline 2px var(--primary);
+        text-underline-offset: 3px;
+        transition: color 150ms;
+    }
+
+    .job-body a:hover {
+        color: var(--primary);
+    }
+}
+
+/* Job morph (`lib/job-morph.ts`): a homepage job row grows into the detail title cell and back.
+   Shared names are set only while `html.job-morph` is on; under reduced motion (`html.job-calm`) none are, and the
+   page only crossfades. */
+:root {
+    --ease-morph: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.job-morph::view-transition-group(*) {
+    animation-duration: 400ms;
+    animation-timing-function: var(--ease-morph);
+}
+
+html.job-morph::view-transition-old(root) {
+    animation: job-fade-out 150ms ease-out both;
+}
+
+html.job-morph::view-transition-new(root) {
+    animation: job-fade-in 200ms ease-out 100ms both;
+}
+
+html.job-morph::view-transition-old(job-frame) {
+    animation: job-fade-out 100ms ease-out both;
+}
+
+/* Stretch the bordered box rather than scaling the row's snapshot, so it grows out of the row. */
+html.job-morph::view-transition-new(job-frame) {
+    animation: job-fade-in 160ms ease-out both;
+    width: 100%;
+    height: 100%;
+}
+
+/* Text scales with the group's height and keeps its proportions. */
+html.job-morph::view-transition-old(job-name),
+html.job-morph::view-transition-new(job-name),
+html.job-morph::view-transition-old(job-role),
+html.job-morph::view-transition-new(job-role) {
+    width: auto;
+    height: 100%;
+    animation-duration: 400ms;
+    animation-timing-function: var(--ease-morph);
+}
+
+html.job-morph::view-transition-new(job-content) {
+    animation: job-rise 260ms var(--ease-morph) 160ms both;
+}
+
+html.job-morph.job-close::view-transition-group(*) {
+    animation-duration: 320ms;
+}
+
+html.job-morph.job-close::view-transition-old(job-content),
+html.job-morph.job-close::view-transition-old(root) {
+    animation: job-fade-out 120ms ease-out both;
+}
+
+html.job-morph.job-close::view-transition-new(root) {
+    animation: job-fade-in 220ms ease-out 100ms both;
+}
+
+html.job-morph.job-close::view-transition-old(job-frame) {
+    animation: job-fade-out 160ms ease-out 100ms both;
+    width: 100%;
+    height: 100%;
+}
+
+html.job-morph.job-close::view-transition-new(job-frame) {
+    animation: none;
+}
+
+/* A passion grows from its homepage link into its /me cell and back. The cell's box stretches, like a job's frame;
+   the link's text keeps its size, pinned to the right edge where the list sits. */
+html.job-morph.job-open::view-transition-old(*.job-passion),
+html.job-morph.job-close::view-transition-new(*.job-passion) {
+    width: 100%;
+    height: 100%;
+    object-fit: none;
+    object-position: right center;
+}
+
+html.job-morph.job-open::view-transition-new(*.job-passion),
+html.job-morph.job-close::view-transition-old(*.job-passion) {
+    width: 100%;
+    height: 100%;
+}
+
+html.job-morph.job-open::view-transition-old(*.job-passion) {
+    animation: job-fade-out 100ms ease-out both;
+}
+
+html.job-morph.job-open::view-transition-new(*.job-passion) {
+    animation: job-fade-in 160ms ease-out both;
+}
+
+html.job-morph.job-close::view-transition-old(*.job-passion) {
+    animation: job-fade-out 160ms ease-out 100ms both;
+}
+
+html.job-morph.job-close::view-transition-new(*.job-passion) {
+    animation: job-fade-in 160ms ease-out 160ms both;
+}
+
+html.job-calm::view-transition-old(root) {
+    animation: job-fade-out 150ms ease-out both;
+}
+
+html.job-calm::view-transition-new(root) {
+    animation: job-fade-in 150ms ease-out both;
+}
+
+@keyframes job-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes job-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes job-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
 }

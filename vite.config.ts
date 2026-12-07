@@ -14,7 +14,14 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**', 'components.json', 'public/site.webmanifest', '.cursor/**'],
+        ignorePatterns: [
+            '**/*.md',
+            'resources/views/**',
+            'components.json',
+            'public/site.webmanifest',
+            'public/r/**',
+            '.cursor/**',
+        ],
     },
     plugins: lazyPlugins(() => [
         laravel({
@@ -27,6 +34,13 @@ export default defineConfig({
         react(),
         babel({ presets: [reactCompilerPreset()] }),
         tailwindcss(),
+        {
+            // Bundles dependencies into the SSR build, so `node bootstrap/ssr/app.js` runs production React without node_modules.
+            // Build only: the dev server's module runner can't inline CommonJS packages.
+            name: 'bundle-ssr-dependencies',
+            config: (_, { command, isSsrBuild }) =>
+                command === 'build' && isSsrBuild ? { ssr: { noExternal: true } } : undefined,
+        },
     ]),
     server: {
         host: 'localhost',

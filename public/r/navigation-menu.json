@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "navigation-menu",
+  "title": "Navigation Menu",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@joel/theme"
+  ],
+  "files": [
+    {
+      "path": "resources/js/components/ui/navigation-menu.tsx",
+      "content": "import {\n    NavigationMenu as NavigationMenuRoot,\n    NavigationMenuContent as NavigationMenuContentPart,\n    NavigationMenuItem as NavigationMenuItemPart,\n    NavigationMenuLink as NavigationMenuLinkPart,\n    NavigationMenuList as NavigationMenuListPart,\n    NavigationMenuTrigger as NavigationMenuTriggerPart,\n} from '@ui-sdk/react/navigation-menu';\nimport type { ComponentProps } from 'react';\n\nimport { cn } from '@/lib/utils';\n\n// UI SDK also accepts a function of state for `className`; these parts take a string so `cn` can merge it.\ntype Styled<P> = Omit<P, 'className'> & { className?: string };\n\nexport const NavigationMenu = (props: Styled<ComponentProps<typeof NavigationMenuRoot>>) => (\n    <NavigationMenuRoot {...props} />\n);\n\nexport const NavigationMenuList = ({ className, ...props }: Styled<ComponentProps<typeof NavigationMenuListPart>>) => (\n    <NavigationMenuListPart className={cn('flex', className)} {...props} />\n);\n\nexport const NavigationMenuItem = (props: Styled<ComponentProps<typeof NavigationMenuItemPart>>) => (\n    <NavigationMenuItemPart {...props} />\n);\n\nexport const NavigationMenuTrigger = ({\n    className,\n    ...props\n}: Styled<ComponentProps<typeof NavigationMenuTriggerPart>>) => (\n    <NavigationMenuTriggerPart\n        className={cn(\n            'flex cursor-pointer items-center transition-colors hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none',\n            className,\n        )}\n        {...props}\n    />\n);\n\nexport const NavigationMenuContent = ({\n    className,\n    ...props\n}: Styled<ComponentProps<typeof NavigationMenuContentPart>>) => (\n    <NavigationMenuContentPart\n        className={cn('border-(length:--stroke) border-border bg-background text-foreground', className)}\n        {...props}\n    />\n);\n\nexport const NavigationMenuLink = ({ className, ...props }: Styled<ComponentProps<typeof NavigationMenuLinkPart>>) => (\n    <NavigationMenuLinkPart\n        className={cn(\n            'block cursor-pointer rounded-sm text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',\n            className,\n        )}\n        {...props}\n    />\n);\n",
+      "type": "registry:ui"
+    }
+  ],
+  "css": {
+    "@import \"@ui-sdk/core/layer.css\"": {}
+  },
+  "type": "registry:ui"
+}
