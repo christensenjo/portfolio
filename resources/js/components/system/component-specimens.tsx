@@ -1,11 +1,11 @@
 import { Fragment, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
-import { HoverHint } from '@/components/hover-hint';
 import { InstallCommand, Label, PAGE_COLUMNS, perColumns, Placeholder, type Columns } from '@/components/system/parts';
 import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 type State = { label: string; specimen: ReactNode };
@@ -48,13 +48,13 @@ const NavMenuSpecimen = ({ state }: { state: 'closed' | 'hover' | 'open' }) => (
     </div>
 );
 
-const HintTip = () => (
+const OpenTooltipContent = () => (
     <span className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 border-(length:--stroke) border-border bg-background px-2 py-1 text-sm whitespace-nowrap text-foreground">
-        <Placeholder className="text-foreground">hint</Placeholder>
+        <Placeholder className="text-foreground">tooltip</Placeholder>
     </span>
 );
 
-const HintSpecimen = ({ focused = false }: { focused?: boolean }) => (
+const TooltipSpecimen = ({ focused = false }: { focused?: boolean }) => (
     <span
         className={cn(
             'relative font-title font-bold',
@@ -62,7 +62,7 @@ const HintSpecimen = ({ focused = false }: { focused?: boolean }) => (
         )}
     >
         PLACEHOLDER: job
-        <HintTip />
+        <OpenTooltipContent />
     </span>
 );
 
@@ -102,21 +102,24 @@ const SPECIMENS: Specimen[] = [
         ],
     },
     {
-        item: 'hover-hint',
-        title: 'Hover Hint',
-        file: 'components/hover-hint.tsx',
+        item: 'tooltip',
+        title: 'Tooltip',
+        file: 'components/ui/tooltip.tsx',
         span: 1,
         states: [
             {
                 label: 'default',
                 specimen: (
-                    <HoverHint hint={<Placeholder>hint</Placeholder>} className="font-title font-bold">
-                        PLACEHOLDER: job
-                    </HoverHint>
+                    <Tooltip>
+                        <TooltipTrigger className="font-title font-bold">PLACEHOLDER: job</TooltipTrigger>
+                        <TooltipContent>
+                            <Placeholder>tooltip</Placeholder>
+                        </TooltipContent>
+                    </Tooltip>
                 ),
             },
-            { label: ':hover (delay)', specimen: <HintSpecimen /> },
-            { label: ':focus-visible', specimen: <HintSpecimen focused /> },
+            { label: ':hover (delay)', specimen: <TooltipSpecimen /> },
+            { label: ':focus-visible', specimen: <TooltipSpecimen focused /> },
             {
                 label: 'reduced motion',
                 specimen: <Placeholder className="text-xs">no scale, fade only</Placeholder>,

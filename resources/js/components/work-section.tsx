@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import type { MouseEvent } from 'react';
 
 import { Cell, Grid } from '@/components/grid';
-import { HoverHint } from '@/components/hover-hint';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { isPlainClick, openJob } from '@/lib/job-morph';
 import type { Job, SideProject } from '@/types';
@@ -83,34 +83,42 @@ export const WorkSection = ({
                 <ul className="space-y-1.5">
                     {workHistory.map((job) => (
                         <li key={job.slug}>
-                            <HoverHint
-                                hint={job.summary}
-                                hintClassName="max-w-[calc(var(--cell)*2-16px)] text-pretty"
-                                side={hintLeft ? 'left' : 'top'}
-                                sideOffset={hintLeft ? LEFT_HINT_OFFSET : undefined}
-                                align="start"
-                                delay={300}
-                                render={
-                                    <Link
-                                        href={`/work/${job.slug}`}
-                                        onClick={(event) => morphOnPlainClick(event, job)}
-                                    />
-                                }
-                                data-job-part="frame"
-                                data-job-slug={job.slug}
-                                className="group relative z-10 flex items-baseline justify-between gap-2 text-base after:absolute after:-inset-x-1 after:-inset-y-[3px] after:content-['']"
-                            >
-                                <span
-                                    data-job-part="name"
+                            <Tooltip delay={300}>
+                                <TooltipTrigger
+                                    render={
+                                        <Link
+                                            href={`/work/${job.slug}`}
+                                            onClick={(event) => morphOnPlainClick(event, job)}
+                                        />
+                                    }
+                                    data-job-part="frame"
                                     data-job-slug={job.slug}
-                                    className="inline-block font-bold transition-colors group-hover:text-primary group-focus-visible:text-primary"
+                                    className="group relative z-10 flex items-baseline justify-between gap-2 text-base after:absolute after:-inset-x-1 after:-inset-y-[3px] after:content-['']"
                                 >
-                                    {job.name}
-                                </span>
-                                <span data-job-part="role" data-job-slug={job.slug} className="inline-block text-sm">
-                                    {job.role}
-                                </span>
-                            </HoverHint>
+                                    <span
+                                        data-job-part="name"
+                                        data-job-slug={job.slug}
+                                        className="inline-block font-bold transition-colors group-hover:text-primary group-focus-visible:text-primary"
+                                    >
+                                        {job.name}
+                                    </span>
+                                    <span
+                                        data-job-part="role"
+                                        data-job-slug={job.slug}
+                                        className="inline-block text-sm"
+                                    >
+                                        {job.role}
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                    side={hintLeft ? 'left' : 'top'}
+                                    sideOffset={hintLeft ? LEFT_HINT_OFFSET : undefined}
+                                    align="start"
+                                    className="max-w-[calc(var(--cell)*2-16px)] text-pretty"
+                                >
+                                    {job.summary}
+                                </TooltipContent>
+                            </Tooltip>
                         </li>
                     ))}
                 </ul>
