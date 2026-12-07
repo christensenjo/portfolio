@@ -6,10 +6,18 @@ import type { Job } from '@/types';
 // morphs between them. Elements opt in with `data-job-part="frame|name|role|content|nav"`; homepage rows also carry
 // `data-job-slug`, so only the clicked row is named. Names exist only while a morph runs, so every other view
 // transition (the theme toggle) still only sees `root`.
+//
+// The homepage and /system morph the same way: the `nav` cell and `data-page-part="corner"` slide between the
+// 3-column and the wide grid, and `data-page-part="content"` rises in like a job's content.
 
 type Direction = 'open' | 'close';
 
+/** Names a morph's parts. Called once on the old page and again on the new one with what the first call returned. */
+type NameParts<Named> = (namedBefore?: Named) => Named;
+
 const JOB_PATH = /^\/work\/([^/]+)\/?$/;
+
+const SYSTEM_PATH = '/system';
 
 const jobSlug = (path: string) => JOB_PATH.exec(path)?.[1] ?? null;
 
@@ -37,7 +45,30 @@ const nameParts = (slug: string, includeNav: boolean) => {
     return navNamed;
 };
 
-const clearNames = () => morphParts().forEach((element) => element.style.removeProperty('view-transition-name'));
+const jobParts =
+    (slug: string): NameParts<boolean> =>
+    (navNamed = true) =>
+        nameParts(slug, navNamed);
+
+// Only parts on screen on the old page are shared, so nothing flies in from off screen; content is never shared.
+const pageParts: NameParts<Set<string>> = (namedBefore) => {
+    const named = new Set<string>();
+
+    document.querySelectorAll<HTMLElement>('[data-page-part], [data-job-part="nav"]').forEach((element) => {
+        const part = element.dataset.pagePart ?? 'nav';
+        const shared = part !== 'content';
+        if (shared && (!inViewport(element) || (namedBefore && !namedBefore.has(part)))) return;
+        element.style.viewTransitionName = `job-${part}`;
+        named.add(part);
+    });
+
+    return named;
+};
+
+const clearNames = () =>
+    document
+        .querySelectorAll<HTMLElement>('[data-job-part], [data-page-part]')
+        .forEach((element) => element.style.removeProperty('view-transition-name'));
 
 // Resolves when the new page is in. A failed visit never fires `navigate`, but it does fire `finish`.
 const nextNavigate = () =>
@@ -56,8 +87,8 @@ let running: { transition: ViewTransition; classes: string[] } | null = null;
 export const isPlainClick = (event: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>) =>
     event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-/** Runs `navigate` inside a job morph; `settle` runs once the new page is in, before the new state is captured. */
-const morph = (slug: string, direction: Direction, navigate: () => void, settle?: () => void) => {
+/** Runs `navigate` inside a morph; `settle` runs once the new page is in, before the new state is captured. */
+const morph = <Named>(name: NameParts<Named>, direction: Direction, navigate: () => void, settle?: () => void) => {
     const arrive = () => {
         const arrived = nextNavigate();
         navigate();
@@ -80,12 +111,12 @@ const morph = (slug: string, direction: Direction, navigate: () => void, settle?
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const classes = [calm ? 'job-calm' : 'job-morph', `job-${direction}`];
     root.classList.add(...classes);
-    const navNamed = calm ? false : nameParts(slug, true);
+    const named = calm ? undefined : name();
 
     const transition = document.startViewTransition(async () => {
         clearNames();
         await arrive();
-        if (!calm) nameParts(slug, navNamed);
+        if (!calm) name(named);
     });
     running = { transition, classes };
 
@@ -100,11 +131,12 @@ const morph = (slug: string, direction: Direction, navigate: () => void, settle?
 };
 
 // The browser's back and forward buttons come through popstate, which Inertia answers by swapping pages with no
-// transition. Between the homepage and a job, hold Inertia's handler back until the old state is captured.
+// transition. Between the homepage and a job or /system, hold Inertia's handler back until the old state is captured.
 let currentPath = typeof window === 'undefined' ? '/' : window.location.pathname;
-// The homepage scroll when a job opened, or null when this document never left the homepage for a job.
+// The homepage scroll when a job or /system opened, or null when this document never left the homepage for one.
 let homeScrollY: number | null = null;
-let openedFromHome = false;
+// The path the homepage last opened with a click, while it's still the current page.
+let openedFromHome: string | null = null;
 let replaying = false;
 
 // Inertia restores the scroll on the next frame, after the new state is captured, and from a position it saves
@@ -121,7 +153,8 @@ const onPopstate = (event: PopStateEvent) => {
     const to = window.location.pathname;
     const fromSlug = jobSlug(from);
     const toSlug = jobSlug(to);
-    const crossing = (from === '/' && toSlug) || (fromSlug && to === '/');
+    const crossingSystem = (from === '/' && to === SYSTEM_PATH) || (from === SYSTEM_PATH && to === '/');
+    const crossing = (from === '/' && toSlug) || (fromSlug && to === '/') || crossingSystem;
 
     // A back swipe on a phone already animates the page; a morph on top of it would play twice.
     if (replaying || !crossing || event.hasUAVisualTransition) return;
@@ -135,11 +168,16 @@ const onPopstate = (event: PopStateEvent) => {
         replaying = false;
     };
 
-    if (toSlug) {
+    const replayMorph = (direction: Direction, settle?: () => void) =>
+        crossingSystem
+            ? morph(pageParts, direction, replay, settle)
+            : morph(jobParts((toSlug ?? fromSlug)!), direction, replay, settle);
+
+    if (from === '/') {
         homeScrollY = window.scrollY;
-        morph(toSlug, 'open', replay);
+        replayMorph('open');
     } else {
-        morph(fromSlug!, 'close', replay, restoreHomeScroll);
+        replayMorph('close', restoreHomeScroll);
     }
 };
 
@@ -148,16 +186,25 @@ export const installJobMorph = () => {
     window.addEventListener('popstate', onPopstate, { capture: true });
     router.on('navigate', () => {
         currentPath = window.location.pathname;
-        if (!jobSlug(currentPath)) openedFromHome = false;
+        if (currentPath !== openedFromHome) openedFromHome = null;
     });
 };
 
 /** Opens a job from its homepage row. The detail renders from the row's data at once; Inertia then fetches the page. */
 export const openJob = (job: Job) => {
     homeScrollY = window.scrollY;
-    morph(job.slug, 'open', () => {
-        router.visit(`/work/${job.slug}`, { component: 'work/show', pageProps: { job } });
-        openedFromHome = true;
+    morph(jobParts(job.slug), 'open', () => {
+        openedFromHome = `/work/${job.slug}`;
+        router.visit(openedFromHome, { component: 'work/show', pageProps: { job } });
+    });
+};
+
+/** Opens /system from the homepage. It has no props of its own, so it renders at once from the shared ones. */
+export const openSystem = () => {
+    homeScrollY = window.scrollY;
+    morph(pageParts, 'open', () => {
+        openedFromHome = SYSTEM_PATH;
+        router.visit(SYSTEM_PATH, { component: 'system' });
     });
 };
 
@@ -172,7 +219,7 @@ const previousIsHome = () => {
         return previous !== null && previous !== undefined && new URL(previous).pathname === '/';
     }
 
-    return openedFromHome;
+    return openedFromHome === window.location.pathname;
 };
 
 /** The detail page's back link: back through history when the homepage is behind it, otherwise a fresh homepage visit. */
@@ -184,7 +231,7 @@ export const closeJob = (slug: string) => {
 
     // Arrived by a deep link: land with the job's row mid-screen so the title still shrinks into it.
     morph(
-        slug,
+        jobParts(slug),
         'close',
         () => router.visit('/'),
         () => {
@@ -194,4 +241,14 @@ export const closeJob = (slug: string) => {
             window.scrollTo(0, Math.max(0, window.scrollY + top + height / 2 - window.innerHeight / 2));
         },
     );
+};
+
+/** The /system back cell: back through history when the homepage is behind it, otherwise a fresh homepage visit. */
+export const closeSystem = () => {
+    if (previousIsHome()) {
+        window.history.back();
+        return;
+    }
+
+    morph(pageParts, 'close', () => router.visit('/'));
 };
