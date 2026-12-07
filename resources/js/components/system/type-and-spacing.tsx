@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Label } from '@/components/system/parts';
-import type { Columns } from '@/hooks/use-columns';
+import { Label, perColumns, type Columns } from '@/components/system/parts';
 import { cn } from '@/lib/utils';
 
 export const typeRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1]);
@@ -28,13 +27,13 @@ const TypeSample = ({ label, children }: { label: string; children: ReactNode })
     </div>
 );
 
-export const TypeAndSpacing = ({ cols }: { cols: Columns }) => (
+export const TypeAndSpacing = () => (
     <>
         <Cell
             col={1}
             row={3}
-            colSpan={cols === 9 ? 5 : cols}
-            rowSpan={cols === 9 ? 2 : 3}
+            colSpan={perColumns((cols) => (cols === 9 ? 5 : cols))}
+            rowSpan={perColumns((cols) => (cols === 9 ? 2 : 3))}
             stroke="t r b l"
             surface
             className="flex flex-col justify-center gap-2.5 px-4 py-3"
@@ -45,12 +44,7 @@ export const TypeAndSpacing = ({ cols }: { cols: Columns }) => (
                 </TypeSample>
             ))}
             <TypeSample label=".font-title">
-                <span
-                    className={cn(
-                        'font-title font-bold',
-                        cols === 9 ? 'text-[44px] leading-12' : 'text-[28px] leading-9',
-                    )}
-                >
+                <span className="font-title text-[28px] leading-9 font-bold wide:text-[44px] wide:leading-12">
                     {'{ PLACEHOLDER }'}
                 </span>
             </TypeSample>
@@ -60,13 +54,13 @@ export const TypeAndSpacing = ({ cols }: { cols: Columns }) => (
         </Cell>
 
         <Cell
-            col={cols === 9 ? 6 : 1}
-            row={cols === 9 ? 3 : 6}
-            colSpan={cols === 9 ? 4 : cols}
+            col={perColumns((cols) => (cols === 9 ? 6 : 1))}
+            row={perColumns((cols) => (cols === 9 ? 3 : 6))}
+            colSpan={perColumns((cols) => (cols === 9 ? 4 : cols))}
             rowSpan={2}
-            stroke={cols === 9 ? 't r b' : 't r b l'}
+            stroke="t r b l"
             surface
-            className="flex flex-col justify-center gap-3.5 px-4 py-3"
+            className="flex flex-col justify-center gap-3.5 px-4 py-3 wide:border-l-0"
         >
             {LENGTHS.map(({ token, width, height }) => (
                 <LengthBar key={token} token={token} width={width} height={height} />

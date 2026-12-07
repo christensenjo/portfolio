@@ -4,6 +4,7 @@
   "title": "Theme",
   "cssVars": {
     "theme": {
+      "breakpoint-wide": "72rem",
       "color-background": "var(--background)",
       "color-foreground": "var(--foreground)",
       "color-card": "var(--card)",

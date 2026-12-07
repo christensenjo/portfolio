@@ -1,23 +1,22 @@
 import type { CSSProperties } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Chip, Label, Placeholder } from '@/components/system/parts';
+import { Chip, Label, perColumns, Placeholder, type Columns } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
-import type { Columns } from '@/hooks/use-columns';
 import { primaryOptions, useTheme } from '@/hooks/use-theme';
 
 export const accentRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
 
 /** One card per `data-accent` theme, each scoping `--primary` to its accent. */
-export const AccentCards = ({ cols }: { cols: Columns }) => {
+export const AccentCards = () => {
     const { primary, setAccent } = useTheme();
 
     return primaryOptions.map(({ name }, index) => (
         <Cell
             key={name}
-            col={cols === 9 ? 1 + index * 3 : 1}
-            row={cols === 9 ? 3 : 3 + index * 2}
-            colSpan={cols === 9 ? 3 : cols}
+            col={perColumns((cols) => (cols === 9 ? 1 + index * 3 : 1))}
+            row={perColumns((cols) => (cols === 9 ? 3 : 3 + index * 2))}
+            colSpan={perColumns((cols) => (cols === 9 ? 3 : cols))}
             rowSpan={2}
             stroke="t r b l"
             surface

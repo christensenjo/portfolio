@@ -1,9 +1,30 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
-import { Cell } from '@/components/grid';
+import { BREAKPOINTS, Cell, VISIBLE_AT, type Breakpoint, type Responsive } from '@/components/grid';
 import { Toggle } from '@/components/ui/toggle';
-import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
+
+/** The page grid's column count: 3 below `sm`, 5 from `sm`, 9 from `wide`. */
+export type Columns = 3 | 5 | 9;
+
+const COLUMNS: Record<Breakpoint, Columns> = { base: 3, sm: 5, wide: 9 };
+
+/** A responsive value worked out from the page grid's column count at each breakpoint. */
+export const perColumns = <T,>(value: (cols: Columns) => T): Responsive<T> => ({
+    base: value(COLUMNS.base),
+    sm: value(COLUMNS.sm),
+    wide: value(COLUMNS.wide),
+});
+
+export const PAGE_COLUMNS = perColumns((cols) => cols);
+
+/** Inline text that differs with the page grid's column count; only the current one is shown or read. */
+export const ByColumns = ({ children }: { children: (cols: Columns) => ReactNode }) =>
+    BREAKPOINTS.map((breakpoint) => (
+        <span key={breakpoint} className={VISIBLE_AT[breakpoint]}>
+            {children(COLUMNS[breakpoint])}
+        </span>
+    ));
 
 export const REGISTRY_URL = 'https://joelchristensen.dev/r';
 
@@ -19,27 +40,21 @@ export const Label = ({ children, className }: { children: ReactNode; className?
 );
 
 /** The half-row heading that opens each section, in the homepage's `{ work }` style. */
-export const SectionHeading = ({
-    id,
-    name,
-    cols,
-    note,
-}: {
-    id: string;
-    name: string;
-    cols: Columns;
-    note: ReactNode;
-}) => (
+export const SectionHeading = ({ id, name, note }: { id: string; name: ReactNode; note: ReactNode }) => (
     <Cell
         col={1}
         row={1}
-        colSpan={cols}
+        colSpan={PAGE_COLUMNS}
         stroke="t r b l"
         surface
         className="flex items-center justify-between gap-4 px-3"
     >
-        <h2 id={id} className="font-title text-xl font-bold text-balance">{`{ ${name} }`}</h2>
-        {cols > 3 && <span className="text-sm">{note}</span>}
+        <h2 id={id} className="font-title text-xl font-bold text-balance">
+            {'{ '}
+            {name}
+            {' }'}
+        </h2>
+        <span className="text-sm max-sm:hidden">{note}</span>
     </Cell>
 );
 

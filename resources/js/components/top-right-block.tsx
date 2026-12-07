@@ -40,7 +40,7 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
 
 export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps) => {
     return (
-        <Cell {...placement} stroke="r b l" surface className="flex flex-col">
+        <Cell data-page-part="corner" {...placement} stroke="r b l" surface className="flex flex-col">
             <div className="flex items-start justify-end">
                 <ThemeToggle />
             </div>

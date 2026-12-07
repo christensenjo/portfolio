@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Label } from '@/components/system/parts';
+import { Label, perColumns, type Columns } from '@/components/system/parts';
 import { useTheme } from '@/hooks/use-theme';
-import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
 const SEMANTIC = [
@@ -31,12 +30,12 @@ const SWATCHES = [
 
 export const colorRows = (cols: Columns) => [0.5, 0.5, ...Array<number>(Math.ceil(SWATCHES.length / cols)).fill(1)];
 
-export const ColorSwatches = ({ cols }: { cols: Columns }) =>
+export const ColorSwatches = () =>
     SWATCHES.map(({ token, name }, index) => (
         <Cell
             key={token}
-            col={(index % cols) + 1}
-            row={Math.floor(index / cols) + 3}
+            col={perColumns((cols) => (index % cols) + 1)}
+            row={perColumns((cols) => Math.floor(index / cols) + 3)}
             stroke="t r b l"
             surface
             className="flex flex-col"
