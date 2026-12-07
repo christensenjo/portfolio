@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
 import { HoverHint } from '@/components/hover-hint';
-import { InstallCommand, Label, perColumns, Placeholder, type Columns } from '@/components/system/parts';
+import { InstallCommand, Label, PAGE_COLUMNS, perColumns, Placeholder, type Columns } from '@/components/system/parts';
 import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
@@ -142,7 +142,6 @@ export const componentRows = (cols: Columns) => [
     ...SPECIMENS.flatMap((specimen) => Array<number>(blockRows(specimen, cols)).fill(1)),
 ];
 
-// The row each specimen starts on, after the section heading's two half-rows.
 const startRow = (index: number, cols: Columns) =>
     3 + SPECIMENS.slice(0, index).reduce((rows, specimen) => rows + blockRows(specimen, cols), 0);
 
@@ -156,7 +155,7 @@ export const ComponentSpecimens = () =>
                 <Cell
                     col={1}
                     row={perColumns((cols) => startRow(index, cols))}
-                    colSpan={perColumns((cols) => cols)}
+                    colSpan={PAGE_COLUMNS}
                     stroke="t r b l"
                     surface
                     className="px-4 py-3 wide:hidden"
@@ -166,7 +165,7 @@ export const ComponentSpecimens = () =>
                 <Cell
                     col={1}
                     row={perColumns((cols) => startRow(index, cols) + 1)}
-                    colSpan={perColumns((cols) => cols)}
+                    colSpan={PAGE_COLUMNS}
                     rowSpan={specimen.span * 2}
                     stroke="r b l"
                     surface

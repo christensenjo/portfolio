@@ -145,7 +145,7 @@ type CellProps = Placement & {
     /** Marks the cell as part of the job morph (see `lib/job-morph.ts`). */
     'data-job-part'?: string;
     /** Marks the cell as part of the homepage and /system morph (see `lib/job-morph.ts`). */
-    'data-page-part'?: string;
+    'data-page-part'?: 'corner' | 'content';
 };
 
 export const Cell = ({

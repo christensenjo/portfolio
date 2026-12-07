@@ -1,5 +1,13 @@
 import { Cell } from '@/components/grid';
-import { InstallCommand, Label, perColumns, Placeholder, REGISTRY_URL, type Columns } from '@/components/system/parts';
+import {
+    InstallCommand,
+    Label,
+    PAGE_COLUMNS,
+    perColumns,
+    Placeholder,
+    REGISTRY_URL,
+    type Columns,
+} from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
 
 const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip', 'hover-hint'];
@@ -66,7 +74,7 @@ export const Registry = () => (
         <Cell
             col={1}
             row={perColumns((cols) => (cols === 9 ? 5 : 5 + listRows(cols)))}
-            colSpan={perColumns((cols) => cols)}
+            colSpan={PAGE_COLUMNS}
             stroke="r b l"
             surface
             className="flex flex-col justify-center gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"

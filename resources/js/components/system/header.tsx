@@ -1,31 +1,24 @@
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
-import type { MouseEvent } from 'react';
 
 import { BackCell } from '@/components/back-cell';
 import { Cell, Grid } from '@/components/grid';
-import { AccentDot, chipClassName, perColumns, Placeholder } from '@/components/system/parts';
+import { AccentDot, chipClassName, PAGE_COLUMNS, perColumns, Placeholder } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
-import { closeSystem, isPlainClick } from '@/lib/job-morph';
+import { closeSystem, onPlainClick } from '@/lib/job-morph';
 import { cn } from '@/lib/utils';
 
 export type SectionLink = { id: string; name: string };
 
 export const HEADER_ROWS = [0.5, 1, 1, 1];
 
-const back = (event: MouseEvent) => {
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    closeSystem();
-};
-
 export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
-    <Grid cols={perColumns((cols) => cols)} rows={HEADER_ROWS}>
-        <BackCell data-job-part="nav" col={1} row={1} href="/" label="Back" onClick={back} />
+    <Grid cols={PAGE_COLUMNS} rows={HEADER_ROWS}>
+        <BackCell data-job-part="nav" col={1} row={1} href="/" label="Back" onClick={onPlainClick(closeSystem)} />
 
         <Cell
             data-page-part="corner"
-            col={perColumns((cols) => cols)}
+            col={PAGE_COLUMNS}
             row={1}
             rowSpan={2}
             stroke="r b l"

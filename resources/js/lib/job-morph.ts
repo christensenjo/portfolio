@@ -87,6 +87,15 @@ let running: { transition: ViewTransition; classes: string[] } | null = null;
 export const isPlainClick = (event: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>) =>
     event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
+/** A link click handler that runs `action` in place of the visit, for plain clicks only (and when `when` holds). */
+export const onPlainClick =
+    (action: () => void, when: () => boolean = () => true) =>
+    (event: Parameters<typeof isPlainClick>[0] & Pick<MouseEvent, 'preventDefault'>) => {
+        if (!isPlainClick(event) || !when()) return;
+        event.preventDefault();
+        action();
+    };
+
 /** Runs `navigate` inside a morph; `settle` runs once the new page is in, before the new state is captured. */
 const morph = <Named>(name: NameParts<Named>, direction: Direction, navigate: () => void, settle?: () => void) => {
     const arrive = () => {

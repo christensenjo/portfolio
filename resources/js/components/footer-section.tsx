@@ -1,7 +1,5 @@
 import { Link } from '@inertiajs/react';
-import type { MouseEvent } from 'react';
-
-import { isPlainClick, openSystem } from '@/lib/job-morph';
+import { onPlainClick, openSystem } from '@/lib/job-morph';
 
 import type { SocialLink } from '@/lib/social-links';
 import { cn } from '@/lib/utils';
@@ -39,12 +37,8 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
     </svg>
 );
 
-// From the homepage, /system opens with a morph; anywhere else the link visits it as usual.
-const toSystem = (event: MouseEvent) => {
-    if (!isPlainClick(event) || window.location.pathname !== '/') return;
-    event.preventDefault();
-    openSystem();
-};
+// The morph is between the homepage and /system; from other pages the link is a plain visit.
+const openSystemFromHome = onPlainClick(openSystem, () => window.location.pathname === '/');
 
 export const FooterSection = ({ className, socialLinks }: FooterSectionProps) => {
     return (
@@ -170,7 +164,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                     ))}
                     <Link
                         href="/system"
-                        onClick={toSystem}
+                        onClick={openSystemFromHome}
                         className="text-base text-primary transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         /system

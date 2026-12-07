@@ -16,6 +16,8 @@ export const perColumns = <T,>(value: (cols: Columns) => T): Responsive<T> => ({
     wide: value(COLUMNS.wide),
 });
 
+export const PAGE_COLUMNS = perColumns((cols) => cols);
+
 /** Inline text that differs with the page grid's column count; only the current one is shown or read. */
 export const ByColumns = ({ children }: { children: (cols: Columns) => ReactNode }) =>
     BREAKPOINTS.map((breakpoint) => (
@@ -42,7 +44,7 @@ export const SectionHeading = ({ id, name, note }: { id: string; name: ReactNode
     <Cell
         col={1}
         row={1}
-        colSpan={perColumns((cols) => cols)}
+        colSpan={PAGE_COLUMNS}
         stroke="t r b l"
         surface
         className="flex items-center justify-between gap-4 px-3"

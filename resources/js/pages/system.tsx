@@ -7,7 +7,7 @@ import { ColorSwatches, colorRows } from '@/components/system/colors';
 import { ComponentSpecimens, componentRows } from '@/components/system/component-specimens';
 import { GridDemo, gridDemoRows } from '@/components/system/grid-demo';
 import { HEADER_ROWS, SystemHeader } from '@/components/system/header';
-import { perColumns, Placeholder, SectionHeading, type Columns } from '@/components/system/parts';
+import { PAGE_COLUMNS, perColumns, Placeholder, SectionHeading, type Columns } from '@/components/system/parts';
 import { Registry, registryRows } from '@/components/system/registry';
 import { TypeAndSpacing, typeRows } from '@/components/system/type-and-spacing';
 import { SOCIAL_LINKS } from '@/lib/social-links';
@@ -58,7 +58,7 @@ export default function System() {
             <div className="relative min-h-dvh overflow-x-clip text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
                 <Gridlines
-                    cols={perColumns((cols) => cols)}
+                    cols={PAGE_COLUMNS}
                     rows={perColumns((cols) => layout(cols).gridlineRows)}
                     extendedRows={perColumns((cols) => layout(cols).sectionLines)}
                 />
@@ -79,7 +79,7 @@ export default function System() {
                                 <Fragment key={id}>
                                     <div className="h-cell" />
                                     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-16">
-                                        <Grid cols={perColumns((cols) => cols)} rows={perColumns(rows)}>
+                                        <Grid cols={PAGE_COLUMNS} rows={perColumns(rows)}>
                                             <SectionHeading
                                                 id={`${id}-heading`}
                                                 name={<Placeholder>{name}</Placeholder>}

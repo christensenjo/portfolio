@@ -9,7 +9,6 @@ const SIDES = ['t', 'r', 'b', 'l'] as const;
 
 export const gridDemoRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
 
-// On the wide grid the demo takes five columns beside the controls; narrower, it takes the full width above them.
 const demoCols = (cols: Columns) => (cols === 9 ? 5 : cols);
 const demoRows = (cols: Columns) => (cols === 9 ? 3 : 2);
 const cellCol = (cols: Columns) => (cols === 3 ? 1 : 2);
