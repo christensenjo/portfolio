@@ -10,7 +10,7 @@ import {
 } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
 
-const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip', 'hover-hint'];
+const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip'];
 
 const THEME_TOKENS = ['--cell', '--stroke', '--gridline', 'data-accent'];
 

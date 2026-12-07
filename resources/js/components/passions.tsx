@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Cell } from '@/components/grid';
-import { HoverHint } from '@/components/hover-hint';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { SideProject } from '@/types';
 
@@ -100,33 +100,34 @@ export const PassionList = ({ open, onOpenChange }: Omit<PassionsProps, 'sidePro
 
                 return (
                     <li key={passion.id}>
-                        <HoverHint
-                            hint={passion.hint}
-                            side="left"
-                            aria-expanded={expanded}
-                            aria-controls={open === null ? undefined : DETAIL_ID}
-                            data-passion={passion.id}
-                            onClick={() => toggle(passion.id)}
-                            className="inline-flex items-baseline gap-1.5 text-right"
-                        >
-                            <span
-                                className={cn(
-                                    'underline decoration-foreground/45 decoration-dotted underline-offset-4',
-                                    expanded && 'font-bold text-primary no-underline',
-                                )}
+                        <Tooltip>
+                            <TooltipTrigger
+                                aria-expanded={expanded}
+                                aria-controls={open === null ? undefined : DETAIL_ID}
+                                data-passion={passion.id}
+                                onClick={() => toggle(passion.id)}
+                                className="inline-flex items-baseline gap-1.5 text-right"
                             >
-                                {passion.label}
-                            </span>
-                            <span
-                                aria-hidden="true"
-                                className={cn(
-                                    'hidden w-3 text-center text-sm text-primary motion-safe:transition-transform [@media(hover:none)]:inline-block',
-                                    expanded && 'rotate-45',
-                                )}
-                            >
-                                +
-                            </span>
-                        </HoverHint>
+                                <span
+                                    className={cn(
+                                        'underline decoration-foreground/45 decoration-dotted underline-offset-4',
+                                        expanded && 'font-bold text-primary no-underline',
+                                    )}
+                                >
+                                    {passion.label}
+                                </span>
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        'hidden w-3 text-center text-sm text-primary motion-safe:transition-transform [@media(hover:none)]:inline-block',
+                                        expanded && 'rotate-45',
+                                    )}
+                                >
+                                    +
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent side="left">{passion.hint}</TooltipContent>
+                        </Tooltip>
                     </li>
                 );
             })}

@@ -180,18 +180,6 @@
             }
         },
         {
-            "name": "hover-hint",
-            "type": "registry:component",
-            "title": "Hover Hint",
-            "registryDependencies": ["@joel/tooltip"],
-            "files": [
-                {
-                    "path": "resources/js/components/hover-hint.tsx",
-                    "type": "registry:component"
-                }
-            ]
-        },
-        {
             "name": "grid",
             "type": "registry:component",
             "title": "Grid",
