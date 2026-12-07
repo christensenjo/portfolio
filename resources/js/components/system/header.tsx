@@ -7,7 +7,7 @@ import { AccentDot, chipClassName } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
 import { PAGE_COLUMNS, perColumns } from '@/lib/page-columns';
-import { closeSystem, onPlainClick } from '@/lib/job-morph';
+import { closePage, onPlainClick } from '@/lib/job-morph';
 import { cn } from '@/lib/utils';
 
 export type SectionLink = { id: string; name: string };
@@ -16,7 +16,7 @@ export const HEADER_ROWS = [0.5, 1, 1, 1];
 
 export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
     <Grid cols={PAGE_COLUMNS} rows={HEADER_ROWS}>
-        <BackCell data-job-part="nav" col={1} row={1} href="/" label="Back" onClick={onPlainClick(closeSystem)} />
+        <BackCell data-job-part="nav" col={1} row={1} href="/" label="Back" onClick={onPlainClick(closePage)} />
 
         <Cell
             data-page-part="corner"

@@ -1,19 +1,15 @@
 import { usePage } from '@inertiajs/react';
-import { useState } from 'react';
-
 import { AboutSection } from '@/components/about-section';
 import { FooterSection } from '@/components/footer-section';
 import { Grid, Gridlines } from '@/components/grid';
 import { HeroSection } from '@/components/hero-section';
 import { HeroVisual } from '@/components/hero-visual';
-import { MediaSection } from '@/components/media-section';
 import { PageNavigation } from '@/components/page-navigation';
-import { aboutTrailingRows, type PassionId } from '@/components/passions';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
 import { SOCIAL_LINKS } from '@/lib/social-links';
-import type { Job, Review, TopItems } from '@/types';
+import type { Job } from '@/types';
 
 const SIDE_PROJECTS = [
     { name: 'nba shot viz', href: 'https://github.com/christensenjo/NBA-Shot-Data-Visualizer' },
@@ -23,25 +19,14 @@ const SIDE_PROJECTS = [
 ];
 
 export default function Home() {
-    const { appUrl, jobs, reviews, spotify } = usePage<{
-        appUrl: string;
-        jobs: Job[];
-        reviews?: Review[];
-        spotify?: TopItems | null;
-    }>().props;
-    const [openPassion, setOpenPassion] = useState<PassionId | null>(null);
-    // An open passion replaces the about section's trailing half-row with its detail cell.
-    const aboutGrowth = aboutTrailingRows(openPassion) - 0.5;
+    const { appUrl, jobs } = usePage<{ appUrl: string; jobs: Job[] }>().props;
 
     return (
         <>
             <Seo image={`${appUrl}/images/og-image.jpg`} type="website" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
-                <Gridlines
-                    rows={34 + aboutGrowth}
-                    extendedRows={[1, 7, 8, 15, 16, 22 + aboutGrowth, 23 + aboutGrowth, 32 + aboutGrowth]}
-                />
+                <Gridlines rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} />
 
                 <a
                     href="#main-content"
@@ -76,17 +61,7 @@ export default function Home() {
                         <div className="h-cell" />
 
                         <section id="moreaboutme" className="scroll-mt-16" aria-label="More about me">
-                            <AboutSection
-                                openPassion={openPassion}
-                                onOpenPassionChange={setOpenPassion}
-                                sideProjects={SIDE_PROJECTS}
-                            />
-                        </section>
-
-                        <div className="h-cell" />
-
-                        <section id="media" className="scroll-mt-16" aria-label="PLACEHOLDER: media">
-                            <MediaSection reviews={reviews} spotify={spotify} />
+                            <AboutSection />
                         </section>
                     </div>
 
