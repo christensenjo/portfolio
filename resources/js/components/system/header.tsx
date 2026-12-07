@@ -2,28 +2,36 @@ import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-
 
 import { Cell, Grid } from '@/components/grid';
 import { PageNavigation } from '@/components/page-navigation';
-import { AccentDot, chipClassName, Placeholder } from '@/components/system/parts';
+import { AccentDot, chipClassName, perColumns, Placeholder } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
-import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
-export type SectionLink = { id: string; label: string };
+export type SectionLink = { id: string; name: string };
 
 export const HEADER_ROWS = [0.5, 1, 1, 1];
 
-export const SystemHeader = ({ cols, sections }: { cols: Columns; sections: SectionLink[] }) => (
-    <Grid cols={cols} rows={HEADER_ROWS}>
+export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
+    <Grid cols={perColumns((cols) => cols)} rows={HEADER_ROWS}>
         <PageNavigation
+            data-job-part="nav"
             col={1}
             row={1}
             links={[
-                ...sections.map((section) => ({ href: `#${section.id}`, label: section.label })),
+                ...sections.map((section) => ({ href: `#${section.id}`, label: section.name })),
                 { href: '/', label: '/' },
             ]}
         />
 
-        <Cell col={cols} row={1} rowSpan={2} stroke="r b l" surface className="flex flex-col justify-between pb-3">
+        <Cell
+            data-page-part="corner"
+            col={perColumns((cols) => cols)}
+            row={1}
+            rowSpan={2}
+            stroke="r b l"
+            surface
+            className="flex flex-col justify-between pb-3"
+        >
             <div className="flex justify-end">
                 <ThemeToggle />
             </div>
@@ -31,20 +39,15 @@ export const SystemHeader = ({ cols, sections }: { cols: Columns; sections: Sect
         </Cell>
 
         <Cell
-            col={cols === 9 ? 2 : 1}
+            col={perColumns((cols) => (cols === 9 ? 2 : 1))}
             row={3}
-            colSpan={cols === 9 ? 5 : cols}
+            colSpan={perColumns((cols) => (cols === 9 ? 5 : cols))}
             rowSpan={2}
             stroke="t r b l"
             surface
             className="flex flex-col justify-between px-[18px] pt-3.5 pb-4"
         >
-            <h1
-                className={cn(
-                    'font-title font-bold',
-                    cols === 3 ? 'text-[72px] leading-[72px]' : 'text-[132px] leading-[120px]',
-                )}
-            >
+            <h1 className="font-title text-[72px] leading-[72px] font-bold sm:text-[132px] sm:leading-[120px]">
                 /system
             </h1>
             <p>
@@ -52,22 +55,21 @@ export const SystemHeader = ({ cols, sections }: { cols: Columns; sections: Sect
             </p>
         </Cell>
 
-        {cols === 9 && (
-            <Cell col={7} row={3} colSpan={2} rowSpan={2} stroke="t r b" surface className="px-4">
-                <nav aria-label="PLACEHOLDER: sections" className="flex h-full flex-col justify-center gap-1">
-                    {sections.map((section, index) => (
-                        <a
-                            key={section.id}
-                            href={`#${section.id}`}
-                            className="flex justify-between rounded-sm font-mono text-[13px] leading-5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        >
-                            <span>{section.label}</span>
-                            <span className="text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                        </a>
-                    ))}
-                </nav>
-            </Cell>
-        )}
+        <Cell col={7} row={3} colSpan={2} rowSpan={2} stroke="t r b" surface className="hidden px-4 wide:block">
+            <nav aria-label="PLACEHOLDER: sections" className="flex h-full flex-col justify-center gap-1">
+                <Placeholder className="font-mono text-[11.5px] leading-4">section names</Placeholder>
+                {sections.map((section, index) => (
+                    <a
+                        key={section.id}
+                        href={`#${section.id}`}
+                        className="flex justify-between rounded-sm font-mono text-[13px] leading-5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                        <span>{section.name}</span>
+                        <span className="text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
+                    </a>
+                ))}
+            </nav>
+        </Cell>
     </Grid>
 );
 

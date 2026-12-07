@@ -2,12 +2,10 @@ import { Fragment, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
 import { HoverHint } from '@/components/hover-hint';
-import { InstallCommand, Label, Placeholder } from '@/components/system/parts';
+import { InstallCommand, Label, perColumns, Placeholder, type Columns } from '@/components/system/parts';
 import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
-import { useTheme } from '@/hooks/use-theme';
-import type { Columns } from '@/hooks/use-columns';
 import { cn } from '@/lib/utils';
 
 type State = { label: string; specimen: ReactNode };
@@ -144,31 +142,39 @@ export const componentRows = (cols: Columns) => [
     ...SPECIMENS.flatMap((specimen) => Array<number>(blockRows(specimen, cols)).fill(1)),
 ];
 
-/** Each `ui/*` part in every state, side by side in both schemes on the wide grid. */
-export const ComponentSpecimens = ({ cols }: { cols: Columns }) => {
-    const { isDark } = useTheme();
-    const wide = cols === 9;
-    let row = 3;
+// The row each specimen starts on, after the section heading's two half-rows.
+const startRow = (index: number, cols: Columns) =>
+    3 + SPECIMENS.slice(0, index).reduce((rows, specimen) => rows + blockRows(specimen, cols), 0);
 
-    return SPECIMENS.map((specimen) => {
-        const start = row;
-        row += blockRows(specimen, cols);
-
-        if (!wide) {
-            return (
-                <Fragment key={specimen.item}>
-                    <Cell col={1} row={start} colSpan={cols} stroke="t r b l" surface className="px-4 py-3">
-                        <NameBlock specimen={specimen} />
-                    </Cell>
-                    <Cell col={1} row={start + 1} colSpan={cols} rowSpan={specimen.span * 2} stroke="r b l" surface>
-                        <StateStrip states={specimen.states} scheme={isDark ? 'dark' : 'light'} vertical />
-                    </Cell>
-                </Fragment>
-            );
-        }
+/** Each `ui/*` part in every state: side by side in both schemes on the wide grid, stacked in the page's scheme below it. */
+export const ComponentSpecimens = () =>
+    SPECIMENS.map((specimen, index) => {
+        const start = startRow(index, 9);
 
         return (
             <Fragment key={specimen.item}>
+                <Cell
+                    col={1}
+                    row={perColumns((cols) => startRow(index, cols))}
+                    colSpan={perColumns((cols) => cols)}
+                    stroke="t r b l"
+                    surface
+                    className="px-4 py-3 wide:hidden"
+                >
+                    <NameBlock specimen={specimen} />
+                </Cell>
+                <Cell
+                    col={1}
+                    row={perColumns((cols) => startRow(index, cols) + 1)}
+                    colSpan={perColumns((cols) => cols)}
+                    rowSpan={specimen.span * 2}
+                    stroke="r b l"
+                    surface
+                    className="wide:hidden"
+                >
+                    <StateStrip states={specimen.states} vertical />
+                </Cell>
+
                 <Cell
                     col={1}
                     row={start}
@@ -176,20 +182,35 @@ export const ComponentSpecimens = ({ cols }: { cols: Columns }) => {
                     rowSpan={specimen.span * 2}
                     stroke="t r b l"
                     surface
-                    className="px-4 py-3"
+                    className="hidden px-4 py-3 wide:block"
                 >
                     <NameBlock specimen={specimen} withFile />
                 </Cell>
-                <Cell col={3} row={start} colSpan={7} rowSpan={specimen.span} stroke="t r b" surface>
+                <Cell
+                    col={3}
+                    row={start}
+                    colSpan={7}
+                    rowSpan={specimen.span}
+                    stroke="t r b"
+                    surface
+                    className="hidden wide:block"
+                >
                     <StateStrip states={specimen.states} scheme="light" />
                 </Cell>
-                <Cell col={3} row={start + specimen.span} colSpan={7} rowSpan={specimen.span} stroke="r b" surface>
+                <Cell
+                    col={3}
+                    row={start + specimen.span}
+                    colSpan={7}
+                    rowSpan={specimen.span}
+                    stroke="r b"
+                    surface
+                    className="hidden wide:block"
+                >
                     <StateStrip states={specimen.states} scheme="dark" />
                 </Cell>
             </Fragment>
         );
     });
-};
 
 const NameBlock = ({ specimen, withFile = false }: { specimen: Specimen; withFile?: boolean }) => (
     <div className="flex h-full flex-col justify-between gap-2">
@@ -202,20 +223,22 @@ const NameBlock = ({ specimen, withFile = false }: { specimen: Specimen; withFil
 );
 
 // Specimens are pictures of states, so they're inert: no focus stops or duplicate controls for assistive tech.
+// Without a `scheme`, a strip follows the page's, which the server can't know.
 const StateStrip = ({
     states,
     scheme,
     vertical = false,
 }: {
     states: State[];
-    scheme: 'light' | 'dark';
+    scheme?: 'light' | 'dark';
     vertical?: boolean;
 }) => (
     <div
         inert
         className={cn(
             'flex h-full bg-background text-foreground',
-            scheme === 'dark' ? 'dark' : 'scheme-light',
+            scheme === 'dark' && 'dark',
+            scheme === 'light' && 'scheme-light',
             vertical && 'flex-col',
         )}
     >
@@ -236,7 +259,7 @@ const StateStrip = ({
                 {!vertical && <Label>{label}</Label>}
             </div>
         ))}
-        {!vertical && (
+        {scheme && (
             <div className="flex w-18 shrink-0 items-center justify-center border-l border-dashed border-gridline">
                 <Label className="rotate-180 [writing-mode:vertical-rl]">{scheme}</Label>
             </div>

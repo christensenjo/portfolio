@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { FooterSection } from '@/components/footer-section';
 import { Grid, Gridlines } from '@/components/grid';
@@ -7,71 +7,33 @@ import { ColorSwatches, colorRows } from '@/components/system/colors';
 import { ComponentSpecimens, componentRows } from '@/components/system/component-specimens';
 import { GridDemo, gridDemoRows } from '@/components/system/grid-demo';
 import { HEADER_ROWS, SystemHeader } from '@/components/system/header';
-import { Placeholder, SectionHeading } from '@/components/system/parts';
+import { perColumns, Placeholder, SectionHeading, type Columns } from '@/components/system/parts';
 import { Registry, registryRows } from '@/components/system/registry';
 import { TypeAndSpacing, typeRows } from '@/components/system/type-and-spacing';
 import { SOCIAL_LINKS } from '@/lib/social-links';
-import { useColumns, type Columns } from '@/hooks/use-columns';
 
 type Section = {
     id: string;
+    /** The heading, also listed in the header's section index. Joel writes these. */
     name: string;
-    /** The short form for the section index and the menu. */
-    label: string;
     rows: (cols: Columns) => number[];
     note: ReactNode;
-    Content: (props: { cols: Columns }) => ReactNode;
+    Content: () => ReactNode;
 };
 
 const SECTIONS: Section[] = [
-    {
-        id: 'colors',
-        name: '--color-*',
-        label: '--color-*',
-        rows: colorRows,
-        Content: ColorSwatches,
-        note: 'what this section shows',
-    },
-    {
-        id: 'accents',
-        name: 'data-accent',
-        label: 'data-accent',
-        rows: accentRows,
-        Content: AccentCards,
-        note: 'what this section shows',
-    },
-    {
-        id: 'type',
-        name: '--font-* --cell',
-        label: '--font-* --cell',
-        rows: typeRows,
-        Content: TypeAndSpacing,
-        note: 'what this section shows',
-    },
-    {
-        id: 'grid',
-        name: '<Grid> <Cell> <Gridlines>',
-        label: '<Grid>',
-        rows: gridDemoRows,
-        Content: GridDemo,
-        note: 'what this section shows',
-    },
+    { id: 'colors', name: 'colors', rows: colorRows, Content: ColorSwatches, note: 'what this section shows' },
+    { id: 'accents', name: 'accents', rows: accentRows, Content: AccentCards, note: 'what this section shows' },
+    { id: 'type', name: 'type and spacing', rows: typeRows, Content: TypeAndSpacing, note: 'what this section shows' },
+    { id: 'grid', name: 'grid', rows: gridDemoRows, Content: GridDemo, note: 'what this section shows' },
     {
         id: 'components',
-        name: 'ui/*',
-        label: 'ui/*',
+        name: 'components',
         rows: componentRows,
         Content: ComponentSpecimens,
         note: 'what this section shows',
     },
-    {
-        id: 'registry',
-        name: '/r/*.json',
-        label: '/r/*.json',
-        rows: registryRows,
-        Content: Registry,
-        note: 'what the registry is',
-    },
+    { id: 'registry', name: 'registry', rows: registryRows, Content: Registry, note: 'what the registry is' },
 ];
 
 const sum = (rows: number[]) => rows.reduce((total, size) => total + size, 0);
@@ -91,14 +53,15 @@ const layout = (cols: Columns) => {
 };
 
 export default function System() {
-    const cols = useColumns();
-    const { sectionLines, gridlineRows } = layout(cols);
-
     return (
         <>
             <div className="relative min-h-dvh overflow-x-clip text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
-                <Gridlines cols={cols} rows={gridlineRows} extendedRows={sectionLines} />
+                <Gridlines
+                    cols={perColumns((cols) => cols)}
+                    rows={perColumns((cols) => layout(cols).gridlineRows)}
+                    extendedRows={perColumns((cols) => layout(cols).sectionLines)}
+                />
 
                 <a
                     href="#main-content"
@@ -108,25 +71,26 @@ export default function System() {
                 </a>
 
                 <main id="main-content" className="relative z-10">
-                    <div className="centered-column" style={{ '--cols': cols } as CSSProperties}>
-                        <SystemHeader cols={cols} sections={SECTIONS} />
+                    <div className="centered-column [--cols:3] sm:[--cols:5] wide:[--cols:9]">
+                        <SystemHeader sections={SECTIONS} />
 
-                        {SECTIONS.map(({ id, name, rows, note, Content }) => (
-                            <Fragment key={id}>
-                                <div className="h-cell" />
-                                <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-16">
-                                    <Grid cols={cols} rows={rows(cols)}>
-                                        <SectionHeading
-                                            id={`${id}-heading`}
-                                            name={name}
-                                            cols={cols}
-                                            note={<Placeholder>{note}</Placeholder>}
-                                        />
-                                        <Content cols={cols} />
-                                    </Grid>
-                                </section>
-                            </Fragment>
-                        ))}
+                        <div data-page-part="content">
+                            {SECTIONS.map(({ id, name, rows, note, Content }) => (
+                                <Fragment key={id}>
+                                    <div className="h-cell" />
+                                    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-16">
+                                        <Grid cols={perColumns((cols) => cols)} rows={perColumns(rows)}>
+                                            <SectionHeading
+                                                id={`${id}-heading`}
+                                                name={<Placeholder>{name}</Placeholder>}
+                                                note={<Placeholder>{note}</Placeholder>}
+                                            />
+                                            <Content />
+                                        </Grid>
+                                    </section>
+                                </Fragment>
+                            ))}
+                        </div>
                     </div>
 
                     <FooterSection socialLinks={SOCIAL_LINKS} />
