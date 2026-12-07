@@ -71,11 +71,11 @@ export const AboutSection = () => {
     return (
         <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1]}>
             <Cell data-page-part="header" col={1} row={1} colSpan={3} stroke="t r b l" surface>
-                <h2 className="h-full font-title text-xl font-bold text-balance">
+                <h2 className="h-full">
                     <Tooltip>
                         <TooltipTrigger
                             render={<Link href="/me" onClick={onPlainClick(() => openMe())} />}
-                            className="flex h-full w-full items-center px-3 decoration-foreground/60 decoration-dashed underline-offset-4 hover:underline focus-visible:underline"
+                            className="flex h-full w-full items-center px-3 font-title text-xl font-bold text-balance decoration-foreground/60 decoration-dashed underline-offset-4 hover:underline focus-visible:underline"
                         >
                             {'{ more about me }'}
                         </TooltipTrigger>
