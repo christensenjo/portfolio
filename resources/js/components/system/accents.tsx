@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Chip, Label, perColumns, Placeholder, type Columns } from '@/components/system/parts';
+import { Placeholder } from '@/components/placeholder';
+import { Chip, Label } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
 import { primaryOptions, useTheme } from '@/hooks/use-theme';
+import { perColumns, type Columns } from '@/lib/page-columns';
 
 export const accentRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1, 1]);
 

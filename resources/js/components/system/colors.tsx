@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Label, perColumns, type Columns } from '@/components/system/parts';
+import { Label } from '@/components/system/parts';
 import { useTheme } from '@/hooks/use-theme';
+import { perColumns, type Columns } from '@/lib/page-columns';
 import { cn } from '@/lib/utils';
 
 const SEMANTIC = [

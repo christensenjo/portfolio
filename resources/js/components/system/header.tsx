@@ -2,9 +2,11 @@ import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-
 
 import { BackCell } from '@/components/back-cell';
 import { Cell, Grid } from '@/components/grid';
-import { AccentDot, chipClassName, PAGE_COLUMNS, perColumns, Placeholder } from '@/components/system/parts';
+import { Placeholder } from '@/components/placeholder';
+import { AccentDot, chipClassName } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
+import { PAGE_COLUMNS, perColumns } from '@/lib/page-columns';
 import { closeSystem, onPlainClick } from '@/lib/job-morph';
 import { cn } from '@/lib/utils';
 

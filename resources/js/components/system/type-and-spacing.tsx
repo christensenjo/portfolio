@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Label, perColumns, type Columns } from '@/components/system/parts';
+import { Label } from '@/components/system/parts';
+import { perColumns, type Columns } from '@/lib/page-columns';
 import { cn } from '@/lib/utils';
 
 export const typeRows = (cols: Columns) => (cols === 9 ? [0.5, 0.5, 1, 1] : [0.5, 0.5, 1, 1, 1, 1, 1]);
