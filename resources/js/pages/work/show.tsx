@@ -107,7 +107,7 @@ export default function Show({ job }: { job: Job }) {
                                         href={job.href}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-baseline gap-1 transition-colors hover:text-primary"
+                                        className="inline-flex items-baseline gap-1 transition-colors hover:text-primary-text"
                                     >
                                         {host(job.href)}
                                         <ExternalIcon />

@@ -25,7 +25,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                     href={LETTERBOXD_PROFILE}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-base transition-colors hover:text-primary"
+                    className="text-base transition-colors hover:text-primary-text"
                 >
                     /<span className="font-bold">letterboxd</span>
                 </a>
@@ -64,7 +64,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                                         href={review.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="font-bold lowercase transition-colors group-hover:text-primary after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                                        className="font-bold lowercase transition-colors group-hover:text-primary-text after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
                                     >
                                         {review.title}
                                     </a>
@@ -74,7 +74,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                                 </p>
                                 {review.rating !== null && (
                                     <span
-                                        className="shrink-0 text-sm text-primary"
+                                        className="shrink-0 text-sm text-primary-text"
                                         role="img"
                                         aria-label={`${review.rating} out of 5 stars`}
                                     >

@@ -18,7 +18,7 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                     href={spotify.profile}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-base transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                    className="text-base transition-colors outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     /<span className="font-bold">spotify</span>
                 </a>
@@ -51,7 +51,7 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                                 <span aria-hidden className="size-5.5 shrink-0 border border-border bg-muted" />
                             )}
                             <span className="min-w-0 truncate">
-                                <span className="font-bold transition-colors group-hover:text-primary">
+                                <span className="font-bold transition-colors group-hover:text-primary-text">
                                     {track.name}
                                 </span>{' '}
                                 <span className="text-muted-foreground">— {track.artists.join(', ')}</span>
@@ -73,7 +73,7 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                             href={artist.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                            className="transition-colors outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {artist.name}
                         </a>

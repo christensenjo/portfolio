@@ -44,7 +44,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
     return (
         <footer
             className={cn(
-                'mt-[calc(var(--cell)*2)] h-[calc(var(--cell)+round(down,var(--cell)*0.35,1px))] w-full bg-foreground text-background',
+                'mt-[calc(var(--cell)*2)] h-[calc(var(--cell)+round(down,var(--cell)*0.35,1px))] w-full bg-foreground text-background surface-inverted',
                 className,
             )}
         >
@@ -151,7 +151,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 text-base transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="flex items-center gap-2 text-base transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                             <span>{link.label}</span>
                             <span className="text-primary">
@@ -165,7 +165,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                     <Link
                         href="/system"
                         onClick={openSystemFromHome}
-                        className="text-base text-primary transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="text-base text-primary-text transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         /system
                     </Link>

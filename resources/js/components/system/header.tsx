@@ -60,7 +60,7 @@ export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
                     <a
                         key={section.id}
                         href={`#${section.id}`}
-                        className="flex justify-between rounded-sm font-mono text-[13px] leading-5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="flex justify-between rounded-sm font-mono text-[13px] leading-5 transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <span>{section.name}</span>
                         <span className="text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
@@ -89,7 +89,7 @@ const AccentPicker = () => {
                     value={name}
                     className={cn(
                         chipClassName,
-                        'w-full cursor-pointer justify-between transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                        'w-full cursor-pointer justify-between transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     )}
                 >
                     {name}

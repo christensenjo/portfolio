@@ -51,7 +51,7 @@ export const NavigationMenuContent = ({
 export const NavigationMenuLink = ({ className, ...props }: Styled<ComponentProps<typeof NavigationMenuLinkPart>>) => (
     <NavigationMenuLinkPart
         className={cn(
-            'block cursor-pointer rounded-sm text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            'block cursor-pointer rounded-sm text-foreground transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
             className,
         )}
         {...props}

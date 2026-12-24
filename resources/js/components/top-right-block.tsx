@@ -53,7 +53,7 @@ export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps)
                                 href={link.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex w-full items-center justify-between gap-4 rounded-sm text-base text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                className="flex w-full items-center justify-between gap-4 rounded-sm text-base text-foreground transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
                                 <span>{link.label}</span>
                                 <span className="text-primary">

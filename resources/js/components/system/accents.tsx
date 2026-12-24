@@ -25,11 +25,16 @@ export const AccentCards = () => {
         >
             <div
                 className="flex h-full flex-col justify-between px-4 py-3.5"
-                style={{ '--primary': `var(--primary-${name})` } as CSSProperties}
+                style={
+                    {
+                        '--primary': `var(--primary-${name})`,
+                        '--primary-text': `var(--primary-${name}-text)`,
+                    } as CSSProperties
+                }
             >
                 <div className="flex items-start justify-between">
                     <div>
-                        <p className="font-title text-[40px] leading-10 font-bold text-primary">{name}</p>
+                        <p className="font-title text-[40px] leading-10 font-bold text-primary-text">{name}</p>
                         <Label className="mt-2 block">{`data-accent="${name}"`}</Label>
                     </div>
                     <Chip pressed={primary.name === name} onPressedChange={() => setAccent(name)}>
@@ -42,9 +47,9 @@ export const AccentCards = () => {
                     <Badge>outline</Badge>
                     <a
                         href="#accents"
-                        className="rounded-sm text-sm text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="rounded-sm text-sm text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        <Placeholder className="text-primary">link</Placeholder>
+                        <Placeholder className="text-primary-text">link</Placeholder>
                     </a>
                 </div>
 

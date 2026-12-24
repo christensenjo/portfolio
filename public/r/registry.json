@@ -17,6 +17,7 @@
                     "color-popover": "var(--popover)",
                     "color-popover-foreground": "var(--popover-foreground)",
                     "color-primary": "var(--primary)",
+                    "color-primary-text": "color-mix(in srgb, var(--primary-text) var(--light-surface), var(--primary))",
                     "color-primary-foreground": "var(--primary-foreground)",
                     "color-secondary": "var(--secondary)",
                     "color-secondary-foreground": "var(--secondary-foreground)",
@@ -51,6 +52,10 @@
                     "primary-vue": "#3fb27f",
                     "primary-laravel": "#f23b2f",
                     "primary-tailwind": "#36b7f0",
+                    "primary-vue-text": "#048155",
+                    "primary-laravel-text": "#dd1f19",
+                    "primary-tailwind-text": "#0079a5",
+                    "light-surface": "100%",
                     "cell": "123px",
                     "stroke": "2px",
                     "background": "var(--base)",
@@ -60,6 +65,7 @@
                     "popover": "var(--base)",
                     "popover-foreground": "var(--dark)",
                     "primary": "var(--primary-vue)",
+                    "primary-text": "var(--primary-vue-text)",
                     "primary-foreground": "var(--dark)",
                     "secondary": "var(--base-muted)",
                     "secondary-foreground": "var(--dark)",
@@ -91,7 +97,8 @@
                     "border": "var(--base)",
                     "input": "var(--dark-muted)",
                     "ring": "var(--base-muted-hex)",
-                    "gridline": "var(--base-muted)"
+                    "gridline": "var(--base-muted)",
+                    "light-surface": "0%"
                 }
             },
             "css": {
@@ -108,13 +115,16 @@
                     }
                 },
                 ":root[data-accent='vue']": {
-                    "--primary": "var(--primary-vue)"
+                    "--primary": "var(--primary-vue)",
+                    "--primary-text": "var(--primary-vue-text)"
                 },
                 ":root[data-accent='laravel']": {
-                    "--primary": "var(--primary-laravel)"
+                    "--primary": "var(--primary-laravel)",
+                    "--primary-text": "var(--primary-laravel-text)"
                 },
                 ":root[data-accent='tailwind']": {
-                    "--primary": "var(--primary-tailwind)"
+                    "--primary": "var(--primary-tailwind)",
+                    "--primary-text": "var(--primary-tailwind-text)"
                 }
             }
         },
