@@ -98,7 +98,7 @@ export const WorkSection = ({
                                     <span
                                         data-job-part="name"
                                         data-job-slug={job.slug}
-                                        className="inline-block font-bold transition-colors group-hover:text-primary group-focus-visible:text-primary"
+                                        className="inline-block font-bold transition-colors group-hover:text-primary-text group-focus-visible:text-primary-text"
                                     >
                                         {job.name}
                                     </span>
@@ -139,7 +139,7 @@ export const WorkSection = ({
                             href={project.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-fit max-w-26 text-base whitespace-nowrap transition-colors hover:text-primary"
+                            className="w-fit max-w-26 text-base whitespace-nowrap transition-colors hover:text-primary-text"
                         >
                             /<span className="font-bold">{project.name}</span>
                         </a>

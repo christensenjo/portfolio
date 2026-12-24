@@ -95,7 +95,7 @@ export const InstallCommand = ({ item, className }: { item: string; className?: 
                 type="button"
                 onClick={copy}
                 aria-label="PLACEHOLDER: copy command"
-                className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
                 {copied ? <CheckIcon /> : <ClipboardIcon />}
             </button>

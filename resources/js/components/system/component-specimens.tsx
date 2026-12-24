@@ -87,7 +87,7 @@ const SPECIMENS: Specimen[] = [
         span: 1,
         states: [
             { label: 'default', specimen: <ToggleSpecimen /> },
-            { label: ':hover', specimen: <ToggleSpecimen className="text-primary" /> },
+            { label: ':hover', specimen: <ToggleSpecimen className="text-primary-text" /> },
             { label: ':focus-visible', specimen: <ToggleSpecimen className="ring-2 ring-ring" /> },
             { label: 'data-pressed', specimen: <ToggleSpecimen pressed /> },
         ],
