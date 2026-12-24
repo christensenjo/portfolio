@@ -16,10 +16,10 @@ describe('page titles after instant visits', () => {
         document.head.innerHTML = '<title data-inertia="title">Joel Christensen</title>';
 
         for (const [html, title] of [
-            ['cto @ voyyance | Joel Christensen', 'cto @ voyyance | Joel Christensen'],
-            ['PLACEHOLDER: Joel Christensen design system', 'PLACEHOLDER: Joel Christensen design system'],
-            ['PLACEHOLDER: /me page title', 'PLACEHOLDER: /me page title'],
-            ['R&amp;D &lt;notes&gt; | Joel Christensen', 'R&D <notes> | Joel Christensen'],
+            ['cto @ voyyance • Joel Christensen', 'cto @ voyyance • Joel Christensen'],
+            ['design system • Joel Christensen', 'design system • Joel Christensen'],
+            ['about • Joel Christensen', 'about • Joel Christensen'],
+            ['R&amp;D &lt;notes&gt; • Joel Christensen', 'R&D <notes> • Joel Christensen'],
             ['Joel Christensen', 'Joel Christensen'],
         ]) {
             document.dispatchEvent(

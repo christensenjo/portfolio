@@ -1,5 +1,4 @@
 import { Cell } from '@/components/grid';
-import { Placeholder } from '@/components/placeholder';
 import { InstallCommand, Label, REGISTRY_URL } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
@@ -30,12 +29,7 @@ export const Registry = () => (
             surface
             className="flex flex-col justify-between px-[18px] py-4"
         >
-            <div>
-                <p className="font-title text-[40px] leading-11 font-bold">@joel/theme</p>
-                <p className="mt-1.5 text-sm">
-                    <Placeholder>what installing the theme gives you</Placeholder>
-                </p>
-            </div>
+            <p className="font-title text-[40px] leading-11 font-bold">@joel/theme</p>
             <div className="flex flex-wrap gap-1.5">
                 {THEME_TOKENS.map((token) => (
                     <Badge key={token} variant="subtle" className="font-mono text-xs">
@@ -75,7 +69,10 @@ export const Registry = () => (
         >
             <div className="flex flex-col gap-1">
                 <Label>components.json</Label>
-                <Placeholder className="text-sm">why the @joel namespace is needed</Placeholder>
+                <p className="text-sm">
+                    Add this to your <code className="font-mono text-xs">components.json</code> first so the{' '}
+                    <code className="font-mono text-xs">@joel/...</code> dependencies resolve.
+                </p>
             </div>
             <pre className="font-mono text-xs leading-[18px] whitespace-pre-wrap">{COMPONENTS_JSON}</pre>
         </Cell>

@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Placeholder } from '@/components/placeholder';
 import { InstallCommand, Label } from '@/components/system/parts';
 import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
@@ -52,7 +51,7 @@ const NavMenuSpecimen = ({ state }: { state: 'closed' | 'hover' | 'open' }) => (
 
 const OpenTooltipContent = () => (
     <span className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 border-(length:--stroke) border-border bg-background px-2 py-1 text-sm whitespace-nowrap text-foreground">
-        <Placeholder className="text-foreground">tooltip</Placeholder>
+        Tooltip
     </span>
 );
 
@@ -63,7 +62,7 @@ const TooltipSpecimen = ({ focused = false }: { focused?: boolean }) => (
             focused && 'rounded-sm ring-2 ring-ring ring-offset-2 ring-offset-background',
         )}
     >
-        PLACEHOLDER: job
+        Role @ Company
         <OpenTooltipContent />
     </span>
 );
@@ -75,9 +74,9 @@ const SPECIMENS: Specimen[] = [
         file: 'components/ui/badge.tsx',
         span: 1,
         states: [
-            { label: 'variant="outline"', specimen: <Badge variant="outline">PLACEHOLDER</Badge> },
-            { label: 'variant="solid"', specimen: <Badge variant="solid">PLACEHOLDER</Badge> },
-            { label: 'variant="subtle"', specimen: <Badge variant="subtle">PLACEHOLDER</Badge> },
+            { label: 'variant="outline"', specimen: <Badge variant="outline">Badge</Badge> },
+            { label: 'variant="solid"', specimen: <Badge variant="solid">Badge</Badge> },
+            { label: 'variant="subtle"', specimen: <Badge variant="subtle">Badge</Badge> },
         ],
     },
     {
@@ -113,19 +112,14 @@ const SPECIMENS: Specimen[] = [
                 label: 'default',
                 specimen: (
                     <Tooltip>
-                        <TooltipTrigger className="font-title font-bold">PLACEHOLDER: job</TooltipTrigger>
-                        <TooltipContent>
-                            <Placeholder>tooltip</Placeholder>
-                        </TooltipContent>
+                        <TooltipTrigger className="font-title font-bold">Role @ Company</TooltipTrigger>
+                        <TooltipContent>Tooltip</TooltipContent>
                     </Tooltip>
                 ),
             },
             { label: ':hover (delay)', specimen: <TooltipSpecimen /> },
             { label: ':focus-visible', specimen: <TooltipSpecimen focused /> },
-            {
-                label: 'reduced motion',
-                specimen: <Placeholder className="text-xs">no scale, fade only</Placeholder>,
-            },
+            { label: 'reduced motion', specimen: <span className="text-xs">no scale, fade only</span> },
         ],
     },
 ];

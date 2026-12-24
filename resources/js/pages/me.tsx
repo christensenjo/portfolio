@@ -9,7 +9,6 @@ import { Letterboxd } from '@/components/me/letterboxd';
 import { Photos } from '@/components/me/photos';
 import { Spotify } from '@/components/me/spotify';
 import type { PassionId } from '@/components/passions';
-import { Placeholder } from '@/components/placeholder';
 import { closePage, onPlainClick } from '@/lib/job-morph';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 import { SOCIAL_LINKS } from '@/lib/social-links';
@@ -86,9 +85,7 @@ export default function Me() {
                             className="flex items-center px-3"
                         >
                             <h1 tabIndex={-1} className="outline-none font-title text-xl font-bold text-balance">
-                                {'{ '}
-                                <Placeholder>page header</Placeholder>
-                                {' }'}
+                                {'{ more about me }'}
                             </h1>
                         </Cell>
                     </Grid>

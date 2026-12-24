@@ -6,7 +6,7 @@ use crate::config::{Letterboxd, Spotify};
 use crate::services::{letterboxd, spotify};
 
 pub async fn show(letterboxd: Section<Letterboxd>, spotify: Section<Spotify>) -> Page {
-    head::merge(Head::new().exact_title("PLACEHOLDER: /me page title"));
+    head::merge(Head::new().title("about"));
 
     let letterboxd = Letterboxd::clone(&letterboxd);
     let spotify = Spotify::clone(&spotify);

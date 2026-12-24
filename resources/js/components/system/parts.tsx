@@ -22,21 +22,13 @@ export const Label = ({ children, className }: { children: ReactNode; className?
 );
 
 /** The half-row heading that opens each section, in the homepage's `{ work }` style. */
-export const SectionHeading = ({ id, name, note }: { id: string; name: ReactNode; note: ReactNode }) => (
-    <Cell
-        col={1}
-        row={1}
-        colSpan={PAGE_COLUMNS}
-        stroke="t r b l"
-        surface
-        className="flex items-center justify-between gap-4 px-3"
-    >
+export const SectionHeading = ({ id, name }: { id: string; name: string }) => (
+    <Cell col={1} row={1} colSpan={PAGE_COLUMNS} stroke="t r b l" surface className="flex items-center px-3">
         <h2 id={id} className="font-title text-xl font-bold text-balance">
             {'{ '}
             {name}
             {' }'}
         </h2>
-        <span className="text-sm max-sm:hidden">{note}</span>
     </Cell>
 );
 
@@ -94,13 +86,13 @@ export const InstallCommand = ({ item, className }: { item: string; className?: 
             <button
                 type="button"
                 onClick={copy}
-                aria-label="PLACEHOLDER: copy command"
+                aria-label="Copy command"
                 className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
                 {copied ? <CheckIcon /> : <ClipboardIcon />}
             </button>
             <span className="sr-only" aria-live="polite">
-                {copied ? 'PLACEHOLDER: copied' : ''}
+                {copied ? 'Copied' : ''}
             </span>
         </div>
     );
