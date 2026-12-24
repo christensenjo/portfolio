@@ -44,6 +44,11 @@ export const TypeAndSpacing = () => (
                     <span className={cn('min-w-0', className)}>The quick brown fox jumps over the lazy dog</span>
                 </TypeSample>
             ))}
+            <TypeSample label=".font-title">
+                <span className="font-title text-[28px] leading-9 font-bold wide:text-[44px] wide:leading-12">
+                    {'{ the quick fox }'}
+                </span>
+            </TypeSample>
             <TypeSample label="--font-mono">
                 <code className="font-mono text-sm">{'<Cell stroke="t r b l" />'}</code>
             </TypeSample>
