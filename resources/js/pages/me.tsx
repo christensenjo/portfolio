@@ -85,7 +85,7 @@ export default function Me() {
                             surface
                             className="flex items-center px-3"
                         >
-                            <h1 className="font-title text-xl font-bold text-balance">
+                            <h1 tabIndex={-1} className="outline-none font-title text-xl font-bold text-balance">
                                 {'{ '}
                                 <Placeholder>page header</Placeholder>
                                 {' }'}
