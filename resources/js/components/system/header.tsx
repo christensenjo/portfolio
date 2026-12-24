@@ -42,7 +42,10 @@ export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
             surface
             className="flex flex-col justify-between px-[18px] pt-3.5 pb-4"
         >
-            <h1 className="font-title text-[72px] leading-[72px] font-bold sm:text-[132px] sm:leading-[120px]">
+            <h1
+                tabIndex={-1}
+                className="outline-none font-title text-[72px] leading-[72px] font-bold sm:text-[132px] sm:leading-[120px]"
+            >
                 /system
             </h1>
             <p>

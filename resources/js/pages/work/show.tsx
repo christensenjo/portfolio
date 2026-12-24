@@ -86,7 +86,7 @@ export default function Show({ job }: { job: Job }) {
                                 surface
                                 className="flex flex-col justify-between py-2.5 pr-3 pl-3.5"
                             >
-                                <h1>
+                                <h1 tabIndex={-1} className="outline-none">
                                     <span className="block text-base leading-6">
                                         <span data-job-part="role" className="inline-block">
                                             {job.role} <span className="text-muted-foreground">@</span>

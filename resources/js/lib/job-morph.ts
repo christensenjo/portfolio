@@ -166,7 +166,29 @@ let homeScrollY: number | null = null;
 let openedFromHome: string | null = null;
 // The passion /me last opened on, so going back home shrinks its cell into the passion again.
 let mePassion: PassionId | null = null;
+// The link focused when the homepage was left, found again by its href and position since the homepage re-renders.
+let origin: { href: string; index: number } | null = null;
 let replaying = false;
+
+const linksTo = (href: string) =>
+    [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].filter((link) => link.getAttribute('href') === href);
+
+const leaveHome = () => {
+    homeScrollY = window.scrollY;
+    const href = document.activeElement?.getAttribute('href');
+    origin = href ? { href, index: linksTo(href).indexOf(document.activeElement as HTMLAnchorElement) } : null;
+};
+
+/** Focuses `target`, or the page's heading without one, keeping the scroll a morph just set. */
+const focusPage = (target?: HTMLElement | null) =>
+    (target ?? document.querySelector<HTMLElement>('main h1'))?.focus({ preventScroll: true });
+
+/** Back on the homepage, focus returns to the link that left it. */
+const returnFocus = () => {
+    const link = origin && linksTo(origin.href)[origin.index];
+    origin = null;
+    focusPage(link);
+};
 
 // Inertia restores the scroll on the next frame, after the new state is captured, and from a position it saves
 // 100ms after scrolling stops; a quick scroll-and-click leaves it stale. Set it now, then again after Inertia's.
@@ -203,10 +225,13 @@ const onPopstate = (event: PopStateEvent) => {
     };
 
     if (from === '/') {
-        homeScrollY = window.scrollY;
-        replayMorph('open');
+        leaveHome();
+        replayMorph('open', focusPage);
     } else {
-        replayMorph('close', restoreHomeScroll);
+        replayMorph('close', () => {
+            restoreHomeScroll();
+            returnFocus();
+        });
     }
 };
 
@@ -221,20 +246,30 @@ export const installJobMorph = () => {
 
 /** Opens a job from its homepage row. The detail renders from the row's data at once; Inertia then fetches the page. */
 export const openJob = (job: Job) => {
-    homeScrollY = window.scrollY;
-    morph(jobParts(job.slug), 'open', () => {
-        openedFromHome = `/work/${job.slug}`;
-        router.visit(openedFromHome, { component: 'work/show', pageProps: { job } });
-    });
+    leaveHome();
+    morph(
+        jobParts(job.slug),
+        'open',
+        () => {
+            openedFromHome = `/work/${job.slug}`;
+            router.visit(openedFromHome, { component: 'work/show', pageProps: { job } });
+        },
+        focusPage,
+    );
 };
 
 /** Opens /system from the homepage. It has no props of its own, so it renders at once from the shared ones. */
 export const openSystem = () => {
-    homeScrollY = window.scrollY;
-    morph(systemParts, 'open', () => {
-        openedFromHome = SYSTEM_PATH;
-        router.visit(SYSTEM_PATH, { component: 'system' });
-    });
+    leaveHome();
+    morph(
+        systemParts,
+        'open',
+        () => {
+            openedFromHome = SYSTEM_PATH;
+            router.visit(SYSTEM_PATH, { component: 'system' });
+        },
+        focusPage,
+    );
 };
 
 /** Scrolls so `element` sits mid-screen. */
@@ -249,7 +284,7 @@ const centre = (element: Element) => {
  * scroll to the hash itself a beat after the morph captured the page; the cell is centred before the capture.
  */
 export const openMe = (passion: PassionId | null = null) => {
-    homeScrollY = window.scrollY;
+    leaveHome();
     mePassion = passion;
     morph(
         meParts(passion),
@@ -261,9 +296,8 @@ export const openMe = (passion: PassionId | null = null) => {
         },
         () => {
             const cell = passion === null ? null : document.getElementById(passion);
-            if (!cell) return;
-            centre(cell);
-            cell.focus({ preventScroll: true });
+            if (cell) centre(cell);
+            focusPage(cell);
         },
     );
 };
@@ -289,16 +323,16 @@ export const closeJob = (slug: string) => {
         return;
     }
 
-    // Arrived by a deep link: land with the job's row mid-screen so the title still shrinks into it.
+    // Arrived by a deep link: land with the job's row mid-screen so the title still shrinks into it, and focus it.
+    origin = { href: `/work/${slug}`, index: 0 };
     morph(
         jobParts(slug),
         'close',
         () => router.visit('/'),
         () => {
             const row = document.querySelector(`[data-job-part="frame"][data-job-slug="${CSS.escape(slug)}"]`);
-            if (!row) return;
-            const { top, height } = row.getBoundingClientRect();
-            window.scrollTo(0, Math.max(0, window.scrollY + top + height / 2 - window.innerHeight / 2));
+            if (row) centre(row);
+            returnFocus();
         },
     );
 };
@@ -310,5 +344,5 @@ export const closePage = () => {
         return;
     }
 
-    morph(pagePartsFor(window.location.pathname, null), 'close', () => router.visit('/'));
+    morph(pagePartsFor(window.location.pathname, null), 'close', () => router.visit('/'), focusPage);
 };
