@@ -17,7 +17,10 @@ export const HeroSection = (placement: Placement) => {
                     height={75}
                     className="size-[75px] rounded-full border-2 border-border object-cover"
                 />
-                <h1 className="font-title text-lg leading-tight font-bold text-balance whitespace-nowrap">
+                <h1
+                    tabIndex={-1}
+                    className="outline-none font-title text-lg leading-tight font-bold text-balance whitespace-nowrap"
+                >
                     joel christensen
                 </h1>
             </Cell>

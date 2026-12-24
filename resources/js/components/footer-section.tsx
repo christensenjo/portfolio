@@ -1,9 +1,8 @@
-import { cn } from '@/lib/utils';
+import { Link } from '@inertiajs/react';
+import { onPlainClick, openSystem } from '@/lib/job-morph';
 
-type SocialLink = {
-    label: string;
-    href: string;
-};
+import type { SocialLink } from '@/lib/social-links';
+import { cn } from '@/lib/utils';
 
 type FooterSectionProps = {
     className?: string;
@@ -38,11 +37,14 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
     </svg>
 );
 
+// The morph is between the homepage and /system; from other pages the link is a plain visit.
+const openSystemFromHome = onPlainClick(openSystem, () => window.location.pathname === '/');
+
 export const FooterSection = ({ className, socialLinks }: FooterSectionProps) => {
     return (
         <footer
             className={cn(
-                'mt-[calc(var(--cell)*2)] h-[calc(var(--cell)+round(down,var(--cell)*0.35,1px))] w-full bg-foreground text-background',
+                'mt-[calc(var(--cell)*2)] h-[calc(var(--cell)+round(down,var(--cell)*0.35,1px))] w-full bg-foreground text-background surface-inverted',
                 className,
             )}
         >
@@ -138,9 +140,9 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                     </svg>
                 </div>
 
-                {/* Social links - hidden on mobile, visible on sm+ */}
+                {/* Links in two columns - hidden on mobile, visible on sm+ */}
                 <nav
-                    className="hidden flex-col items-end justify-center gap-2.5 sm:flex"
+                    className="hidden grid-flow-col grid-rows-3 content-center justify-items-end gap-x-10 gap-y-2.5 sm:grid"
                     aria-label="Footer social links"
                 >
                     {socialLinks.map((link) => (
@@ -149,7 +151,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 text-base transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="flex items-center gap-2 text-base transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                             <span>{link.label}</span>
                             <span className="text-primary">
@@ -160,6 +162,13 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                             </span>
                         </a>
                     ))}
+                    <Link
+                        href="/system"
+                        onClick={openSystemFromHome}
+                        className="text-base text-primary-text transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                        /system
+                    </Link>
                 </nav>
             </div>
         </footer>

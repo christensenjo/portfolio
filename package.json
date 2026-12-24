@@ -8,9 +8,11 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
+        "test": "vp test --config vitest.config.ts",
         "types:check": "tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "registry:build": "npx --yes shadcn@4.23.0 build"
     },
     "dependencies": {
         "@inertiajs/react": "^3.8.0",
@@ -38,6 +40,7 @@
         "@types/node": "^22.13.5",
         "babel-plugin-react-compiler": "^1.0.0",
         "concurrently": "^10.0.6",
+        "happy-dom": "^21.0.4",
         "laravel-vite-plugin": "^3.2.0",
         "nodemon": "3.1.11",
         "vite-plus": "1.8.0"

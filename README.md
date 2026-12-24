@@ -63,4 +63,14 @@ QUEUE_CONNECTION=sync
 LOG_CHANNEL=laravel-cloud-socket
 ```
 
+### Server-side rendering
+
+Pages render on the server when `INERTIA_SSR=true`, the SSR bundle is built, and its Node server runs beside the binary:
+
+- Build with `npm run build:ssr` instead of `npm run build`. It writes a self-contained `bootstrap/ssr/app.js`, so the server needs Node but no `node_modules` at runtime.
+- Run `node bootstrap/ssr/app.js` as a custom background process on the app instance. It listens on `127.0.0.1:13714`, where the binary expects it.
+- Set `INERTIA_SSR=true`.
+
+When the bundle is missing or the server is unreachable, pages fall back to client rendering and the binary logs a warning once.
+
 Health checks should target `/up`. Laravel for Rust only accepts requests for the `APP_URL` host and its subdomains, so `APP_URL` must match the domain the environment is served on (e.g. the `*.laravel.cloud` URL for a test environment).

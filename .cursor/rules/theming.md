@@ -180,6 +180,9 @@ This is a green primary color I like, and we will use it as described. However, 
 
 I'd like us to also create variables for the laravel and tailwind colors, and implement a system that will alternate the primary color between the three as I've described.
 
+### Accent text
+The three accents read below WCAG AA (4.5:1) as text on the base color, so accent-colored text uses `text-primary-text`, never `text-primary` (including `hover:` and `group-hover:` variants). It resolves to the brand accent on dark surfaces and to a darker shade of it on light ones: `--primary-vue-text` (#048155), `--primary-laravel-text` (#dd1f19), and `--primary-tailwind-text` (#0079a5). Keep `primary` for fills, borders, icons, and graphics. A `bg-foreground` surface, such as the footer, flips light and dark, so give it the `surface-inverted` class.
+
 That finishes my notes on color. 
 
 ## Font Styles

@@ -19,6 +19,12 @@ export interface User {
     [key: string]: unknown; // This allows for additional properties...
 }
 
+/** A side project linked from the work section (and from a passion's detail). */
+export interface SideProject {
+    name: string;
+    href: string;
+}
+
 /** A job from `resources/content/work/{slug}.md`; `body` is the Markdown rendered to HTML. */
 export interface Job {
     slug: string;
@@ -31,4 +37,36 @@ export interface Job {
     stack: string[];
     letter: boolean;
     body: string;
+}
+
+/** A review from Joel's Letterboxd RSS feed; `text` is plain text and `date` is relative, such as "2 days ago". */
+export interface Review {
+    title: string;
+    year: number | null;
+    rating: number | null;
+    text: string;
+    url: string;
+    published: string;
+    date: string;
+}
+
+/** A track from Joel's Spotify top tracks; `art` is a small album cover, when Spotify has one. */
+export interface TopTrack {
+    id: string;
+    name: string;
+    artists: string[];
+    url: string;
+    art: string | null;
+}
+
+/** Joel's Spotify top tracks and artists of the last four weeks, with his profile URL. */
+export interface TopItems {
+    profile: string;
+    tracks: TopTrack[];
+    artists: TopArtist[];
+}
+
+export interface TopArtist {
+    name: string;
+    url: string;
 }

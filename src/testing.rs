@@ -14,6 +14,7 @@ pub fn configure() -> ApplicationBuilder {
         ("APP_URL", "https://joelchristensen.dev"),
         ("CACHE_STORE", "memory"),
         ("INERTIA_SSR", "false"),
+        ("LETTERBOXD_REVIEWS", "false"),
         ("OTEL_SDK_DISABLED", "true"),
         ("QUEUE_CONNECTION", "sync"),
         ("SESSION_DRIVER", "memory"),

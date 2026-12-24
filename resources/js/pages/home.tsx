@@ -1,5 +1,4 @@
 import { usePage } from '@inertiajs/react';
-
 import { AboutSection } from '@/components/about-section';
 import { FooterSection } from '@/components/footer-section';
 import { Grid, Gridlines } from '@/components/grid';
@@ -9,6 +8,7 @@ import { PageNavigation } from '@/components/page-navigation';
 import { Seo } from '@/components/seo';
 import { TopRightBlock } from '@/components/top-right-block';
 import { WorkSection } from '@/components/work-section';
+import { SOCIAL_LINKS } from '@/lib/social-links';
 import type { Job } from '@/types';
 
 const SIDE_PROJECTS = [
@@ -18,19 +18,12 @@ const SIDE_PROJECTS = [
     { name: 'golang api', href: 'https://github.com/christensenjo/go-dinner-reservations' },
 ];
 
-const SOCIAL_LINKS = [
-    { href: 'https://github.com/christensenjo', label: '/github' },
-    { href: 'https://twitter.com/dataSaysJoel', label: '/twitter' },
-    { href: 'https://www.linkedin.com/in/full-stack-joel-christensen/', label: '/linkedin' },
-    { href: 'mailto:joelchristensen.dev@gmail.com', label: '/email' },
-];
-
 export default function Home() {
     const { appUrl, jobs } = usePage<{ appUrl: string; jobs: Job[] }>().props;
 
     return (
         <>
-            <Seo title="" image={`${appUrl}/images/og-image.jpg`} type="website" />
+            <Seo image={`${appUrl}/images/og-image.jpg`} type="website" />
             <div className="relative min-h-dvh text-foreground">
                 <div className="absolute inset-0 -z-20 bg-background" />
                 <Gridlines rows={24} extendedRows={[1, 7, 8, 15, 16, 22]} />
@@ -46,6 +39,7 @@ export default function Home() {
                     <div className="centered-column">
                         <Grid cols={3} rows={[0.5, 1, 1, 1, 1, 1, 1]}>
                             <PageNavigation
+                                data-job-part="nav"
                                 col={1}
                                 row={1}
                                 links={[

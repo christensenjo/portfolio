@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useState, type MouseEvent } from 'react';
 
 import { Cell, type Placement } from '@/components/grid';
@@ -17,6 +18,7 @@ type NavLink = {
 
 type PageNavigationProps = Placement & {
     links: NavLink[];
+    'data-job-part'?: string;
 };
 
 const scrollToSection = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -28,12 +30,12 @@ const scrollToSection = (event: MouseEvent<HTMLAnchorElement>) => {
 };
 
 /** The `<?` menu: in-page links in a panel that opens below its cell. */
-export const PageNavigation = ({ links, ...placement }: PageNavigationProps) => {
+export const PageNavigation = ({ links, 'data-job-part': morph, ...placement }: PageNavigationProps) => {
     // The panel lines up with the cell's outer stroke rather than the trigger inside it.
     const [cell, setCell] = useState<HTMLDivElement | null>(null);
 
     return (
-        <Cell ref={setCell} {...placement} stroke="r b l" surface>
+        <Cell ref={setCell} data-job-part={morph} {...placement} stroke="r b l" surface>
             <NavigationMenu aria-label="Navigation" openOnHover={false} className="h-full">
                 <NavigationMenuList className="h-full">
                     <NavigationMenuItem className="w-full">
@@ -53,9 +55,15 @@ export const PageNavigation = ({ links, ...placement }: PageNavigationProps) => 
                             <ul className="grid gap-2">
                                 {links.map((link) => (
                                     <li key={link.href}>
-                                        <NavigationMenuLink href={link.href} onClick={scrollToSection}>
-                                            {link.label}
-                                        </NavigationMenuLink>
+                                        {link.href.startsWith('#') ? (
+                                            <NavigationMenuLink href={link.href} onClick={scrollToSection}>
+                                                {link.label}
+                                            </NavigationMenuLink>
+                                        ) : (
+                                            <NavigationMenuLink render={<Link href={link.href} />}>
+                                                {link.label}
+                                            </NavigationMenuLink>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
