@@ -3,11 +3,20 @@ import '../css/app.css';
 import { NowPlaying } from '@/components/now-playing';
 import { ThemeProvider } from '@/hooks/use-theme';
 import { installJobMorph } from '@/lib/job-morph';
-import { createInertiaApp, router } from '@inertiajs/react';
+import { createInertiaApp, router, type ResolvedComponent } from '@inertiajs/react';
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
 if (typeof window !== 'undefined') installJobMorph();
 
 void createInertiaApp({
+    resolve: (name) =>
+        resolvePageComponent<ResolvedComponent>(
+            [`./pages/${name}.tsx`, `./pages/${name}.jsx`],
+            import.meta.glob<ResolvedComponent>(
+                ['./pages/**/*.{tsx,jsx}', '!./pages/**/*.{test,spec}.{tsx,jsx}', '!./pages/**/__tests__/**'],
+                { import: 'default' },
+            ),
+        ),
     // The server head is the only source of titles: it has already applied the title template.
     serverHead: true,
     // Mounted outside the page so it stays put, and keeps polling, across Inertia visits.
