@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb snapshot: Rust and Node toolchains, dependencies, a local .env,
+# a warm Cargo build, and built frontend assets. Amp may rerun it on top of an older
+# snapshot, so every step must be safe to repeat.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+log() { printf '\n==> %s\n' "$*"; }
+
+# ring and mimalloc compile C code, so Cargo needs a C toolchain.
+if ! command -v cc >/dev/null 2>&1; then
+    log "Installing a C toolchain"
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential pkg-config
+fi
+
+# Cargo.toml requires Rust 1.99+, and CI uses stable with rustfmt and clippy.
+# rustup adds ~/.cargo/bin to the shell profile, which is how the snapshot keeps it on PATH.
+export PATH="$HOME/.cargo/bin:$PATH"
+if ! command -v rustup >/dev/null 2>&1; then
+    log "Installing rustup"
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        | sh -s -- -y --profile minimal --default-toolchain none
+fi
+
+log "Installing the stable Rust toolchain"
+rustup toolchain install stable --profile minimal --component rustfmt,clippy
+rustup default stable
+
+# package.json engines: ^22.18.0 || ^24.11.0 || >=26.0.0.
+node_supported() {
+    command -v node >/dev/null 2>&1 || return 1
+    local major minor
+    IFS=. read -r major minor _ <<<"$(node -p 'process.versions.node')"
+    ((major == 22 && minor >= 18)) || ((major == 24 && minor >= 11)) || ((major >= 26))
+}
+
+if ! node_supported; then
+    log "Installing Node.js 24 (found $(node --version 2>/dev/null || echo none))"
+    curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs
+    hash -r
+fi
+
+log "Installing npm dependencies"
+npm ci --audit false --fund false
+
+if [[ ! -f .env ]]; then
+    log "Creating .env from .env.example"
+    cp .env.example .env
+fi
+
+log "Building the Rust app and tests"
+cargo build --all-targets
+
+if grep -qE '^APP_KEY=$' .env; then
+    log "Generating APP_KEY"
+    cargo run --quiet -- key:generate
+fi
+
+log "Building frontend assets"
+npm run build
+
+log "Setup complete: node $(node --version), $(rustc --version)"
