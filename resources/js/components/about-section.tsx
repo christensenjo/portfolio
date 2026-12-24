@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react';
 
 import { Cell, Grid } from '@/components/grid';
 import { PassionList } from '@/components/passions';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { onPlainClick, openMe } from '@/lib/job-morph';
 
 const EducationIcon = ({ className = 'size-5' }: { className?: string }) => (
@@ -72,17 +71,13 @@ export const AboutSection = () => {
         <Grid cols={3} rows={[0.5, 0.5, 1, 0.5, 1, 0.5, 0.5, 1]}>
             <Cell data-page-part="header" col={1} row={1} colSpan={3} stroke="t r b l" surface>
                 <h2 className="h-full">
-                    <Tooltip>
-                        <TooltipTrigger
-                            render={<Link href="/me" onClick={onPlainClick(() => openMe())} />}
-                            className="flex h-full w-full items-center px-3 font-title text-xl font-bold text-balance decoration-foreground/60 decoration-dashed underline-offset-4 hover:underline focus-visible:underline"
-                        >
-                            {'{ more about me }'}
-                        </TooltipTrigger>
-                        <TooltipContent side="top" align="start">
-                            PLACEHOLDER: hint
-                        </TooltipContent>
-                    </Tooltip>
+                    <Link
+                        href="/me"
+                        onClick={onPlainClick(() => openMe())}
+                        className="flex h-full w-full items-center px-3 font-title text-xl font-bold text-balance underline decoration-foreground/60 decoration-dashed underline-offset-4"
+                    >
+                        {'{ more about me }'}
+                    </Link>
                 </h2>
             </Cell>
 

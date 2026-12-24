@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 
 import { Cell } from '@/components/grid';
-import { Placeholder } from '@/components/placeholder';
 import { Chip, Label } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
 import { primaryOptions, useTheme } from '@/hooks/use-theme';
@@ -49,7 +48,7 @@ export const AccentCards = () => {
                         href="#accents"
                         className="rounded-sm text-sm text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        <Placeholder className="text-primary-text">link</Placeholder>
+                        Link
                     </a>
                 </div>
 

@@ -2,7 +2,6 @@ import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-
 
 import { BackCell } from '@/components/back-cell';
 import { Cell, Grid } from '@/components/grid';
-import { Placeholder } from '@/components/placeholder';
 import { AccentDot, chipClassName } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
@@ -48,14 +47,11 @@ export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
             >
                 /system
             </h1>
-            <p>
-                <Placeholder>one-line intro to the design system</Placeholder>
-            </p>
+            <p>check out and borrow my design system, colors, and typography</p>
         </Cell>
 
         <Cell col={7} row={3} colSpan={2} rowSpan={2} stroke="t r b" surface className="hidden px-4 wide:block">
-            <nav aria-label="PLACEHOLDER: sections" className="flex h-full flex-col justify-center gap-1">
-                <Placeholder className="font-mono text-[11.5px] leading-4">section names</Placeholder>
+            <nav aria-label="sections" className="flex h-full flex-col justify-center gap-1">
                 {sections.map((section, index) => (
                     <a
                         key={section.id}

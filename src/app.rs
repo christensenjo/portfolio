@@ -36,7 +36,7 @@ pub fn configure() -> ApplicationBuilder {
             head.defaults(
                 Head::new()
                     .title(name)
-                    .title_template(format!("%s | {name}"))
+                    .title_template(format!("%s • {name}"))
                     .description(
                         "Full-Stack Software Engineer building primestats.net and more",
                     )

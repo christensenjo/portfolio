@@ -26,9 +26,9 @@ async fn a_job_page_has_its_own_preview_tags(app: Application) {
     app.get("/work/voyyance")
         .await
         .assert_head()
-        .title("cto @ voyyance | Joel Christensen")
-        .meta("og:title", "cto @ voyyance | Joel Christensen")
-        .meta("twitter:title", "cto @ voyyance | Joel Christensen")
+        .title("cto @ voyyance • Joel Christensen")
+        .meta("og:title", "cto @ voyyance • Joel Christensen")
+        .meta("twitter:title", "cto @ voyyance • Joel Christensen")
         .has("description")
         .has("og:description")
         .meta("og:image", "https://joelchristensen.dev/images/og-image.jpg");

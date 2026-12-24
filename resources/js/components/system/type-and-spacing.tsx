@@ -41,12 +41,12 @@ export const TypeAndSpacing = () => (
         >
             {TEXT_SIZES.map(({ token, size, className }) => (
                 <TypeSample key={token} label={`${token} ${size}`}>
-                    <span className={cn('min-w-0', className)}>PLACEHOLDER: specimen</span>
+                    <span className={cn('min-w-0', className)}>The quick brown fox jumps over the lazy dog</span>
                 </TypeSample>
             ))}
             <TypeSample label=".font-title">
                 <span className="font-title text-[28px] leading-9 font-bold wide:text-[44px] wide:leading-12">
-                    {'{ PLACEHOLDER }'}
+                    {'{ the quick fox }'}
                 </span>
             </TypeSample>
             <TypeSample label="--font-mono">

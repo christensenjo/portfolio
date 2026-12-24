@@ -7,7 +7,6 @@ import { ColorSwatches, colorRows } from '@/components/system/colors';
 import { ComponentSpecimens, componentRows } from '@/components/system/component-specimens';
 import { GridDemo, gridDemoRows } from '@/components/system/grid-demo';
 import { HEADER_ROWS, SystemHeader } from '@/components/system/header';
-import { Placeholder } from '@/components/placeholder';
 import { SectionHeading } from '@/components/system/parts';
 import { Registry, registryRows } from '@/components/system/registry';
 import { TypeAndSpacing, typeRows } from '@/components/system/type-and-spacing';
@@ -19,23 +18,16 @@ type Section = {
     /** The heading, also listed in the header's section index. Joel writes these. */
     name: string;
     rows: (cols: Columns) => number[];
-    note: ReactNode;
     Content: () => ReactNode;
 };
 
 const SECTIONS: Section[] = [
-    { id: 'colors', name: 'colors', rows: colorRows, Content: ColorSwatches, note: 'what this section shows' },
-    { id: 'accents', name: 'accents', rows: accentRows, Content: AccentCards, note: 'what this section shows' },
-    { id: 'type', name: 'type and spacing', rows: typeRows, Content: TypeAndSpacing, note: 'what this section shows' },
-    { id: 'grid', name: 'grid', rows: gridDemoRows, Content: GridDemo, note: 'what this section shows' },
-    {
-        id: 'components',
-        name: 'components',
-        rows: componentRows,
-        Content: ComponentSpecimens,
-        note: 'what this section shows',
-    },
-    { id: 'registry', name: 'registry', rows: registryRows, Content: Registry, note: 'what the registry is' },
+    { id: 'colors', name: 'colors', rows: colorRows, Content: ColorSwatches },
+    { id: 'accents', name: 'accents', rows: accentRows, Content: AccentCards },
+    { id: 'type', name: 'type and spacing', rows: typeRows, Content: TypeAndSpacing },
+    { id: 'grid', name: 'grid', rows: gridDemoRows, Content: GridDemo },
+    { id: 'components', name: 'components', rows: componentRows, Content: ComponentSpecimens },
+    { id: 'registry', name: 'registry', rows: registryRows, Content: Registry },
 ];
 
 const sum = (rows: number[]) => rows.reduce((total, size) => total + size, 0);
@@ -77,16 +69,12 @@ export default function System() {
                         <SystemHeader sections={SECTIONS} />
 
                         <div data-page-part="content">
-                            {SECTIONS.map(({ id, name, rows, note, Content }) => (
+                            {SECTIONS.map(({ id, name, rows, Content }) => (
                                 <Fragment key={id}>
                                     <div className="h-cell" />
                                     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-16">
                                         <Grid cols={PAGE_COLUMNS} rows={perColumns(rows)}>
-                                            <SectionHeading
-                                                id={`${id}-heading`}
-                                                name={<Placeholder>{name}</Placeholder>}
-                                                note={<Placeholder>{note}</Placeholder>}
-                                            />
+                                            <SectionHeading id={`${id}-heading`} name={name} />
                                             <Content />
                                         </Grid>
                                     </section>

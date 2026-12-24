@@ -16,6 +16,6 @@ async fn the_me_page_has_its_own_title(app: Application) {
     app.get("/me")
         .await
         .assert_head()
-        .title("PLACEHOLDER: /me page title")
-        .meta("og:title", "PLACEHOLDER: /me page title");
+        .title("about • Joel Christensen")
+        .meta("og:title", "about • Joel Christensen");
 }
