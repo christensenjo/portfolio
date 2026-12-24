@@ -6,7 +6,16 @@ import { installJobMorph } from '@/lib/job-morph';
 import { createInertiaApp, router, type ResolvedComponent } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
-if (typeof window !== 'undefined') installJobMorph();
+if (typeof window !== 'undefined') {
+    installJobMorph();
+
+    // Instant visits replace history on response, so serverHead receives no navigate event.
+    router.on('success', ({ detail: { page } }) => {
+        const head = page.props.head as string[] | undefined;
+        const title = head?.find((tag) => tag.startsWith('<title '));
+        if (title) document.title = new DOMParser().parseFromString(title, 'text/html').title;
+    });
+}
 
 void createInertiaApp({
     resolve: (name) =>
