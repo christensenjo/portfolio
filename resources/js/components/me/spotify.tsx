@@ -1,5 +1,6 @@
 import { Cell, Grid } from '@/components/grid';
 import { SlashLink } from '@/components/me/hobby-parts';
+import { POSTER_HEIGHT } from '@/components/me/letterboxd';
 import { linkClassName, linkTitleClassName } from '@/components/ui/text-link';
 import { cn } from '@/lib/utils';
 import type { TopItems } from '@/types';
@@ -9,7 +10,10 @@ const ROWS = [0.5, 1, 1, 1, 1, 1, 0.5];
 
 export const SPOTIFY_ROWS = 6;
 
-const artClassName = 'aspect-square h-full shrink-0 border-r-(length:--stroke) border-border';
+// Framed like a Letterboxd poster, and as tall, so the two groups' pictures line up in size.
+const artSize = { width: POSTER_HEIGHT, height: POSTER_HEIGHT };
+const artClassName =
+    'box-content shrink-0 border-(length:--stroke) border-border transition-colors group-hover:border-primary group-focus-visible:border-primary';
 
 /** Joel's top tracks, a row of cells each, with his top artists underneath. */
 export const Spotify = ({ spotify }: { spotify: TopItems }) => (
@@ -26,7 +30,7 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                             href={track.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex h-full items-center gap-3 pr-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                            className="group flex h-full items-center gap-3 px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                         >
                             {track.art ? (
                                 <img
@@ -35,10 +39,11 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                                     width={121}
                                     height={121}
                                     loading="lazy"
+                                    style={artSize}
                                     className={`${artClassName} object-cover`}
                                 />
                             ) : (
-                                <span aria-hidden className={`${artClassName} bg-muted`} />
+                                <span aria-hidden style={artSize} className={`${artClassName} bg-muted`} />
                             )}
                             <span className="min-w-0 flex-1">
                                 <span
@@ -83,3 +88,4 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
         </Cell>
     </Grid>
 );
+
