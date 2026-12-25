@@ -46,6 +46,9 @@
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
     --animate-wave: wave 1.2s ease-in-out infinite alternate;
+    --animate-photo-wobble: photo-wobble 420ms ease-out;
+    --animate-screenshot-pan: screenshot-pan 28s ease-in-out infinite alternate;
+    --animate-march: march 1.2s linear infinite;
 
     @keyframes wave {
         from {
@@ -53,6 +56,44 @@
         }
         to {
             scale: 1 1;
+        }
+    }
+
+    /* A dotted route creeping forward by one dot. */
+    @keyframes march {
+        to {
+            stroke-dashoffset: -8;
+        }
+    }
+
+    /* A photo picked up off the grid rocks once each way, then settles on its own tilt. */
+    @keyframes photo-wobble {
+        0% {
+            rotate: 0deg;
+        }
+        35% {
+            rotate: calc(var(--tilt) * -0.7);
+        }
+        70% {
+            rotate: calc(var(--tilt) * 1.4);
+        }
+        100% {
+            rotate: var(--tilt);
+        }
+    }
+
+    /* The Prime Stats screenshot, anchored to its frame's bottom, drifts up to the scoreboard at its top and back.
+       It starts where it rests without motion and only zooms in, so no edge ever shows. */
+    @keyframes screenshot-pan {
+        0%,
+        15% {
+            translate: 0 0;
+            scale: 1;
+        }
+        85%,
+        100% {
+            translate: 0 34%;
+            scale: 1.06;
         }
     }
 }
@@ -250,6 +291,18 @@
 
     .job-body a:hover {
         color: --theme(--color-primary-text);
+    }
+
+    /* The ↗ from `ExternalIcon` (components/ui/text-link.tsx), after links that leave the site. */
+    .job-body a[href^='http']::after {
+        content: '';
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-left: 4px;
+        background: var(--primary);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M2 8 8 2M3.5 2H8v4.5'/%3E%3C/svg%3E")
+            center / contain no-repeat;
     }
 }
 

@@ -1,4 +1,7 @@
 import { Cell, Grid } from '@/components/grid';
+import { SlashLink } from '@/components/me/hobby-parts';
+import { linkTitleClassName } from '@/components/ui/text-link';
+import { cn } from '@/lib/utils';
 import type { Review } from '@/types';
 
 const LETTERBOXD_PROFILE = 'https://letterboxd.com/joelbc/';
@@ -14,6 +17,12 @@ const TOP_FOUR = [
     },
 ];
 
+/**
+ * A top-4 poster's height: a quarter of the 3-cell row, less the cell's padding (`p-3`), the 3 gaps (`gap-2`)
+ * and the poster's own border, at 2:3. Spotify sizes its album art to match.
+ */
+export const POSTER_HEIGHT = 'calc((var(--cell) * 3 - var(--stroke) - 1.5rem - 1.5rem) / 4 * 1.5 - var(--stroke) * 3)';
+
 const stars = (rating: number) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');
 
 /** Top 4 posters over the latest reviews. `reviews` is deferred: undefined until it loads after the first render. */
@@ -21,14 +30,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
     <Grid cols={3} rows={[1.5, 0.5, 3]}>
         <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-between p-3">
             <div className="flex justify-end">
-                <a
-                    href={LETTERBOXD_PROFILE}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-base transition-colors hover:text-primary-text"
-                >
-                    /<span className="font-bold">letterboxd</span>
-                </a>
+                <SlashLink href={LETTERBOXD_PROFILE} name="letterboxd" />
             </div>
             <ul className="grid grid-cols-4 gap-2">
                 {TOP_FOUR.map((film) => (
@@ -64,7 +66,10 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                                         href={review.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="font-bold lowercase transition-colors group-hover:text-primary-text after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                                        className={cn(
+                                            linkTitleClassName,
+                                            'font-bold lowercase focus-visible:text-primary-text after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring',
+                                        )}
                                     >
                                         {review.title}
                                     </a>

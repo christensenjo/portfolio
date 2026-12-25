@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-link",
+  "title": "Text Link",
+  "registryDependencies": [
+    "utils",
+    "@joel/theme"
+  ],
+  "files": [
+    {
+      "path": "resources/js/components/ui/text-link.tsx",
+      "content": "import type { ComponentProps } from 'react';\n\nimport { cn } from '@/lib/utils';\n\n/** Every text link: the surrounding text colour at rest, the accent on hover and keyboard focus. */\nexport const linkClassName =\n    'rounded-sm transition-colors hover:text-primary-text focus-visible:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';\n\n/** For a link that wraps a whole row or card: put `group` on the link and this on its title. */\nexport const linkTitleClassName =\n    'transition-colors group-hover:text-primary-text group-focus-visible:text-primary-text';\n\n/** The ↗ after a text link that leaves the site. */\nexport const ExternalIcon = ({ className }: { className?: string }) => (\n    <svg\n        viewBox=\"0 0 10 10\"\n        className={cn('size-2.5 shrink-0 text-primary', className)}\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.6\"\n        aria-hidden=\"true\"\n    >\n        <path d=\"M2 8 8 2M3.5 2H8v4.5\" />\n    </svg>\n);\n\n/** A text link off the site: it opens in a new tab and ends in a ↗. */\nexport const ExternalLink = ({ className, children, ...props }: ComponentProps<'a'>) => (\n    <a\n        target=\"_blank\"\n        rel=\"noopener noreferrer\"\n        className={cn(linkClassName, 'inline-flex items-baseline gap-1', className)}\n        {...props}\n    >\n        {children}\n        <ExternalIcon />\n    </a>\n);\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

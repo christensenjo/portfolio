@@ -1,13 +1,15 @@
 import { Link } from '@inertiajs/react';
 
+import { linkClassName } from '@/components/ui/text-link';
 import { onPlainClick, openMe } from '@/lib/job-morph';
+import { cn } from '@/lib/utils';
 
 /** Each passion has a cell on /me, at `#{id}`; "my family" is the photos. */
 export const PASSIONS = [
     { id: 'family', label: 'my family' },
     { id: 'basketball', label: 'basketball' },
     { id: 'running', label: 'running' },
-    { id: 'games', label: 'fantasy games and books' },
+    { id: 'fantasy', label: 'fantasy games and books' },
 ] as const;
 
 export type PassionId = (typeof PASSIONS)[number]['id'];
@@ -21,7 +23,7 @@ export const PassionList = () => (
                     href={`/me#${passion.id}`}
                     data-page-part={`passion-${passion.id}`}
                     onClick={onPlainClick(() => openMe(passion.id))}
-                    className="inline-block decoration-foreground/60 decoration-dashed underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                    className={cn(linkClassName, 'inline-block')}
                 >
                     {passion.label}
                 </Link>
