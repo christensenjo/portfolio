@@ -55,15 +55,3 @@ export const SlashLink = ({ href, name }: { href: string; name: string }) => (
         </span>
     </ExternalLink>
 );
-
-/** What a feed's cell shows without data: a drawing, labelled once the feed is known to be missing. */
-export const EmptyFeed = ({ name, settled, children }: { name: string; settled: boolean; children: ReactNode }) => (
-    <div className="relative h-full overflow-hidden">
-        {children}
-        {settled && (
-            <p className="absolute right-1.5 bottom-1.5 bg-background px-1.5 py-0.5 font-mono text-[11.5px] leading-4 text-muted-foreground">
-                {name} isn’t connected right now
-            </p>
-        )}
-    </div>
-);
