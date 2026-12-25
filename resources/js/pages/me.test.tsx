@@ -79,12 +79,22 @@ describe('/me', () => {
         ]);
     });
 
-    it("gives up Spotify's space once it's known to be missing", () => {
-        expect(gridlineHeights(render({ spotify: null }))).toEqual([
-            'calc(var(--cell) * 30 + var(--cell-half))',
-            'calc(var(--cell) * 28 + var(--cell-half))',
-            'calc(var(--cell) * 18 + var(--cell-half))',
-        ]);
+    it("keeps Spotify's cells, with a turntable in them, while it loads and when it's missing", () => {
+        const missing = render({ spotify: null });
+
+        expect(gridlineHeights(missing)).toEqual(gridlineHeights(html));
+        for (const page of [html, missing]) {
+            expect(page).toContain('>music</p>');
+            expect(page).not.toContain('connected');
+        }
+    });
+
+    it("shows Spotify's top tracks in its cells once they load", () => {
+        const loaded = render({ spotify: SPOTIFY });
+
+        expect(gridlineHeights(loaded)).toEqual(gridlineHeights(html));
+        expect(loaded).toContain('href="https://open.spotify.com/track/One"');
+        expect(loaded).not.toContain('>music</p>');
     });
 });
 

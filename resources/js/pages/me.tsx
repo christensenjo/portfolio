@@ -52,8 +52,7 @@ type MeProps = { reviews?: Review[]; spotify?: TopItems | null } & HobbyFeeds;
 export default function Me() {
     const { reviews, spotify, jazz, running, books, games } = usePage<MeProps>().props;
 
-    // Spotify's space is held while it loads, so nothing jumps, and given up once it's known to be missing.
-    const rows = scrapbookRows([PHOTOS, HOBBIES, LETTERBOXD, ...(spotify === null ? [] : [SPOTIFY])]);
+    const rows = scrapbookRows([PHOTOS, HOBBIES, LETTERBOXD, SPOTIFY]);
     // The footer is 2 cells below the scrapbook, and gridline N is N - 0.5 cells down.
     const gridlineRows = perColumns((cols) => sum(HEADER_ROWS) + rows(cols) + 2 + 0.5);
 
@@ -113,11 +112,9 @@ export default function Me() {
                             <Group placement={LETTERBOXD}>
                                 <Letterboxd reviews={reviews} />
                             </Group>
-                            {spotify && (
-                                <Group placement={SPOTIFY}>
-                                    <Spotify spotify={spotify} />
-                                </Group>
-                            )}
+                            <Group placement={SPOTIFY}>
+                                <Spotify spotify={spotify} />
+                            </Group>
                         </Grid>
                     </div>
                 </div>
