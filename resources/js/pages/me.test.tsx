@@ -92,7 +92,7 @@ describe('photos', () => {
     it('captions everyone, each bunny on its own', () => {
         const html = render();
 
-        for (const caption of ['Emmy and Joel', 'Joel', 'Boo', 'Daisy']) expect(html).toContain(`>${caption}</span>`);
+        for (const caption of ['Our Family', 'Joel', 'Boo', 'Daisy']) expect(html).toContain(`>${caption}</span>`);
         expect(html).not.toContain('Daisy &amp; Boo');
         expect(html).not.toContain('Joel and Emmy');
     });

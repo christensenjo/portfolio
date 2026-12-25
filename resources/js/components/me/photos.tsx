@@ -21,7 +21,7 @@ const PHOTOS: { photo: Photo; sizes: string; placement: Placement }[] = [
             width: 4,
             height: 3,
             widths: [640, 1280, 1920],
-            captions: [{ text: 'Emmy and Joel' }],
+            captions: [{ text: 'Our Family' }],
         },
         sizes: '(min-width: 640px) 492px, 369px',
         placement: {
