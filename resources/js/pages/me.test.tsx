@@ -214,6 +214,9 @@ describe('hobbies', () => {
 
         expect(html).toContain('href="/work/duncd-on"');
         expect(html).toContain('105.5 laps');
+        expect(html).toContain('5:29');
+        expect(html).toContain('1:49');
+        expect(html).toContain('run a lap');
         for (const favorite of FAVORITES) expect(html).toContain(`>${favorite}<`);
         expect(html).not.toContain('connected');
     });
@@ -285,6 +288,43 @@ describe('hobbies', () => {
             expect(html).toContain(text);
         }
         expect(html).not.toContain('laps');
+        expect(html).not.toContain('run a lap');
+    });
+});
+
+describe('the track runner', () => {
+    let root: Root;
+
+    const start = () =>
+        [...document.querySelectorAll<HTMLElement>('#running button')].find((button) =>
+            button.textContent?.includes('run a lap'),
+        )!;
+    const game = () => document.querySelector<HTMLElement>('[aria-roledescription="game"]');
+
+    beforeEach(() => {
+        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+        props = { running: null };
+        root = createRoot(document.body.appendChild(document.createElement('div')));
+        act(() => root.render(<Me />));
+    });
+
+    afterEach(() => {
+        act(() => root.unmount());
+        document.body.innerHTML = '';
+        vi.unstubAllGlobals();
+    });
+
+    it('waits to be started, takes focus, and gives it back on escape', () => {
+        expect(game()).toBeNull();
+
+        act(() => start().click());
+        expect(document.activeElement).toBe(game());
+
+        act(() => {
+            game()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        });
+        expect(game()).toBeNull();
+        expect(document.activeElement).toBe(start());
     });
 });
 
