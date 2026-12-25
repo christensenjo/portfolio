@@ -7,7 +7,7 @@ export const PASSIONS = [
     { id: 'family', label: 'my family' },
     { id: 'basketball', label: 'basketball' },
     { id: 'running', label: 'running' },
-    { id: 'games', label: 'fantasy games and books' },
+    { id: 'fantasy', label: 'fantasy games and books' },
 ] as const;
 
 export type PassionId = (typeof PASSIONS)[number]['id'];

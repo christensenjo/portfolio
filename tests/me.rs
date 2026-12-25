@@ -8,7 +8,11 @@ async fn the_me_page_renders(app: Application) {
         .assert_inertia()
         .component("me")
         .deferred("default", &["reviews"])
-        .deferred("spotify", &["spotify"]);
+        .deferred("spotify", &["spotify"])
+        .deferred("books", &["books"])
+        .deferred("games", &["games"])
+        .deferred("running", &["running"])
+        .deferred("jazz", &["jazz"]);
 }
 
 #[laravel::test]

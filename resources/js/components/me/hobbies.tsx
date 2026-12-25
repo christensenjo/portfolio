@@ -1,28 +1,31 @@
-import { Cell, Grid } from '@/components/grid';
-import { PASSIONS } from '@/components/passions';
+import { Grid } from '@/components/grid';
+import { Basketball } from '@/components/me/basketball';
+import { Fantasy } from '@/components/me/fantasy';
+import { HOBBY_ROWS } from '@/components/me/hobby-parts';
+import { Running } from '@/components/me/running';
+import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
+import type { GameLibrary, JazzGames, Running as RunningData, Shelf } from '@/types';
 
-const HOBBIES = PASSIONS.filter((passion) => passion.id !== 'family');
+/** Every feed is deferred, so it's undefined at first, and null when its service is off or can't be reached. */
+export type HobbyFeeds = {
+    jazz?: JazzGames | null;
+    running?: RunningData | null;
+    books?: Shelf | null;
+    games?: GameLibrary | null;
+};
 
-/** A cell per hobby: its name, and room above it for a photo or icon later. Each is a homepage passion's target. */
-export const Hobbies = () => (
-    <Grid cols={3} rows={1}>
-        {HOBBIES.map((hobby, index) => (
-            <Cell
-                key={hobby.id}
-                data-page-part={`passion-${hobby.id}`}
-                col={index + 1}
-                row={1}
-                stroke="t r b l"
-                surface
-            >
-                <div
-                    id={hobby.id}
-                    tabIndex={-1}
-                    className="flex h-full scroll-mt-16 flex-col justify-end p-3 text-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                    {hobby.label}
-                </div>
-            </Cell>
-        ))}
+export const hobbyRows = (cols: Columns) => (cols === 9 ? HOBBY_ROWS : HOBBY_ROWS * 3);
+
+/** Side by side across 9 columns, zigzagging down 5, and stacked in 3. */
+const placement = (index: number) => ({
+    col: perColumns((cols) => ({ 9: 1 + index * 3, 5: index % 2 === 0 ? 1 : 3, 3: 1 })[cols]),
+    row: perColumns((cols) => (cols === 9 ? 1 : 1 + index * HOBBY_ROWS)),
+});
+
+export const Hobbies = ({ jazz, running, books, games }: HobbyFeeds) => (
+    <Grid cols={PAGE_COLUMNS} rows={perColumns(hobbyRows)}>
+        <Basketball placement={placement(0)} jazz={jazz} />
+        <Running placement={placement(1)} running={running} />
+        <Fantasy placement={placement(2)} books={books} games={games} />
     </Grid>
 );

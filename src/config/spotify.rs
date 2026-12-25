@@ -1,6 +1,8 @@
 use laravel::config::Section;
 use subtle::ConstantTimeEq;
 
+use super::present;
+
 /// Joel's Spotify connection. The OAuth client itself is read by social login from
 /// `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`.
 #[derive(Clone, Section)]
@@ -18,6 +20,7 @@ impl Spotify {
         present(&self.connect_secret).is_some()
     }
 
+    // An empty secret must not open the route to an empty key...
     pub fn is_connect_key(&self, key: &str) -> bool {
         present(&self.connect_secret).is_some_and(|secret| bool::from(secret.as_bytes().ct_eq(key.as_bytes())))
     }
@@ -25,9 +28,4 @@ impl Spotify {
     pub fn refresh_token(&self) -> Option<&str> {
         present(&self.refresh_token)
     }
-}
-
-// An empty variable, as in `SPOTIFY_CONNECT_SECRET=`, must not open the route to an empty key...
-fn present(value: &Option<String>) -> Option<&str> {
-    value.as_deref().filter(|value| !value.is_empty())
 }

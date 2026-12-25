@@ -1,66 +1,64 @@
 import { Cell, Grid } from '@/components/grid';
+import { SlashLink } from '@/components/me/hobby-parts';
 import type { TopItems } from '@/types';
 
-/** Joel's top tracks, with his top artists underneath. */
+// The link's half-row, a full cell's height for each of the five tracks, and the artists' half-row.
+const ROWS = [0.5, 1, 1, 1, 1, 1, 0.5];
+
+export const SPOTIFY_ROWS = 6;
+
+const artClassName = 'aspect-square h-full shrink-0 border-r-(length:--stroke) border-border';
+
+/** Joel's top tracks, a row of cells each, with his top artists underneath. */
 export const Spotify = ({ spotify }: { spotify: TopItems }) => (
-    <Grid cols={3} rows={2}>
-        <Cell
-            col={1}
-            row={1}
-            colSpan={3}
-            rowSpan={2}
-            stroke="t r b l"
-            surface
-            className="flex min-w-0 flex-col justify-between px-3 pt-2.5 pb-3"
-        >
-            <div className="flex justify-end">
-                <a
-                    href={spotify.profile}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-base transition-colors outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    /<span className="font-bold">spotify</span>
-                </a>
-            </div>
-            <ol className="flex min-w-0 flex-col gap-1.25">
-                {spotify.tracks.map((track, index) => (
-                    <li key={track.id} className="min-w-0">
+    <Grid cols={3} rows={ROWS}>
+        <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex items-center justify-end px-3">
+            <SlashLink href={spotify.profile} name="spotify" />
+        </Cell>
+        {/* The list only groups the tracks: each one lands on the grid itself. */}
+        <ol className="contents">
+            {spotify.tracks.map((track, index) => (
+                <li key={track.id} className="contents">
+                    <Cell col={1} row={index + 2} colSpan={3} stroke="t r b l" surface>
                         <a
                             href={track.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex min-w-0 items-center gap-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="group flex h-full items-center gap-3 pr-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                         >
-                            <span
-                                aria-hidden
-                                className="w-3.5 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
-                            >
-                                {index + 1}
-                            </span>
                             {track.art ? (
                                 <img
                                     src={track.art}
                                     alt=""
-                                    width={22}
-                                    height={22}
+                                    width={121}
+                                    height={121}
                                     loading="lazy"
-                                    className="size-5.5 shrink-0 border border-border object-cover"
+                                    className={`${artClassName} object-cover`}
                                 />
                             ) : (
-                                <span aria-hidden className="size-5.5 shrink-0 border border-border bg-muted" />
+                                <span aria-hidden className={`${artClassName} bg-muted`} />
                             )}
-                            <span className="min-w-0 truncate">
-                                <span className="font-bold transition-colors group-hover:text-primary-text">
+                            <span className="min-w-0 flex-1">
+                                <span
+                                    aria-hidden
+                                    className="block font-mono text-xs text-muted-foreground tabular-nums"
+                                >
+                                    {index + 1}
+                                </span>
+                                <span className="mt-1 line-clamp-2 text-lg leading-tight font-bold transition-colors group-hover:text-primary-text">
                                     {track.name}
-                                </span>{' '}
-                                <span className="text-muted-foreground">— {track.artists.join(', ')}</span>
+                                </span>
+                                <span className="mt-1 block truncate text-sm text-muted-foreground">
+                                    {track.artists.join(', ')}
+                                </span>
                             </span>
                         </a>
-                    </li>
-                ))}
-            </ol>
-            <p className="truncate border-t border-dashed border-gridline pt-1.5 text-sm">
+                    </Cell>
+                </li>
+            ))}
+        </ol>
+        <Cell col={1} row={7} colSpan={3} stroke="t r b l" surface className="flex items-center px-3">
+            <p className="truncate text-sm">
                 {spotify.artists.map((artist, index) => (
                     <span key={artist.url}>
                         {index > 0 && (
