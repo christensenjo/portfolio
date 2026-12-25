@@ -47,6 +47,7 @@
     --radius-4xl: calc(var(--radius) + 16px);
     --animate-wave: wave 1.2s ease-in-out infinite alternate;
     --animate-photo-wobble: photo-wobble 420ms ease-out;
+    --animate-march: march 1.2s linear infinite;
 
     @keyframes wave {
         from {
@@ -54,6 +55,13 @@
         }
         to {
             scale: 1 1;
+        }
+    }
+
+    /* A dotted route creeping forward by one dot. */
+    @keyframes march {
+        to {
+            stroke-dashoffset: -8;
         }
     }
 

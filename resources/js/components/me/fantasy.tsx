@@ -247,7 +247,7 @@ const Dungeon = () => (
         </g>
         <path
             d="M72 152V72H240"
-            className="stroke-primary"
+            className="stroke-primary motion-safe:animate-march"
             strokeWidth="3"
             strokeDasharray="1 7"
             strokeLinecap="round"
