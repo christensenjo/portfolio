@@ -40,6 +40,15 @@ const LinkedInIcon = ({ className = 'size-5' }: IconProps) => (
 // The morph is between the homepage and /system; from other pages the link is a plain visit.
 const openSystemFromHome = onPlainClick(openSystem, () => window.location.pathname === '/');
 
+const SystemIcon = ({ className = 'size-5' }: IconProps) => (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+        <rect x="3" y="3" width="8" height="8" rx="1.5" />
+        <rect x="13" y="3" width="8" height="8" rx="1.5" />
+        <rect x="3" y="13" width="8" height="8" rx="1.5" />
+        <rect x="13" y="13" width="8" height="8" rx="1.5" />
+    </svg>
+);
+
 export const FooterSection = ({ className, socialLinks }: FooterSectionProps) => {
     return (
         <footer
@@ -165,9 +174,12 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                     <Link
                         href="/system"
                         onClick={openSystemFromHome}
-                        className="text-base text-primary-text transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="flex items-center gap-2 text-base text-primary-text transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        /system
+                        <span>/system</span>
+                        <span className="text-primary">
+                            <SystemIcon />
+                        </span>
                     </Link>
                 </nav>
             </div>

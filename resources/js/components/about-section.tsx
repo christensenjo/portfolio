@@ -74,7 +74,7 @@ export const AboutSection = () => {
                     <Link
                         href="/me"
                         onClick={onPlainClick(() => openMe())}
-                        className="flex h-full w-full items-center px-3 font-title text-xl font-bold text-balance underline decoration-foreground/60 decoration-dashed underline-offset-4"
+                        className="flex h-full w-full items-center px-3 font-title text-xl font-bold text-balance decoration-foreground/60 decoration-dashed underline-offset-4 hover:underline focus-visible:underline"
                     >
                         {'{ more about me }'}
                     </Link>
