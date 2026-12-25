@@ -107,33 +107,17 @@ describe('photos', () => {
 
 describe('the enlarged photo', () => {
     let root: Root;
-    let animations: { onfinish: (() => void) | null; cancel: () => void }[];
 
     const trigger = (name: string) => document.querySelector<HTMLElement>(`button[data-photo="${name}"]`)!;
-    const dialog = () => document.querySelector('dialog');
-    const finishAnimations = () => act(() => animations.forEach((animation) => animation.onfinish?.()));
-    const movePointer = (target: Element, pointerType = 'mouse') =>
+    const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+    const settle = () =>
         act(() => {
-            target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType }));
-            vi.advanceTimersByTime(300);
-        });
-    const press = (key: string) =>
-        act(() => {
-            document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+            vi.runAllTimers();
         });
 
     beforeEach(() => {
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
         vi.useFakeTimers();
-        animations = [];
-        Element.prototype.animate = () => {
-            const animation = { onfinish: null, cancel: () => {} };
-            animations.push(animation);
-            return animation as unknown as Animation;
-        };
-        vi.spyOn(window, 'matchMedia').mockImplementation(
-            (query) => ({ matches: query.includes('hover: hover') }) as MediaQueryList,
-        );
         props = {};
         root = createRoot(document.body.appendChild(document.createElement('div')));
         act(() => root.render(<Me />));
@@ -143,80 +127,71 @@ describe('the enlarged photo', () => {
         act(() => root.unmount());
         document.body.innerHTML = '';
         vi.useRealTimers();
-        vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
 
-    it('opens from its button as a dialog named by its captions', () => {
-        act(() => trigger('bunnies').click());
+    it('leans each photo its own way, by a few degrees, the same on every render', () => {
+        const tilts = (html: string) =>
+            [...html.matchAll(/--tilt:\s*(-?[\d.]+)deg/g)].map(([, degrees]) => Number(degrees));
+        const first = tilts(render());
 
-        expect(dialog()?.getAttribute('aria-label')).toBe('Boo and Daisy');
-        expect(dialog()?.hasAttribute('aria-hidden')).toBe(false);
+        expect(first).toHaveLength(3);
+        expect(new Set(first).size).toBe(3);
+        expect(new Set(first.map(Math.sign)).size).toBe(2);
+        for (const degrees of first) expect(Math.abs(degrees)).toSatisfy((size: number) => size >= 1 && size <= 3);
+        expect(tilts(render())).toEqual(first);
+    });
+
+    it('opens from its button as a modal dialog named by its captions', () => {
+        act(() => trigger('bunnies').click());
+        settle();
+
+        const title = document.getElementById(dialog()!.getAttribute('aria-labelledby')!);
+        expect(title?.textContent).toBe('Boo and Daisy');
+        expect(dialog()?.getAttribute('aria-modal')).toBe('true');
         expect([...dialog()!.querySelectorAll('figcaption span')].map((caption) => caption.textContent)).toEqual([
             'Boo',
             'Daisy',
         ]);
     });
 
+    it('names the couple’s photo Our Family', () => {
+        act(() => trigger('emmy-and-joel').click());
+        settle();
+
+        expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)?.textContent).toBe('Our Family');
+    });
+
     it('keeps the bunnies’ captions on the same spots as in the grid', () => {
         const spots = (container: Element) =>
-            [...container.querySelectorAll<HTMLElement>('span')].map(({ style }) => [style.left, style.top]);
+            [...container.querySelectorAll<HTMLElement>('figcaption span, button > span')].map(({ style }) => [
+                style.left,
+                style.top,
+            ]);
         act(() => trigger('bunnies').click());
+        settle();
 
         expect(spots(dialog()!)).toEqual(spots(trigger('bunnies')));
         expect(spots(dialog()!).flat()).toEqual(['40%', '74%', '76%', '32%']);
     });
 
     it.each([
-        ['Escape', () => dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }))],
-        ['the close button', () => dialog()!.querySelector('button')!.click()],
-        ['the backdrop', () => dialog()!.click()],
-    ])('closes with %s and returns focus', (_, close) => {
+        [
+            'Escape',
+            () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+        ],
+        ['the close button', () => dialog()!.querySelector<HTMLElement>('[aria-label="Close"]')!.click()],
+    ])('closes with %s and returns focus to the photo', (_, close) => {
+        act(() => trigger('joel').focus());
         act(() => trigger('joel').click());
+        settle();
+        expect(dialog()).not.toBeNull();
+
         act(() => close());
-        finishAnimations();
+        settle();
 
         expect(dialog()).toBeNull();
         expect(document.activeElement).toBe(trigger('joel'));
-    });
-
-    it('follows the mouse, staying open over the enlarged copy', () => {
-        movePointer(trigger('joel'));
-        expect(dialog()?.getAttribute('aria-hidden')).toBe('true');
-
-        movePointer(dialog()!.querySelector('img')!);
-        expect(dialog()?.getAttribute('aria-hidden')).toBe('true');
-
-        movePointer(document.body);
-        finishAnimations();
-        expect(dialog()).toBeNull();
-    });
-
-    it('stays open once clicked, wherever the mouse goes', () => {
-        movePointer(trigger('joel'));
-        act(() => dialog()!.querySelector('img')!.click());
-        movePointer(document.body);
-        finishAnimations();
-
-        expect(dialog()?.hasAttribute('aria-hidden')).toBe(false);
-    });
-
-    it('stays away after Escape until the mouse leaves the photo', () => {
-        movePointer(trigger('joel'));
-        press('Escape');
-        finishAnimations();
-        movePointer(trigger('joel'));
-        expect(dialog()).toBeNull();
-
-        movePointer(document.body);
-        movePointer(trigger('joel'));
-        expect(dialog()).not.toBeNull();
-    });
-
-    it('ignores touches passing over it', () => {
-        movePointer(trigger('joel'), 'touch');
-
-        expect(dialog()).toBeNull();
     });
 });
 

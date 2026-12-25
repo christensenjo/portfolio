@@ -46,6 +46,7 @@
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
     --animate-wave: wave 1.2s ease-in-out infinite alternate;
+    --animate-photo-wobble: photo-wobble 420ms ease-out;
 
     @keyframes wave {
         from {
@@ -53,6 +54,22 @@
         }
         to {
             scale: 1 1;
+        }
+    }
+
+    /* A photo picked up off the grid rocks once each way, then settles on its own tilt. */
+    @keyframes photo-wobble {
+        0% {
+            rotate: 0deg;
+        }
+        35% {
+            rotate: calc(var(--tilt) * -0.7);
+        }
+        70% {
+            rotate: calc(var(--tilt) * 1.4);
+        }
+        100% {
+            rotate: var(--tilt);
         }
     }
 }

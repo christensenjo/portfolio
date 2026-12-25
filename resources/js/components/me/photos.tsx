@@ -1,14 +1,8 @@
-import { useCallback, useState } from 'react';
+import { createDialogController, DialogTrigger } from '@ui-sdk/react/dialog';
+import { useState, type CSSProperties } from 'react';
 
 import { Cell, Grid, type Placement } from '@/components/grid';
-import {
-    PhotoCaptions,
-    PhotoLightbox,
-    PhotoPicture,
-    type LightboxMode,
-    type Photo,
-} from '@/components/me/photo-lightbox';
-import { useHoverPreview } from '@/hooks/use-hover-preview';
+import { PhotoCaptions, PhotoLightbox, PhotoPicture, type Photo } from '@/components/me/photo-lightbox';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 
 // A cell has its photo's own proportions, so a caption placed on the photo sits on the same spot at every width and
@@ -72,57 +66,44 @@ const PHOTOS: { photo: Photo; sizes: string; placement: Placement }[] = [
 
 export const photoRows = (cols: Columns) => ({ 9: 3, 5: 6, 3: 8 })[cols];
 
-type Enlarged = { name: string; mode: LightboxMode; trigger: HTMLElement };
+// Each photo leans its own way when picked up, by 1° to 3°, and the same way on every render.
+const tiltOf = (name: string) => {
+    let hash = 7;
+    for (let index = 0; index < name.length; index++) hash = (hash * 31 + name.charCodeAt(index)) % 9973;
+    const degrees = 1 + (hash % 21) / 10;
+    return hash % 6 < 3 ? -degrees : degrees;
+};
 
-const triggerFor = (name: string) => document.querySelector<HTMLElement>(`button[data-photo="${CSS.escape(name)}"]`);
-
-/** "my family", each photo enlarged by hovering it, or by a click or key press, which keeps it open. */
+/**
+ * "my family". Hovering a photo picks it up: it grows a little, wobbles and settles on its own tilt, painted above its
+ * neighbours. A click, tap or key press enlarges it.
+ */
 export const Photos = () => {
-    const [enlarged, setEnlarged] = useState<Enlarged | null>(null);
-    const active = PHOTOS.find(({ photo }) => photo.name === enlarged?.name);
-
-    const enlarge = useCallback((name: string, mode: LightboxMode) => {
-        const trigger = triggerFor(name);
-        if (trigger) setEnlarged({ name, mode, trigger });
-    }, []);
-    const preview = useCallback((name: string) => enlarge(name, 'hover'), [enlarge]);
-    const shrink = useCallback(() => setEnlarged((current) => current && { ...current, mode: 'closing' }), []);
-    const clear = useCallback(() => setEnlarged(null), []);
-
-    useHoverPreview({
-        previewed: enlarged?.mode === 'hover' ? enlarged.name : null,
-        disabled: enlarged?.mode === 'pinned',
-        onPreview: preview,
-        onLeave: shrink,
-    });
+    const [lightbox] = useState(() => createDialogController<Photo>());
 
     return (
         <Grid cols={PAGE_COLUMNS} rows={perColumns(photoRows)}>
             {PHOTOS.map(({ photo, sizes, placement }) => (
-                <Cell key={photo.name} {...placement} stroke="t r b l" surface>
-                    <button
-                        type="button"
+                <Cell
+                    key={photo.name}
+                    {...placement}
+                    stroke="t r b l"
+                    surface
+                    className="hover:z-10 motion-safe:transition-[z-index] motion-safe:delay-200 motion-safe:hover:delay-0"
+                >
+                    <DialogTrigger
+                        controller={lightbox}
+                        payload={photo}
                         data-photo={photo.name}
-                        aria-haspopup="dialog"
-                        onClick={() => enlarge(photo.name, 'pinned')}
-                        className="relative block size-full cursor-zoom-in overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        style={{ '--tilt': `${tiltOf(photo.name)}deg` } as CSSProperties}
+                        className="relative block size-full cursor-zoom-in overflow-hidden outline-(length:--stroke) outline-transparent hover:scale-105 hover:outline-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-[scale,rotate,outline-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:rotate-(--tilt) motion-safe:hover:animate-photo-wobble"
                     >
                         <PhotoPicture photo={photo} sizes={sizes} loading="lazy" />
                         <PhotoCaptions photo={photo} className="text-sm" />
-                    </button>
+                    </DialogTrigger>
                 </Cell>
             ))}
-            {active && enlarged && (
-                <PhotoLightbox
-                    key={enlarged.name}
-                    photo={active.photo}
-                    mode={enlarged.mode}
-                    trigger={enlarged.trigger}
-                    onPin={() => enlarge(enlarged.name, 'pinned')}
-                    onClose={shrink}
-                    onClosed={clear}
-                />
-            )}
+            <PhotoLightbox controller={lightbox} />
         </Grid>
     );
 };

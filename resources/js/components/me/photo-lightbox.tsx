@@ -1,5 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
-import { createPortal } from 'react-dom';
+import {
+    Dialog,
+    DialogBackdrop,
+    DialogClose,
+    DialogContent,
+    DialogTitle,
+    type DialogController,
+} from '@ui-sdk/react/dialog';
+import { useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -14,9 +21,6 @@ export type Photo = {
     /** Captions go in the bottom-left corner, or at a point given in percent of the photo. */
     captions: { text: string; left?: number; top?: number }[];
 };
-
-/** `hover` follows the pointer and is only visual, `pinned` is a modal dialog, and `closing` is on its way out. */
-export type LightboxMode = 'hover' | 'pinned' | 'closing';
 
 const srcSet = ({ name }: Photo, widths: number[], format: 'webp' | 'jpg') =>
     widths.map((width) => `/images/me/${name}-${width}.${format} ${width}w`).join(', ');
@@ -54,143 +58,80 @@ export const PhotoCaptions = ({ photo, className }: { photo: Photo; className?: 
         </span>
     ));
 
-type PhotoLightboxProps = {
-    photo: Photo;
-    mode: LightboxMode;
-    /** The photo's button in the grid, which the enlarged photo grows out of and shrinks back into. */
-    trigger: HTMLElement;
-    onPin: () => void;
-    onClose: () => void;
-    onClosed: () => void;
+const photoButton = (name: string) => document.querySelector<HTMLElement>(`button[data-photo="${CSS.escape(name)}"]`);
+
+const captionText = (photo: Photo) => photo.captions.map((caption) => caption.text).join(' and ');
+
+// The enlarged photo grows out of its button in the grid and shrinks back into it: the starting and ending styles
+// move it onto the button's spot. Its layout box is centred in the viewport, so it's measured without the transform.
+const startFrom = (frame: HTMLElement, photo: Photo) => {
+    const button = photoButton(photo.name);
+    if (!button) return;
+
+    const from = button.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    frame.style.setProperty('--from-x', `${from.left + from.width / 2 - clientWidth / 2}px`);
+    frame.style.setProperty('--from-y', `${from.top + from.height / 2 - clientHeight / 2}px`);
+    frame.style.setProperty('--from-scale', `${from.width / frame.offsetWidth}`);
+
+    // The grid's copy is already loaded, so it stands in until the larger file is.
+    const loaded = button.querySelector('img')?.currentSrc;
+    if (loaded) frame.style.backgroundImage = `url("${loaded}")`;
 };
 
-/**
- * The enlarged photo, over the page so the grid never moves. One `<dialog>` serves both ways in: opened by hovering,
- * it only takes the pointer over the photo itself; pinned, it's shown as a modal, which brings focus trapping.
- */
-export const PhotoLightbox = ({ photo, mode, trigger, onPin, onClose, onClosed }: PhotoLightboxProps) => {
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const backdropRef = useRef<HTMLDivElement>(null);
-    const figureRef = useRef<HTMLElement>(null);
-    const animations = useRef<Animation[]>([]);
-    const wasPinned = useRef(false);
-    const pinned = mode === 'pinned';
-    const closing = mode === 'closing';
-    const ratio = photo.width / photo.height;
+const sizeOf = (photo: Photo) => {
+    const width = `min(92vw, ${((86 * photo.width) / photo.height).toFixed(2)}vh)`;
+    return { width, height: `calc(${width} * ${photo.height} / ${photo.width})` };
+};
 
-    useLayoutEffect(() => {
-        const dialog = dialogRef.current;
-        if (!dialog || closing) return;
+/** The enlarged photo, over the page so the grid never moves. Each photo's button opens it through `controller`. */
+export const PhotoLightbox = ({ controller }: { controller: DialogController<Photo> }) => {
+    const frame = useRef<HTMLDivElement | null>(null);
 
-        // The attribute alone opens it without moving focus, unlike `show()`. A modal can't open while it's set.
-        dialog.toggleAttribute('open', !pinned);
-        if (pinned) dialog.showModal();
-        wasPinned.current = pinned;
-    }, [pinned, closing]);
-
-    useLayoutEffect(() => {
-        const figure = figureRef.current;
-        const backdrop = backdropRef.current;
-        if (!figure || !backdrop) return;
-
-        // Turning back halfway starts from wherever the photo is by then.
-        const turning = animations.current.length > 0;
-        const { transform, opacity } = getComputedStyle(figure);
-        const dim = getComputedStyle(backdrop).opacity;
-        animations.current.forEach((animation) => animation.cancel());
-
-        const from = trigger.getBoundingClientRect();
-        const to = figure.getBoundingClientRect();
-        const x = from.left + from.width / 2 - (to.left + to.width / 2);
-        const y = from.top + from.height / 2 - (to.top + to.height / 2);
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const small = calm
-            ? { transform: 'none', opacity: 0 }
-            : { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})`, opacity: 1 };
-        const large = { transform: 'none', opacity: 1 };
-
-        const timing: KeyframeAnimationOptions = {
-            duration: calm ? 120 : closing ? 220 : 320,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-            fill: 'both',
-        };
-        const growing = figure.animate([turning ? { transform, opacity } : small, closing ? small : large], timing);
-        const dimming = backdrop.animate({ opacity: [turning ? dim : '0', closing ? '0' : '1'] }, timing);
-        animations.current = [growing, dimming];
-
-        // The grid's copy is already loaded, so it stands in until the larger file is.
-        const loaded = trigger.querySelector('img')?.currentSrc;
-        if (loaded) figure.style.backgroundImage = `url("${loaded}")`;
-
-        if (closing) {
-            growing.onfinish = () => {
-                if (wasPinned.current) {
-                    dialogRef.current?.close();
-                    trigger.focus({ preventScroll: true });
-                }
-                onClosed();
-            };
-        }
-    }, [closing, trigger, onClosed]);
-
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        // Escape on a modal: keep it open for the way out.
-        const onCancel = (event: Event) => {
-            event.preventDefault();
-            onClose();
-        };
-        dialog?.addEventListener('cancel', onCancel);
-        return () => dialog?.removeEventListener('cancel', onCancel);
-    }, [onClose]);
-
-    const onClick = (event: MouseEvent) => {
-        const onPhoto = figureRef.current?.contains(event.target as Node);
-        if (mode === 'hover' && onPhoto) onPin();
-        if (pinned && !onPhoto) onClose();
-    };
-
-    const width = `min(92vw, ${(86 * ratio).toFixed(2)}vh)`;
-
-    return createPortal(
-        <dialog
-            ref={dialogRef}
-            aria-label={photo.captions.map((caption) => caption.text).join(' and ')}
-            aria-hidden={mode === 'hover' || undefined}
-            onClick={onClick}
-            className={cn(
-                'fixed inset-0 z-50 m-0 grid size-full max-h-none max-w-none place-items-center overflow-hidden bg-transparent text-foreground backdrop:bg-transparent',
-                !pinned && 'pointer-events-none',
-            )}
+    return (
+        <Dialog
+            controller={controller}
+            onOpenChange={(open) => {
+                const photo = controller.getPayload();
+                if (!open && frame.current && photo) startFrom(frame.current, photo);
+            }}
         >
-            <div ref={backdropRef} className="absolute inset-0 bg-background/80" />
-            <figure
-                ref={figureRef}
-                data-photo={closing ? undefined : photo.name}
+            <DialogBackdrop className="fixed inset-0 z-50 bg-background/80 transition-opacity duration-320 ease-[cubic-bezier(0.16,1,0.3,1)] data-ending-style:opacity-0 data-ending-style:duration-220 data-starting-style:opacity-0 motion-reduce:duration-120 motion-reduce:data-ending-style:duration-120" />
+            <DialogContent<Photo>
+                ref={(element: HTMLDivElement | null) => {
+                    frame.current = element;
+                    const photo = controller.getPayload();
+                    if (element && photo) startFrom(element, photo);
+                }}
+                style={({ payload }) => (payload ? sizeOf(payload) : {})}
                 className={cn(
-                    'relative box-content border-(length:--stroke) border-border bg-muted bg-cover bg-center will-change-transform',
-                    mode === 'hover' && 'pointer-events-auto cursor-zoom-in',
+                    'fixed inset-0 z-50 m-auto box-content border-(length:--stroke) border-border bg-muted bg-cover bg-center text-foreground outline-none',
+                    'transition-[translate,scale,opacity] duration-320 ease-[cubic-bezier(0.16,1,0.3,1)] data-ending-style:duration-220',
+                    'motion-safe:data-starting-style:[translate:var(--from-x)_var(--from-y)] motion-safe:data-starting-style:[scale:var(--from-scale)]',
+                    'motion-safe:data-ending-style:[translate:var(--from-x)_var(--from-y)] motion-safe:data-ending-style:[scale:var(--from-scale)]',
+                    'motion-reduce:duration-120 motion-reduce:data-ending-style:duration-120 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0',
                 )}
-                style={{ width, aspectRatio: `${photo.width} / ${photo.height}` }}
             >
-                <PhotoPicture photo={photo} sizes={width} />
-                <figcaption>
-                    <PhotoCaptions photo={photo} className="text-base sm:text-lg" />
-                </figcaption>
-                {pinned && (
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close"
-                        className="absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center border-b-(length:--stroke) border-l-(length:--stroke) border-border bg-background transition-colors outline-none hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                    >
-                        <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" stroke="currentColor">
-                            <path d="M5 5l14 14M19 5L5 19" strokeWidth="2" />
-                        </svg>
-                    </button>
-                )}
-            </figure>
-        </dialog>,
-        document.body,
+                {({ payload: photo }) =>
+                    photo && (
+                        <figure className="size-full">
+                            <DialogTitle className="sr-only">{captionText(photo)}</DialogTitle>
+                            <PhotoPicture photo={photo} sizes={sizeOf(photo).width} />
+                            <figcaption>
+                                <PhotoCaptions photo={photo} className="text-base sm:text-lg" />
+                            </figcaption>
+                            <DialogClose
+                                aria-label="Close"
+                                className="absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center border-b-(length:--stroke) border-l-(length:--stroke) border-border bg-background transition-colors outline-none hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                            >
+                                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" stroke="currentColor">
+                                    <path d="M5 5l14 14M19 5L5 19" strokeWidth="2" />
+                                </svg>
+                            </DialogClose>
+                        </figure>
+                    )
+                }
+            </DialogContent>
+        </Dialog>
     );
 };
