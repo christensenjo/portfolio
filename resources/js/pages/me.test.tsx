@@ -71,12 +71,34 @@ describe('/me', () => {
     });
 
     it('runs the gridlines down to the footer, 2 cells below the scrapbook', () => {
-        // 1.5 cells of header, 34, 32 and 15 of scrapbook, and the footer's margin of 2.
+        // 1.5 cells of header, 40, 37 and 16 of scrapbook, and the footer's margin of 2.
         expect(gridlineHeights(html)).toEqual([
-            'calc(var(--cell) * 37 + var(--cell-half))',
-            'calc(var(--cell) * 35 + var(--cell-half))',
-            'calc(var(--cell) * 18 + var(--cell-half))',
+            'calc(var(--cell) * 43 + var(--cell-half))',
+            'calc(var(--cell) * 40 + var(--cell-half))',
+            'calc(var(--cell) * 19 + var(--cell-half))',
         ]);
+    });
+
+    it('keeps basketball, running and games apart at every width, never side by side or stacked', () => {
+        const cells = [...html.matchAll(/style="([^"]*)"><div id="(basketball|running|games)"/g)];
+        expect(cells.map(([, , id]) => id).sort()).toEqual(['basketball', 'games', 'running']);
+
+        for (const breakpoint of ['base', 'sm', 'wide']) {
+            const boxes = cells.map(([, style]) => {
+                const span = (axis: string) =>
+                    new RegExp(`--grid-${axis}-${breakpoint}:(\\d+) / span (\\d+)`).exec(style)!.slice(1).map(Number);
+                const [col, cols] = span('column');
+                const [row, rows] = span('row');
+                return { left: col, right: col + cols, top: row, bottom: row + rows };
+            });
+
+            for (const [index, a] of boxes.entries()) {
+                for (const b of boxes.slice(index + 1)) {
+                    const apart = a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top;
+                    expect(apart, breakpoint).toBe(true);
+                }
+            }
+        }
     });
 
     it("keeps Spotify's cells, with a turntable in them, while it loads and when it's missing", () => {

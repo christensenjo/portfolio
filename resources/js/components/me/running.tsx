@@ -23,6 +23,8 @@ const DISTANCES = [
 export const Running = ({ placement, running }: { placement: HobbyPlacement; running?: RunningData | null }) => (
     <Hobby
         id="running"
+        name="running"
+        rows={[1.5, 2]}
         placement={placement}
         link={running?.profile && <SlashLink href={running.profile} name="strava" />}
     >

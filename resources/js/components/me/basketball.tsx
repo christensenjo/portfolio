@@ -20,6 +20,8 @@ const TIP_OFF = new Intl.DateTimeFormat('en-US', {
 export const Basketball = ({ placement, jazz }: { placement: HobbyPlacement; jazz?: JazzGames | null }) => (
     <Hobby
         id="basketball"
+        name="basketball"
+        rows={[1.5, 2]}
         placement={placement}
         link={
             <Link href="/work/duncd-on" className={cn(linkClassName, 'text-base')}>

@@ -1,13 +1,20 @@
 import { createDialogController, DialogTrigger } from '@ui-sdk/react/dialog';
 import { useState, type CSSProperties } from 'react';
 
-import { Cell, Grid, type Placement } from '@/components/grid';
+import { Cell, type Placement } from '@/components/grid';
 import { PhotoCaptions, PhotoLightbox, PhotoPicture, type Photo } from '@/components/me/photo-lightbox';
-import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
+import { perColumns } from '@/lib/page-columns';
+
+export type PhotoName = 'emmy-and-joel' | 'joel' | 'bunnies';
 
 // A cell has its photo's own proportions, so a caption placed on the photo sits on the same spot at every width and
-// enlarged. Only the couple's is trimmed, by a sliver, in the 3 columns of a phone.
-const PHOTOS: { photo: Photo; sizes: string; placement: Placement }[] = [
+// enlarged. Only the couple's is trimmed, by a sliver, in the 3 columns of a phone. The page places each one.
+const PHOTOS: {
+    photo: Photo & { name: PhotoName };
+    sizes: string;
+    span: Pick<Placement, 'colSpan' | 'rowSpan'>;
+    passion?: 'family';
+}[] = [
     {
         photo: {
             name: 'emmy-and-joel',
@@ -18,12 +25,11 @@ const PHOTOS: { photo: Photo; sizes: string; placement: Placement }[] = [
             captions: [{ text: 'Our Family' }],
         },
         sizes: '(min-width: 640px) 492px, 369px',
-        placement: {
-            col: 1,
-            row: 1,
+        span: {
             colSpan: perColumns((cols) => (cols === 3 ? 3 : 4)),
             rowSpan: perColumns((cols) => (cols === 3 ? 2 : 3)),
         },
+        passion: 'family',
     },
     {
         photo: {
@@ -35,12 +41,7 @@ const PHOTOS: { photo: Photo; sizes: string; placement: Placement }[] = [
             captions: [{ text: 'Joel' }],
         },
         sizes: '246px',
-        placement: {
-            col: perColumns((cols) => (cols === 9 ? 5 : 1)),
-            row: perColumns((cols) => ({ 9: 1, 5: 4, 3: 3 })[cols]),
-            colSpan: 2,
-            rowSpan: 3,
-        },
+        span: { colSpan: 2, rowSpan: 3 },
     },
     {
         photo: {
@@ -55,16 +56,9 @@ const PHOTOS: { photo: Photo; sizes: string; placement: Placement }[] = [
             ],
         },
         sizes: '369px',
-        placement: {
-            col: perColumns((cols) => ({ 9: 7, 5: 3, 3: 1 })[cols]),
-            row: perColumns((cols) => ({ 9: 1, 5: 4, 3: 6 })[cols]),
-            colSpan: 3,
-            rowSpan: 3,
-        },
+        span: { colSpan: 3, rowSpan: 3 },
     },
 ];
-
-export const photoRows = (cols: Columns) => ({ 9: 3, 5: 6, 3: 8 })[cols];
 
 // Each photo leans its own way when picked up, by 1° to 3°, and the same way on every render.
 const tiltOf = (name: string) => {
@@ -75,35 +69,43 @@ const tiltOf = (name: string) => {
 };
 
 /**
- * "my family". Hovering a photo picks it up: it grows a little, wobbles and settles on its own tilt, painted above its
- * neighbours. A click, tap or key press enlarges it.
+ * "my family", each photo where the page places it. Hovering a photo picks it up: it grows a little, wobbles and
+ * settles on its own tilt, painted above its neighbours. A click, tap or key press enlarges it.
  */
-export const Photos = () => {
+export const Photos = ({ placements }: { placements: Record<PhotoName, Pick<Placement, 'col' | 'row'>> }) => {
     const [lightbox] = useState(() => createDialogController<Photo>());
 
     return (
-        <Grid cols={PAGE_COLUMNS} rows={perColumns(photoRows)}>
-            {PHOTOS.map(({ photo, sizes, placement }) => (
+        <>
+            {PHOTOS.map(({ photo, sizes, span, passion }) => (
                 <Cell
                     key={photo.name}
-                    {...placement}
+                    {...placements[photo.name]}
+                    {...span}
+                    data-page-part={passion && `passion-${passion}`}
                     stroke="t r b l"
                     surface
                     className="hover:z-10 motion-safe:transition-[z-index] motion-safe:delay-200 motion-safe:hover:delay-0"
                 >
-                    <DialogTrigger
-                        controller={lightbox}
-                        payload={photo}
-                        data-photo={photo.name}
-                        style={{ '--tilt': `${tiltOf(photo.name)}deg` } as CSSProperties}
-                        className="relative block size-full cursor-zoom-in overflow-hidden outline-(length:--stroke) outline-transparent hover:scale-105 hover:outline-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-[scale,rotate,outline-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:rotate-(--tilt) motion-safe:hover:animate-photo-wobble"
+                    <div
+                        id={passion}
+                        tabIndex={passion && -1}
+                        className="size-full scroll-mt-16 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                        <PhotoPicture photo={photo} sizes={sizes} loading="lazy" />
-                        <PhotoCaptions photo={photo} className="text-sm" />
-                    </DialogTrigger>
+                        <DialogTrigger
+                            controller={lightbox}
+                            payload={photo}
+                            data-photo={photo.name}
+                            style={{ '--tilt': `${tiltOf(photo.name)}deg` } as CSSProperties}
+                            className="relative block size-full cursor-zoom-in overflow-hidden outline-(length:--stroke) outline-transparent hover:scale-105 hover:outline-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-[scale,rotate,outline-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:rotate-(--tilt) motion-safe:hover:animate-photo-wobble"
+                        >
+                            <PhotoPicture photo={photo} sizes={sizes} loading="lazy" />
+                            <PhotoCaptions photo={photo} className="text-sm" />
+                        </DialogTrigger>
+                    </div>
                 </Cell>
             ))}
             <PhotoLightbox controller={lightbox} />
-        </Grid>
+        </>
     );
 };

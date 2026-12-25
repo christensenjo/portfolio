@@ -1,60 +1,65 @@
 import { usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 
 import { BackCell } from '@/components/back-cell';
 import { FooterSection } from '@/components/footer-section';
 import { Cell, Grid, Gridlines } from '@/components/grid';
-import { Hobbies, hobbyRows, type HobbyFeeds } from '@/components/me/hobbies';
+import { Basketball } from '@/components/me/basketball';
+import { Books } from '@/components/me/books';
+import { Games } from '@/components/me/games';
 import { Letterboxd } from '@/components/me/letterboxd';
-import { photoRows, Photos } from '@/components/me/photos';
+import { Photos } from '@/components/me/photos';
+import { Running } from '@/components/me/running';
 import { Spotify, SPOTIFY_ROWS } from '@/components/me/spotify';
-import type { PassionId } from '@/components/passions';
 import { closePage, onPlainClick } from '@/lib/job-morph';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 import { SOCIAL_LINKS } from '@/lib/social-links';
-import type { Review, TopItems } from '@/types';
+import type { GameLibrary, JazzGames, Review, Running as RunningData, Shelf, TopItems } from '@/types';
 
 const HEADER_ROWS = [0.5, 0.5, 0.5];
 
 const LETTERBOXD_ROWS = 5;
 
-type GroupPlacement = { rows: (cols: Columns) => number } & Record<Columns, [col: number, row: number]>;
+type Spot = Record<Columns, [col: number, row: number]>;
 
-// The scrapbook's groups, on whole cells: a group's [column, row] per column count, with a row between groups.
-const PHOTOS: GroupPlacement = { rows: photoRows, 9: [1, 1], 5: [1, 1], 3: [1, 1] };
-const HOBBIES: GroupPlacement = { rows: hobbyRows, 9: [1, 5], 5: [1, 8], 3: [1, 10] };
-const LETTERBOXD: GroupPlacement = { rows: () => LETTERBOXD_ROWS, 9: [6, 11], 5: [1, 21], 3: [1, 23] };
-const SPOTIFY: GroupPlacement = { rows: () => SPOTIFY_ROWS, 9: [2, 10], 5: [3, 27], 3: [1, 29] };
+// A scrapbook on whole cells: each piece's top-left cell per column count, a row between pieces stacked in the same
+// columns. Basketball, running and games never touch; a photo, books, Spotify or Letterboxd always sits between them.
+const LAYOUT = {
+    couple: { 9: [1, 1], 5: [1, 1], 3: [1, 1] },
+    basketball: { 9: [6, 1], 5: [3, 5], 3: [1, 4] },
+    running: { 9: [1, 5], 5: [3, 17], 3: [1, 20] },
+    spotify: { 9: [7, 6], 5: [1, 10], 3: [1, 9] },
+    bunnies: { 9: [4, 7], 5: [2, 22], 3: [1, 25] },
+    books: { 9: [1, 10], 5: [3, 32], 3: [1, 35] },
+    letterboxd: { 9: [4, 12], 5: [1, 26], 3: [1, 29] },
+    joel: { 9: [8, 13], 5: [4, 11], 3: [2, 16] },
+    games: { 9: [1, 13], 5: [2, 35], 3: [1, 38] },
+} satisfies Record<string, Spot>;
 
-/** The scrapbook's height in cells, down to the end of its lowest group. */
-const scrapbookRows = (groups: GroupPlacement[]) => (cols: Columns) =>
-    Math.max(...groups.map((group) => group[cols][1] - 1 + group.rows(cols)));
+/** The scrapbook's height in cells, down to the end of its lowest piece. */
+const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 16, 5: 37, 3: 40 };
+
+const at = (spot: Spot) => ({
+    col: perColumns((cols) => spot[cols][0]),
+    row: perColumns((cols) => spot[cols][1]),
+});
 
 const sum = (rows: number[]) => rows.reduce((total, size) => total + size, 0);
 
-type GroupProps = { placement: GroupPlacement; full?: boolean; part?: `passion-${PassionId}`; children: ReactNode };
-
-/** A group keeps its own 3-column layout, placed whole on the page grid. A `full` one follows the page's columns. */
-const Group = ({ placement, full, part, children }: GroupProps) => (
-    <Cell
-        data-page-part={part}
-        col={perColumns((cols) => placement[cols][0])}
-        row={perColumns((cols) => placement[cols][1])}
-        colSpan={full ? PAGE_COLUMNS : 3}
-        rowSpan={perColumns(placement.rows)}
-    >
-        {children}
-    </Cell>
-);
-
-type MeProps = { reviews?: Review[]; spotify?: TopItems | null } & HobbyFeeds;
+/** Every feed is deferred, so it's undefined at first, and null when its service is off or can't be reached. */
+type MeProps = {
+    reviews?: Review[];
+    spotify?: TopItems | null;
+    jazz?: JazzGames | null;
+    running?: RunningData | null;
+    books?: Shelf | null;
+    games?: GameLibrary | null;
+};
 
 export default function Me() {
     const { reviews, spotify, jazz, running, books, games } = usePage<MeProps>().props;
 
-    const rows = scrapbookRows([PHOTOS, HOBBIES, LETTERBOXD, SPOTIFY]);
     // The footer is 2 cells below the scrapbook, and gridline N is N - 0.5 cells down.
-    const gridlineRows = perColumns((cols) => sum(HEADER_ROWS) + rows(cols) + 2 + 0.5);
+    const gridlineRows = perColumns((cols) => sum(HEADER_ROWS) + SCRAPBOOK_ROWS[cols] + 2 + 0.5);
 
     return (
         <div className="relative min-h-dvh overflow-x-clip text-foreground">
@@ -96,25 +101,24 @@ export default function Me() {
                     </Grid>
 
                     <div data-page-part="content">
-                        <Grid cols={PAGE_COLUMNS} rows={perColumns(rows)}>
-                            <Group placement={PHOTOS} full part="passion-family">
-                                <div
-                                    id="family"
-                                    tabIndex={-1}
-                                    className="h-full scroll-mt-16 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                                >
-                                    <Photos />
-                                </div>
-                            </Group>
-                            <Group placement={HOBBIES} full>
-                                <Hobbies jazz={jazz} running={running} books={books} games={games} />
-                            </Group>
-                            <Group placement={LETTERBOXD}>
-                                <Letterboxd reviews={reviews} />
-                            </Group>
-                            <Group placement={SPOTIFY}>
+                        <Grid cols={PAGE_COLUMNS} rows={perColumns((cols) => SCRAPBOOK_ROWS[cols])}>
+                            <Photos
+                                placements={{
+                                    'emmy-and-joel': at(LAYOUT.couple),
+                                    joel: at(LAYOUT.joel),
+                                    bunnies: at(LAYOUT.bunnies),
+                                }}
+                            />
+                            <Basketball placement={at(LAYOUT.basketball)} jazz={jazz} />
+                            <Cell {...at(LAYOUT.spotify)} colSpan={3} rowSpan={SPOTIFY_ROWS}>
                                 <Spotify spotify={spotify} />
-                            </Group>
+                            </Cell>
+                            <Running placement={at(LAYOUT.running)} running={running} />
+                            <Cell {...at(LAYOUT.letterboxd)} colSpan={3} rowSpan={LETTERBOXD_ROWS}>
+                                <Letterboxd reviews={reviews} />
+                            </Cell>
+                            <Books placement={at(LAYOUT.books)} books={books} />
+                            <Games placement={at(LAYOUT.games)} games={games} />
                         </Grid>
                     </div>
                 </div>
