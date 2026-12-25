@@ -206,17 +206,29 @@ describe('the enlarged photo', () => {
 });
 
 describe('hobbies', () => {
-    it('shows drawings and facts, and says what is missing, without any feed', () => {
+    const FAVORITES = [
+        'The Fellowship of the Ring',
+        'J.R.R. Tolkien',
+        'Range',
+        'David Epstein',
+        'Dune',
+        'Frank Herbert',
+        'Elden Ring',
+        'Star Wars: Knights of the Old Republic',
+        'NBA 2K16',
+        'Torchlight 2',
+    ];
+
+    it('shows drawings, facts and favorites without any feed, and never calls one missing', () => {
         const html = render(NOT_CONNECTED);
 
         expect(html).toContain('href="/work/duncd-on"');
         expect(html).toContain('105.5 laps');
-        expect(html).toContain('goodreads isn’t connected right now');
-        expect(html).toContain('steam isn’t connected right now');
-    });
-
-    it("doesn't call a feed missing while it loads", () => {
-        expect(render()).not.toContain('isn’t connected');
+        expect(html).toContain('5:29');
+        expect(html).toContain('1:49');
+        expect(html).toContain('run a lap');
+        for (const favorite of FAVORITES) expect(html).toContain(`>${favorite}<`);
+        expect(html).not.toContain('connected');
     });
 
     it('shows what each feed brings', () => {
@@ -269,10 +281,11 @@ describe('hobbies', () => {
         });
 
         for (const text of [
-            'currently reading',
+            'reading now',
             'A Book',
             '4 out of 5 stars',
-            '3 h lately · 1,200.5 h total',
+            '3 h lately',
+            '1,200.5 h total',
             '100.5 mi',
             '12 runs this year',
             '42:40 · 8:32/mi',
@@ -280,10 +293,48 @@ describe('hobbies', () => {
             '110–123',
             'jazz vs pacers',
             'Sat, Dec 26',
+            ...FAVORITES,
         ]) {
             expect(html).toContain(text);
         }
         expect(html).not.toContain('laps');
+        expect(html).not.toContain('run a lap');
+    });
+});
+
+describe('the track runner', () => {
+    let root: Root;
+
+    const start = () =>
+        [...document.querySelectorAll<HTMLElement>('#running button')].find((button) =>
+            button.textContent?.includes('run a lap'),
+        )!;
+    const game = () => document.querySelector<HTMLElement>('[aria-roledescription="game"]');
+
+    beforeEach(() => {
+        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+        props = { running: null };
+        root = createRoot(document.body.appendChild(document.createElement('div')));
+        act(() => root.render(<Me />));
+    });
+
+    afterEach(() => {
+        act(() => root.unmount());
+        document.body.innerHTML = '';
+        vi.unstubAllGlobals();
+    });
+
+    it('waits to be started, takes focus, and gives it back on escape', () => {
+        expect(game()).toBeNull();
+
+        act(() => start().click());
+        expect(document.activeElement).toBe(game());
+
+        act(() => {
+            game()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        });
+        expect(game()).toBeNull();
+        expect(document.activeElement).toBe(start());
     });
 });
 

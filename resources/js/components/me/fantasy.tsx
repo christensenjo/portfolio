@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
-import { EmptyFeed, Hobby, SlashLink, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { Hobby, SlashLink, type HobbyPlacement } from '@/components/me/hobby-parts';
 import { linkTitleClassName } from '@/components/ui/text-link';
 import { cn } from '@/lib/utils';
 import type { Book, Game, GameLibrary, Shelf } from '@/types';
@@ -13,59 +13,103 @@ type FantasyProps = {
     games?: GameLibrary | null;
 };
 
-/** What Joel is reading, over what he's playing. */
+// Short enough to share a row with "/goodreads" in two cells.
+const SHELF_LABELS: Record<string, string> = { read: 'recently read', 'currently-reading': 'reading now' };
+
+const FAVORITE_BOOKS = [
+    { title: 'The Fellowship of the Ring', author: 'J.R.R. Tolkien' },
+    { title: 'Range', author: 'David Epstein' },
+    { title: 'Dune', author: 'Frank Herbert' },
+];
+
+const FAVORITE_GAMES = ['Elden Ring', 'Star Wars: Knights of the Old Republic', 'NBA 2K16', 'Torchlight 2'];
+
+/** What Joel is reading, over what he's playing, each beside his favorites. */
 export const Fantasy = ({ placement, books, games }: FantasyProps) => (
     <Hobby id="fantasy" placement={placement}>
         <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface>
-            {books ? (
-                <Feed
-                    label={books.name === 'read' ? 'recently read' : books.name.replaceAll('-', ' ')}
-                    link={<SlashLink href={books.profile} name="goodreads" />}
-                >
-                    <ul className="grid min-h-0 grid-cols-2 gap-3">
-                        {books.books.map((book) => (
-                            <BookItem key={book.url} book={book} />
+            <WithFavorites
+                favorites={
+                    <ul className="flex flex-col gap-1.5">
+                        {FAVORITE_BOOKS.map(({ title, author }) => (
+                            <li key={title} className="text-xs leading-tight">
+                                <span className="block font-bold">{title}</span>
+                                <span className="text-muted-foreground">{author}</span>
+                            </li>
                         ))}
                     </ul>
-                </Feed>
-            ) : (
-                <EmptyFeed name="goodreads" settled={books === null}>
+                }
+            >
+                {books ? (
+                    <Feed
+                        label={SHELF_LABELS[books.name] ?? books.name.replaceAll('-', ' ')}
+                        link={<SlashLink href={books.profile} name="goodreads" />}
+                    >
+                        <ul className="flex min-h-0 flex-col gap-2">
+                            {books.books.map((book) => (
+                                <BookItem key={book.url} book={book} />
+                            ))}
+                        </ul>
+                    </Feed>
+                ) : (
                     <Bookshelf />
-                </EmptyFeed>
-            )}
+                )}
+            </WithFavorites>
         </Cell>
         <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface>
-            {games ? (
-                <Feed
-                    label={games.recent ? 'recently played' : 'most played'}
-                    link={<SlashLink href={games.profile} name="steam" />}
-                >
-                    <ul className="flex min-h-0 flex-col gap-2">
-                        {games.games.map((game) => (
-                            <GameItem key={game.id} game={game} />
+            <WithFavorites
+                favorites={
+                    <ol className="flex flex-col gap-1.5">
+                        {FAVORITE_GAMES.map((game, index) => (
+                            <li key={game} className="flex gap-1.5 text-xs leading-tight">
+                                <span className="font-mono text-primary-text tabular-nums">{index + 1}</span>
+                                <span className="font-bold">{game}</span>
+                            </li>
                         ))}
-                    </ul>
-                </Feed>
-            ) : (
-                <EmptyFeed name="steam" settled={games === null}>
+                    </ol>
+                }
+            >
+                {games ? (
+                    <Feed
+                        label={games.recent ? 'recently played' : 'most played'}
+                        link={<SlashLink href={games.profile} name="steam" />}
+                    >
+                        <ul className="flex min-h-0 flex-col gap-2">
+                            {games.games.map((game) => (
+                                <GameItem key={game.id} game={game} />
+                            ))}
+                        </ul>
+                    </Feed>
+                ) : (
                     <Dungeon />
-                </EmptyFeed>
-            )}
+                )}
+            </WithFavorites>
         </Cell>
     </Hobby>
+);
+
+/** A feed or its drawing in two cells, and Joel's favorites, which need no feed, in the third. */
+const WithFavorites = ({ favorites, children }: { favorites: ReactNode; children: ReactNode }) => (
+    <div className="grid h-full grid-cols-[1fr_calc(var(--cell)-var(--stroke)/2)]">
+        <div className="min-w-0 overflow-hidden">{children}</div>
+        <div className="flex min-h-0 flex-col gap-2 border-l border-dashed border-gridline px-3 pt-2 pb-3">
+            <p className="font-mono text-[11.5px] leading-4 text-muted-foreground">favorites</p>
+            {favorites}
+        </div>
+    </div>
 );
 
 const Feed = ({ label, link, children }: { label: string; link: ReactNode; children: ReactNode }) => (
     <div className="grid h-full grid-rows-[auto_1fr] gap-2 px-3 pt-2 pb-3">
         <div className="flex items-baseline justify-between gap-3">
-            <p className="font-mono text-[11.5px] leading-4 text-muted-foreground">{label}</p>
+            <p className="min-w-0 truncate font-mono text-[11.5px] leading-4 text-muted-foreground">{label}</p>
             {link}
         </div>
         {children}
     </div>
 );
 
-const coverClassName = 'aspect-2/3 w-18 shrink-0 self-start border-(length:--stroke) border-border';
+const coverClassName = 'aspect-2/3 w-10 shrink-0 self-start border-(length:--stroke) border-border';
 
 const BookItem = ({ book }: { book: Book }) => (
     <li className="min-w-0">
@@ -79,8 +123,8 @@ const BookItem = ({ book }: { book: Book }) => (
                 <img
                     src={book.cover}
                     alt=""
-                    width={72}
-                    height={108}
+                    width={40}
+                    height={60}
                     loading="lazy"
                     className={`${coverClassName} object-cover`}
                 />
@@ -88,11 +132,11 @@ const BookItem = ({ book }: { book: Book }) => (
                 <span aria-hidden className={`${coverClassName} bg-muted`} />
             )}
             <span className="min-w-0 text-sm leading-tight">
-                <span className={cn(linkTitleClassName, 'line-clamp-4 font-bold break-words')}>{book.title}</span>
-                <span className="mt-1 line-clamp-2 text-xs text-muted-foreground">{book.author}</span>
+                <span className={cn(linkTitleClassName, 'line-clamp-2 font-bold break-words')}>{book.title}</span>
+                <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{book.author}</span>
                 {book.rating !== null && (
                     <span
-                        className="mt-1 block text-xs text-primary-text"
+                        className="mt-0.5 block text-xs text-primary-text"
                         role="img"
                         aria-label={`${book.rating} out of 5 stars`}
                     >
@@ -118,12 +162,16 @@ const GameItem = ({ game }: { game: Game }) => (
                 width={460}
                 height={215}
                 loading="lazy"
-                className="aspect-460/215 w-30 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
+                className="aspect-460/215 w-20 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
             />
             <span className="min-w-0 text-sm leading-snug">
-                <span className={cn(linkTitleClassName, 'line-clamp-2 font-bold')}>{game.name}</span>
+                <span className={cn(linkTitleClassName, 'line-clamp-1 font-bold')}>{game.name}</span>
+                {game.recent_hours !== null && (
+                    <span className="block text-xs text-muted-foreground tabular-nums">
+                        {game.recent_hours.toLocaleString('en-US')} h lately
+                    </span>
+                )}
                 <span className="block text-xs text-muted-foreground tabular-nums">
-                    {game.recent_hours !== null && `${game.recent_hours.toLocaleString('en-US')} h lately · `}
                     {game.hours.toLocaleString('en-US')} h total
                 </span>
             </span>
@@ -134,25 +182,25 @@ const GameItem = ({ game }: { game: Game }) => (
 type Spine = { left: number; width: number; height: number; bands: number; accent?: boolean };
 
 const SPINES: Spine[] = [
-    { left: 24, width: 22, height: 118, bands: 2 },
-    { left: 46, width: 15, height: 104, bands: 1 },
-    { left: 61, width: 30, height: 132, bands: 3, accent: true },
-    { left: 91, width: 18, height: 96, bands: 2 },
-    { left: 109, width: 18, height: 96, bands: 2 },
-    { left: 127, width: 18, height: 96, bands: 2 },
-    { left: 145, width: 26, height: 124, bands: 1 },
-    { left: 171, width: 14, height: 110, bands: 1 },
-    { left: 185, width: 34, height: 138, bands: 2 },
-    { left: 219, width: 20, height: 114, bands: 3, accent: true },
-    { left: 239, width: 24, height: 100, bands: 1 },
+    { left: 14, width: 22, height: 118, bands: 2 },
+    { left: 36, width: 30, height: 132, bands: 3, accent: true },
+    { left: 66, width: 18, height: 96, bands: 2 },
+    { left: 84, width: 18, height: 96, bands: 2 },
+    { left: 102, width: 34, height: 138, bands: 2 },
+    { left: 136, width: 20, height: 114, bands: 3, accent: true },
+    { left: 156, width: 24, height: 100, bands: 1 },
 ];
 
 const SHELF = 146;
 
+// The leaning book stands on its bottom-left corner, tipped until its spine meets the last book's top corner.
+const LEAN_DEGREES = 16;
+const LEAN_FOOT = 180 + 100 * Math.tan((LEAN_DEGREES * Math.PI) / 180);
+
 /** A shelf of untitled books, the last one leaning on the rest. */
 const Bookshelf = () => (
     <svg
-        viewBox="0 0 367 182"
+        viewBox="0 0 243 182"
         preserveAspectRatio="xMidYMid slice"
         className="size-full"
         fill="none"
@@ -168,25 +216,17 @@ const Bookshelf = () => (
                 ))}
             </g>
         ))}
-        {/* Tipped about its bottom-right corner until its top-left one meets the last book. */}
-        <g transform={`rotate(-14 311 ${SHELF})`}>
-            <rect x="289" y={SHELF - 108} width="22" height="108" />
-            <path d={`M289 ${SHELF - 96}h22M289 ${SHELF - 12}h22`} />
+        <g transform={`rotate(-${LEAN_DEGREES} ${LEAN_FOOT} ${SHELF})`}>
+            <rect x={LEAN_FOOT} y={SHELF - 108} width="22" height="108" />
+            <path d={`M${LEAN_FOOT} ${SHELF - 96}h22M${LEAN_FOOT} ${SHELF - 12}h22`} />
         </g>
-        <path d={`M0 ${SHELF}H367M0 ${SHELF + 6}H367`} />
+        <path d={`M0 ${SHELF}H243M0 ${SHELF + 6}H243`} />
     </svg>
 );
 
 /** A dungeon map on 16px tiles: four rooms and their corridors, with a route from the stairs to the summoning circle. */
 const Dungeon = () => (
-    <svg
-        viewBox="0 0 367 244"
-        preserveAspectRatio="xMidYMid slice"
-        className="size-full"
-        fill="none"
-        stroke="currentColor"
-        aria-hidden="true"
-    >
+    <svg viewBox="16 16 336 208" className="size-full" fill="none" stroke="currentColor" aria-hidden="true">
         <defs>
             <pattern id="dungeon-tiles" width="16" height="16" patternUnits="userSpaceOnUse">
                 <path d="M16 0H0V16" className="stroke-gridline" />
@@ -207,7 +247,7 @@ const Dungeon = () => (
         </g>
         <path
             d="M72 152V72H240"
-            className="stroke-primary"
+            className="stroke-primary motion-safe:animate-march"
             strokeWidth="3"
             strokeDasharray="1 7"
             strokeLinecap="round"
