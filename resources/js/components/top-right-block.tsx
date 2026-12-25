@@ -45,7 +45,7 @@ export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps)
                 <ThemeToggle />
             </div>
 
-            <nav className="mt-7 flex grow items-center px-3 pb-4" aria-label="Social links">
+            <nav className="mt-2.5 flex grow items-center px-3 pb-4" aria-label="Social links">
                 <ul className="grid w-full gap-2 text-sm">
                     {socialLinks.map((link) => (
                         <li key={link.href}>
