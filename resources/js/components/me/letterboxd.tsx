@@ -17,6 +17,12 @@ const TOP_FOUR = [
     },
 ];
 
+/**
+ * A top-4 poster's height: a quarter of the 3-cell row, less the cell's padding (`p-3`), the 3 gaps (`gap-2`)
+ * and the poster's own border, at 2:3. Spotify sizes its album art to match.
+ */
+export const POSTER_HEIGHT = 'calc((var(--cell) * 3 - var(--stroke) - 1.5rem - 1.5rem) / 4 * 1.5 - var(--stroke) * 3)';
+
 const stars = (rating: number) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');
 
 /** Top 4 posters over the latest reviews. `reviews` is deferred: undefined until it loads after the first render. */

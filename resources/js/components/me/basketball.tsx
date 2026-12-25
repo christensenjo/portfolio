@@ -29,14 +29,15 @@ export const Basketball = ({ placement, jazz }: { placement: HobbyPlacement; jaz
     >
         <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface>
             <div className="relative h-full overflow-hidden">
-                {/* Zoomed in on the two shot charts, which fill a 2:1 frame at the bottom of the screenshot. */}
+                {/* Zoomed in on the two shot charts, which fill a 2:1 frame at the bottom of the screenshot.
+                    With motion allowed, it pans slowly up to the game's scoreboard and back. */}
                 <img
                     src="/images/primestats.png"
-                    alt="Shot charts for both teams on a Prime Stats game page"
+                    alt="A Prime Stats game page: the scoreboard and both teams' shot charts"
                     width={1878}
                     height={872}
                     loading="lazy"
-                    className="absolute bottom-0 left-[-29%] w-[160.5%] max-w-none"
+                    className="absolute bottom-0 left-[-29%] w-[160.5%] max-w-none motion-safe:animate-screenshot-pan"
                 />
             </div>
         </Cell>
