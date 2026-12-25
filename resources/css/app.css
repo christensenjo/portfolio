@@ -47,6 +47,7 @@
     --radius-4xl: calc(var(--radius) + 16px);
     --animate-wave: wave 1.2s ease-in-out infinite alternate;
     --animate-photo-wobble: photo-wobble 420ms ease-out;
+    --animate-screenshot-pan: screenshot-pan 28s ease-in-out infinite alternate;
 
     @keyframes wave {
         from {
@@ -70,6 +71,21 @@
         }
         100% {
             rotate: var(--tilt);
+        }
+    }
+
+    /* The Prime Stats screenshot, anchored to its frame's bottom, drifts up to the scoreboard at its top and back.
+       It starts where it rests without motion and only zooms in, so no edge ever shows. */
+    @keyframes screenshot-pan {
+        0%,
+        15% {
+            translate: 0 0;
+            scale: 1;
+        }
+        85%,
+        100% {
+            translate: 0 34%;
+            scale: 1.06;
         }
     }
 }
