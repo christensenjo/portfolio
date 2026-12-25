@@ -2,7 +2,9 @@ import { Link } from '@inertiajs/react';
 import type { MouseEvent } from 'react';
 
 import { Cell, Grid } from '@/components/grid';
+import { linkClassName, linkTitleClassName } from '@/components/ui/text-link';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { isPlainClick, openJob } from '@/lib/job-morph';
 import type { Job, SideProject } from '@/types';
@@ -98,7 +100,7 @@ export const WorkSection = ({
                                     <span
                                         data-job-part="name"
                                         data-job-slug={job.slug}
-                                        className="inline-block font-bold transition-colors group-hover:text-primary-text group-focus-visible:text-primary-text"
+                                        className={cn(linkTitleClassName, 'inline-block font-bold')}
                                     >
                                         {job.name}
                                     </span>
@@ -134,12 +136,13 @@ export const WorkSection = ({
                 <p className="mb-3 text-base">side projects, etc</p>
                 <div className="grid grid-cols-2 grid-rows-2 gap-2" style={{ justifyItems: 'end' }}>
                     {sideProjects.slice(0, 4).map((project) => (
+                        // No ↗ here: two names side by side already fill the cell.
                         <a
                             key={project.name}
                             href={project.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-fit max-w-26 text-base whitespace-nowrap transition-colors hover:text-primary-text"
+                            className={cn(linkClassName, 'w-fit max-w-26 text-base whitespace-nowrap')}
                         >
                             /<span className="font-bold">{project.name}</span>
                         </a>

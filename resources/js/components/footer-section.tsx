@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { onPlainClick, openSystem } from '@/lib/job-morph';
 
+import { linkClassName } from '@/components/ui/text-link';
 import type { SocialLink } from '@/lib/social-links';
 import { cn } from '@/lib/utils';
 
@@ -160,7 +161,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 text-base transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className={cn(linkClassName, 'flex items-center gap-2 text-base')}
                         >
                             <span>{link.label}</span>
                             <span className="text-primary">
@@ -174,7 +175,7 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                     <Link
                         href="/system"
                         onClick={openSystemFromHome}
-                        className="flex items-center gap-2 text-base text-primary-text transition-colors hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className={cn(linkClassName, 'flex items-center gap-2 text-base')}
                     >
                         <span>/system</span>
                         <span className="text-primary">

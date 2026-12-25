@@ -2,7 +2,9 @@ import { Link } from '@inertiajs/react';
 
 import { Cell, Grid } from '@/components/grid';
 import { PassionList } from '@/components/passions';
+import { linkClassName } from '@/components/ui/text-link';
 import { onPlainClick, openMe } from '@/lib/job-morph';
+import { cn } from '@/lib/utils';
 
 const EducationIcon = ({ className = 'size-5' }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
@@ -74,7 +76,10 @@ export const AboutSection = () => {
                     <Link
                         href="/me"
                         onClick={onPlainClick(() => openMe())}
-                        className="flex h-full w-full items-center px-3 font-title text-xl font-bold text-balance decoration-foreground/60 decoration-dashed underline-offset-4 hover:underline focus-visible:underline"
+                        className={cn(
+                            linkClassName,
+                            'flex h-full w-full items-center rounded-none px-3 font-title text-xl font-bold text-balance focus-visible:ring-inset',
+                        )}
                     >
                         {'{ more about me }'}
                     </Link>

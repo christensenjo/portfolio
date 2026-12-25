@@ -4,6 +4,7 @@ import { BackCell } from '@/components/back-cell';
 import { Cell, Grid } from '@/components/grid';
 import { AccentDot, chipClassName } from '@/components/system/parts';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { linkClassName } from '@/components/ui/text-link';
 import { primaryOptions, useTheme, type AccentName } from '@/hooks/use-theme';
 import { PAGE_COLUMNS, perColumns } from '@/lib/page-columns';
 import { closePage, onPlainClick } from '@/lib/job-morph';
@@ -56,7 +57,7 @@ export const SystemHeader = ({ sections }: { sections: SectionLink[] }) => (
                     <a
                         key={section.id}
                         href={`#${section.id}`}
-                        className="flex justify-between rounded-sm font-mono text-[13px] leading-5 transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className={cn(linkClassName, 'flex justify-between font-mono text-[13px] leading-5')}
                     >
                         <span>{section.name}</span>
                         <span className="text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>

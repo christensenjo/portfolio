@@ -1,5 +1,7 @@
 import { Cell, Grid } from '@/components/grid';
 import { SlashLink } from '@/components/me/hobby-parts';
+import { linkClassName, linkTitleClassName } from '@/components/ui/text-link';
+import { cn } from '@/lib/utils';
 import type { TopItems } from '@/types';
 
 // The link's half-row, a full cell's height for each of the five tracks, and the artists' half-row.
@@ -45,7 +47,12 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                                 >
                                     {index + 1}
                                 </span>
-                                <span className="mt-1 line-clamp-2 text-lg leading-tight font-bold transition-colors group-hover:text-primary-text">
+                                <span
+                                    className={cn(
+                                        linkTitleClassName,
+                                        'mt-1 line-clamp-2 text-lg leading-tight font-bold',
+                                    )}
+                                >
                                     {track.name}
                                 </span>
                                 <span className="mt-1 block truncate text-sm text-muted-foreground">
@@ -67,12 +74,7 @@ export const Spotify = ({ spotify }: { spotify: TopItems }) => (
                                 ·{' '}
                             </span>
                         )}
-                        <a
-                            href={artist.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="transition-colors outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring"
-                        >
+                        <a href={artist.url} target="_blank" rel="noopener noreferrer" className={linkClassName}>
                             {artist.name}
                         </a>
                     </span>

@@ -3,7 +3,7 @@ import { InstallCommand, Label, REGISTRY_URL } from '@/components/system/parts';
 import { Badge } from '@/components/ui/badge';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 
-const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip'];
+const ITEMS = ['grid', 'badge', 'toggle', 'navigation-menu', 'tooltip', 'text-link'];
 
 const THEME_TOKENS = ['--cell', '--stroke', '--gridline', 'data-accent'];
 

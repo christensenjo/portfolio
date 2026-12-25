@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 
 import { Cell } from '@/components/grid';
 import { Hobby, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { linkClassName, linkTitleClassName } from '@/components/ui/text-link';
+import { cn } from '@/lib/utils';
 import type { JazzGame, JazzGames } from '@/types';
 
 // Fixed to Utah's time zone, so the date doesn't depend on where the page renders.
@@ -20,10 +22,7 @@ export const Basketball = ({ placement, jazz }: { placement: HobbyPlacement; jaz
         id="basketball"
         placement={placement}
         link={
-            <Link
-                href="/work/duncd-on"
-                className="text-base transition-colors outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <Link href="/work/duncd-on" className={cn(linkClassName, 'text-base')}>
                 /<span className="font-bold">primestats</span>
             </Link>
         }
@@ -75,7 +74,7 @@ const JazzRow = ({ game, label }: { game: JazzGame; label: string }) => (
             className="group flex h-full items-center gap-3 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
             <span className="w-9 shrink-0 font-mono text-[11.5px] text-muted-foreground">{label}</span>
-            <span className="min-w-0 flex-1 truncate font-bold transition-colors group-hover:text-primary-text">
+            <span className={cn(linkTitleClassName, 'min-w-0 flex-1 truncate font-bold')}>
                 jazz {game.home ? 'vs' : '@'} {game.opponent.toLowerCase()}
             </span>
             {game.score ? (

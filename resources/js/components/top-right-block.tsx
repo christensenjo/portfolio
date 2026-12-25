@@ -1,5 +1,7 @@
 import { Cell, type Placement } from '@/components/grid';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { linkClassName } from '@/components/ui/text-link';
+import { cn } from '@/lib/utils';
 
 type SocialLink = {
     label: string;
@@ -53,7 +55,10 @@ export const TopRightBlock = ({ socialLinks, ...placement }: TopRightBlockProps)
                                 href={link.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex w-full items-center justify-between gap-4 rounded-sm text-base text-foreground transition-colors hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                className={cn(
+                                    linkClassName,
+                                    'flex w-full items-center justify-between gap-4 text-base text-foreground',
+                                )}
                             >
                                 <span>{link.label}</span>
                                 <span className="text-primary">

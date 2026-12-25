@@ -4,6 +4,7 @@ import { Cell } from '@/components/grid';
 import { InstallCommand, Label } from '@/components/system/parts';
 import { ThemeIcons } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
+import { ExternalLink, linkClassName } from '@/components/ui/text-link';
 import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
@@ -122,7 +123,38 @@ const SPECIMENS: Specimen[] = [
             { label: 'reduced motion', specimen: <span className="text-xs">no scale, fade only</span> },
         ],
     },
+    {
+        item: 'text-link',
+        title: 'Text Link',
+        file: 'components/ui/text-link.tsx',
+        span: 1,
+        states: [
+            { label: 'default', specimen: <LinkSpecimen /> },
+            { label: ':hover', specimen: <LinkSpecimen className="text-primary-text" /> },
+            { label: ':focus-visible', specimen: <LinkSpecimen className="text-primary-text ring-2 ring-ring" /> },
+            {
+                label: 'external',
+                specimen: (
+                    <ExternalLink href="https://github.com/christensenjo">
+                        <span>
+                            /<span className="font-bold">github</span>
+                        </span>
+                    </ExternalLink>
+                ),
+            },
+        ],
+    },
 ];
+
+// Every link: the text colour at rest and the accent on hover and focus. Links off the site add the accent ↗,
+// except where an icon or a picture already marks them (social links, posters, whole-row links) or a grid has no room.
+function LinkSpecimen({ className }: { className?: string }) {
+    return (
+        <a href="#components" className={cn(linkClassName, className)}>
+            /<span className="font-bold">system</span>
+        </a>
+    );
+}
 
 function ToggleSpecimen({ pressed = false, className }: { pressed?: boolean; className?: string }) {
     return (

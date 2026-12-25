@@ -5,6 +5,7 @@ import { FooterSection } from '@/components/footer-section';
 import { Cell, Grid, Gridlines } from '@/components/grid';
 import { Seo } from '@/components/seo';
 import { Badge } from '@/components/ui/badge';
+import { ExternalLink } from '@/components/ui/text-link';
 import { useSnappedRows } from '@/hooks/use-snapped-rows';
 import { closeJob, isPlainClick } from '@/lib/job-morph';
 import { SOCIAL_LINKS } from '@/lib/social-links';
@@ -29,19 +30,6 @@ const gapAfter = (position: number) => {
 const CONTENT_START = 2.5;
 
 const sum = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0);
-
-const ExternalIcon = () => (
-    <svg
-        viewBox="0 0 10 10"
-        className="size-2.5 text-primary"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        aria-hidden="true"
-    >
-        <path d="M2 8 8 2M3.5 2H8v4.5" />
-    </svg>
-);
 
 export default function Show({ job }: { job: Job }) {
     // Body and stack strip are measured; these estimates are the first render, on the server and the client alike.
@@ -103,15 +91,7 @@ export default function Show({ job }: { job: Job }) {
                                     <span className="tabular-nums">
                                         <Month value={job.start} /> – {job.end ? <Month value={job.end} /> : 'now'}
                                     </span>
-                                    <a
-                                        href={job.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-baseline gap-1 transition-colors hover:text-primary-text"
-                                    >
-                                        {host(job.href)}
-                                        <ExternalIcon />
-                                    </a>
+                                    <ExternalLink href={job.href}>{host(job.href)}</ExternalLink>
                                 </div>
                             </Cell>
 

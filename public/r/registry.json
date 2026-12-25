@@ -190,6 +190,18 @@
             }
         },
         {
+            "name": "text-link",
+            "type": "registry:ui",
+            "title": "Text Link",
+            "registryDependencies": ["utils", "@joel/theme"],
+            "files": [
+                {
+                    "path": "resources/js/components/ui/text-link.tsx",
+                    "type": "registry:ui"
+                }
+            ]
+        },
+        {
             "name": "grid",
             "type": "registry:component",
             "title": "Grid",

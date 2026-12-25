@@ -1,5 +1,7 @@
 import { Cell } from '@/components/grid';
 import { Hobby, SlashLink, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { linkTitleClassName } from '@/components/ui/text-link';
+import { cn } from '@/lib/utils';
 import type { Run, Running as RunningData } from '@/types';
 
 const LAP_METRES = 400;
@@ -57,9 +59,7 @@ const RunRow = ({ run }: { run: Run }) => (
             className="group flex h-full items-center justify-between gap-3 px-3 text-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
             <span className="min-w-0">
-                <span className="block truncate font-bold transition-colors group-hover:text-primary-text">
-                    {run.name}
-                </span>
+                <span className={cn(linkTitleClassName, 'block truncate font-bold')}>{run.name}</span>
                 <time dateTime={run.started} className="block text-xs text-muted-foreground">
                     {run.date}
                 </time>

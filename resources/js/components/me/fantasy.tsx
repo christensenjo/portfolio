@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { Cell } from '@/components/grid';
 import { EmptyFeed, Hobby, SlashLink, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { linkTitleClassName } from '@/components/ui/text-link';
+import { cn } from '@/lib/utils';
 import type { Book, Game, GameLibrary, Shelf } from '@/types';
 
 type FantasyProps = {
@@ -86,9 +88,7 @@ const BookItem = ({ book }: { book: Book }) => (
                 <span aria-hidden className={`${coverClassName} bg-muted`} />
             )}
             <span className="min-w-0 text-sm leading-tight">
-                <span className="line-clamp-4 font-bold break-words transition-colors group-hover:text-primary-text">
-                    {book.title}
-                </span>
+                <span className={cn(linkTitleClassName, 'line-clamp-4 font-bold break-words')}>{book.title}</span>
                 <span className="mt-1 line-clamp-2 text-xs text-muted-foreground">{book.author}</span>
                 {book.rating !== null && (
                     <span
@@ -121,9 +121,7 @@ const GameItem = ({ game }: { game: Game }) => (
                 className="aspect-460/215 w-30 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
             />
             <span className="min-w-0 text-sm leading-snug">
-                <span className="line-clamp-2 font-bold transition-colors group-hover:text-primary-text">
-                    {game.name}
-                </span>
+                <span className={cn(linkTitleClassName, 'line-clamp-2 font-bold')}>{game.name}</span>
                 <span className="block text-xs text-muted-foreground tabular-nums">
                     {game.recent_hours !== null && `${game.recent_hours.toLocaleString('en-US')} h lately · `}
                     {game.hours.toLocaleString('en-US')} h total

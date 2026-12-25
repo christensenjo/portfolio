@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Cell, Grid, type Placement } from '@/components/grid';
 import { PASSIONS, type PassionId } from '@/components/passions';
+import { ExternalLink } from '@/components/ui/text-link';
 
 export type HobbyPlacement = Pick<Placement, 'col' | 'row'>;
 
@@ -48,14 +49,11 @@ export const Hobby = ({ id, placement, link, children }: HobbyProps) => (
 
 /** A link out in the "/spotify" and "/letterboxd" style. */
 export const SlashLink = ({ href, name }: { href: string; name: string }) => (
-    <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-base transition-colors outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring"
-    >
-        /<span className="font-bold">{name}</span>
-    </a>
+    <ExternalLink href={href} className="text-base">
+        <span>
+            /<span className="font-bold">{name}</span>
+        </span>
+    </ExternalLink>
 );
 
 /** What a feed's cell shows without data: a drawing, labelled once the feed is known to be missing. */
