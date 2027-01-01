@@ -2,9 +2,6 @@ import { Cell } from '@/components/grid';
 import { Feed, Hobby, WithFavorites, type HobbyPlacement } from '@/components/me/hobby-parts';
 import { RECENTLY_FINISHED } from '@/lib/recently-finished';
 
-// `read` is a calendar day, so it's formatted in UTC, where its ISO date parses to.
-const READ_ON = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-
 const FAVORITE_BOOKS = [
     { title: 'The Fellowship of the Ring', author: 'J.R.R. Tolkien' },
     { title: 'Range', author: 'David Epstein' },
@@ -33,7 +30,7 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
                 {RECENTLY_FINISHED.length > 0 ? (
                     <Feed label="recently finished">
                         <ul className="flex min-h-0 min-w-0 flex-col gap-1.5">
-                            {RECENTLY_FINISHED.map(({ title, author, read, cover }) => (
+                            {RECENTLY_FINISHED.map(({ title, author, cover }) => (
                                 <li key={title} className="flex min-w-0 items-center gap-2 text-xs leading-tight">
                                     <img
                                         src={cover}
@@ -45,9 +42,7 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
                                     />
                                     <span className="min-w-0">
                                         <span className="block truncate font-bold">{title}</span>
-                                        <span className="block truncate text-muted-foreground">
-                                            {author} · <time dateTime={read}>{READ_ON.format(new Date(read))}</time>
-                                        </span>
+                                        <span className="block truncate text-muted-foreground">{author}</span>
                                     </span>
                                 </li>
                             ))}
