@@ -69,20 +69,23 @@ describe('/me', () => {
     });
 
     it('runs the gridlines down to the footer, 2 cells below the scrapbook', () => {
-        // 1.5 cells of header, 42, 39 and 17 of scrapbook, and the footer's margin of 2.
+        // 1.5 cells of header, 42, 43 and 22 of scrapbook, and the footer's margin of 2.
         expect(gridlineHeights(html)).toEqual([
             'calc(var(--cell) * 45 + var(--cell-half))',
-            'calc(var(--cell) * 42 + var(--cell-half))',
-            'calc(var(--cell) * 20 + var(--cell-half))',
+            'calc(var(--cell) * 46 + var(--cell-half))',
+            'calc(var(--cell) * 25 + var(--cell-half))',
         ]);
     });
 
-    it('keeps basketball, running and games apart at every width, never side by side or stacked', () => {
-        const cells = [...html.matchAll(/style="([^"]*)"><div id="(basketball|running|games)"/g)];
-        expect(cells.map(([, , id]) => id).sort()).toEqual(['basketball', 'games', 'running']);
+    it('keeps every photo and module at least a cell from the others at every width, never touching', () => {
+        const page = Object.assign(document.createElement('div'), { innerHTML: html });
+        const pieces = [...page.querySelector('[data-page-part="content"] > div')!.children];
+        // Three photos, basketball, running, Spotify, Letterboxd, books and games.
+        expect(pieces).toHaveLength(9);
 
         for (const breakpoint of ['base', 'sm', 'wide']) {
-            const boxes = cells.map(([, style]) => {
+            const boxes = pieces.map((piece) => {
+                const style = piece.getAttribute('style')!;
                 const span = (axis: string) =>
                     new RegExp(`--grid-${axis}-${breakpoint}:(\\d+) / span (\\d+)`).exec(style)!.slice(1).map(Number);
                 const [col, cols] = span('column');

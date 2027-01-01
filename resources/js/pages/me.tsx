@@ -21,22 +21,23 @@ const LETTERBOXD_ROWS = 5;
 
 type Spot = Record<Columns, [col: number, row: number]>;
 
-// A scrapbook on whole cells: each piece's top-left cell per column count, a row between pieces stacked in the same
-// columns. Basketball, running and games never touch; a photo, books, Spotify or Letterboxd always sits between them.
+// A scrapbook on whole cells: each piece's top-left cell per column count. Every piece keeps at least a cell of clear
+// space from the others, side by side or stacked, so none touch at a side or corner. Basketball, running and games
+// never touch; a photo, books, Spotify or Letterboxd always sits between them.
 const LAYOUT = {
     couple: { 9: [1, 1], 5: [1, 1], 3: [1, 1] },
     basketball: { 9: [6, 1], 5: [3, 5], 3: [1, 4] },
-    running: { 9: [1, 5], 5: [3, 17], 3: [1, 20] },
+    running: { 9: [1, 5], 5: [1, 21], 3: [1, 20] },
     spotify: { 9: [7, 6], 5: [1, 10], 3: [1, 9] },
-    bunnies: { 9: [4, 7], 5: [2, 22], 3: [1, 25] },
-    books: { 9: [1, 10], 5: [3, 26], 3: [1, 29] },
-    letterboxd: { 9: [4, 12], 5: [1, 31], 3: [1, 34] },
-    joel: { 9: [8, 13], 5: [4, 11], 3: [2, 16] },
-    games: { 9: [1, 15], 5: [2, 37], 3: [1, 40] },
+    bunnies: { 9: [3, 10], 5: [3, 26], 3: [1, 25] },
+    books: { 9: [7, 13], 5: [1, 30], 3: [1, 29] },
+    letterboxd: { 9: [1, 14], 5: [3, 35], 3: [1, 34] },
+    joel: { 9: [8, 18], 5: [4, 17], 3: [2, 16] },
+    games: { 9: [4, 20], 5: [1, 41], 3: [1, 40] },
 } satisfies Record<string, Spot>;
 
 /** The scrapbook's height in cells, down to the end of its lowest piece. */
-const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 17, 5: 39, 3: 42 };
+const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 22, 5: 43, 3: 42 };
 
 const at = (spot: Spot) => ({
     col: perColumns((cols) => spot[cols][0]),
