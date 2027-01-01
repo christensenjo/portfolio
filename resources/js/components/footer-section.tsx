@@ -178,7 +178,9 @@ export const FooterSection = ({ className, socialLinks }: FooterSectionProps) =>
                         className={cn(linkClassName, 'flex items-center gap-2 text-base')}
                     >
                         <span>/system</span>
-                        <SystemIcon />
+                        <span className="text-primary">
+                            <SystemIcon />
+                        </span>
                     </Link>
                 </nav>
             </div>
