@@ -1,9 +1,7 @@
-pub mod goodreads;
 pub mod jazz;
 pub mod letterboxd;
 pub mod spotify;
 pub mod steam;
-pub mod strava;
 
 use laravel::cache;
 use laravel::prelude::*;

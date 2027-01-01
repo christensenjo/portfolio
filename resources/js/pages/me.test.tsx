@@ -5,13 +5,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import type { GameLibrary, JazzGames, Running, Shelf, TopItems } from '@/types';
+import type { GameLibrary, JazzGames, TopItems } from '@/types';
 
 type Props = {
     spotify?: TopItems | null;
-    books?: Shelf | null;
     games?: GameLibrary | null;
-    running?: Running | null;
     jazz?: JazzGames | null;
 };
 
@@ -41,7 +39,7 @@ const SPOTIFY: TopItems = {
     artists: [{ name: 'Somebody', url: 'https://open.spotify.com/artist/1' }],
 };
 
-const NOT_CONNECTED: Props = { spotify: null, books: null, games: null, running: null, jazz: null };
+const NOT_CONNECTED: Props = { spotify: null, games: null, jazz: null };
 
 /** Each breakpoint's last gridline, from the height of its gridlines. */
 const gridlineHeights = (html: string) => [...html.matchAll(/--cols:\d;height:([^"]+)"/g)].map(([, height]) => height);
@@ -255,31 +253,11 @@ describe('hobbies', () => {
 
     it('shows what each feed brings', () => {
         const html = render({
-            books: {
-                profile: 'https://www.goodreads.com/user/show/1',
-                name: 'currently-reading',
-                books: [{ title: 'A Book', author: 'An Author', cover: null, rating: 4, url: 'https://b.test' }],
-            },
             games: {
                 profile: 'https://steamcommunity.com/profiles/1',
                 recent: true,
                 games: [
                     { id: 1, name: 'A Game', hours: 1200.5, recent_hours: 3, url: 'https://g.test', image: '/g.jpg' },
-                ],
-            },
-            running: {
-                profile: null,
-                year: { runs: 12, miles: 100.5 },
-                runs: [
-                    {
-                        name: 'A Run',
-                        miles: 5,
-                        time: '42:40',
-                        pace: '8:32',
-                        started: '2026-12-20T14:05:00Z',
-                        date: '2 days ago',
-                        url: 'https://r.test',
-                    },
                 ],
             },
             jazz: {
@@ -303,14 +281,8 @@ describe('hobbies', () => {
         });
 
         for (const text of [
-            'reading now',
-            'A Book',
-            '4 out of 5 stars',
             '3 h lately',
             '1,200.5 h total',
-            '100.5 mi',
-            '12 runs this year',
-            '42:40 · 8:32/mi',
             'jazz @ grizzlies',
             '110–123',
             'jazz vs pacers',
@@ -319,8 +291,6 @@ describe('hobbies', () => {
         ]) {
             expect(html).toContain(text);
         }
-        expect(html).not.toContain('laps');
-        expect(html).not.toContain('run a lap');
     });
 });
 
@@ -335,7 +305,7 @@ describe('the track runner', () => {
 
     beforeEach(() => {
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-        props = { running: null };
+        props = {};
         root = createRoot(document.body.appendChild(document.createElement('div')));
         act(() => root.render(<Me />));
     });
