@@ -9,11 +9,11 @@ const FAVORITE_BOOKS = [
 ];
 
 /**
- * What Joel finished lately, beside his favorites, or a bookshelf if that list is ever empty. The homepage's "fantasy
- * games and books" passion lands here.
+ * A bookshelf beside Joel's favorites, over what he finished lately. The homepage's "fantasy games and books" passion
+ * lands here.
  */
 export const Books = ({ placement }: { placement: HobbyPlacement }) => (
-    <Hobby id="fantasy" name="books" rows={[1.5]} placement={placement}>
+    <Hobby id="fantasy" name="books" rows={[1.5, 1]} placement={placement}>
         <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface>
             <WithFavorites
                 favorites={
@@ -27,31 +27,30 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
                     </ul>
                 }
             >
-                {RECENTLY_FINISHED.length > 0 ? (
-                    <Feed label="recently finished">
-                        <ul className="flex min-h-0 min-w-0 flex-col gap-1.5">
-                            {RECENTLY_FINISHED.map(({ title, author, cover }) => (
-                                <li key={title} className="flex min-w-0 items-center gap-2 text-xs leading-tight">
-                                    <img
-                                        src={cover}
-                                        alt=""
-                                        width={80}
-                                        height={120}
-                                        loading="lazy"
-                                        className="aspect-2/3 w-5 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
-                                    />
-                                    <span className="min-w-0">
-                                        <span className="block truncate font-bold">{title}</span>
-                                        <span className="block truncate text-muted-foreground">{author}</span>
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    </Feed>
-                ) : (
-                    <Bookshelf />
-                )}
+                <Bookshelf />
             </WithFavorites>
+        </Cell>
+        <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface>
+            <Feed label="recently finished">
+                <ul className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5">
+                    {RECENTLY_FINISHED.map(({ title, author, cover }) => (
+                        <li key={title} className="flex min-w-0 items-center gap-2 text-xs leading-tight">
+                            <img
+                                src={cover}
+                                alt=""
+                                width={80}
+                                height={120}
+                                loading="lazy"
+                                className="aspect-2/3 w-5 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
+                            />
+                            <span className="min-w-0">
+                                <span className="block truncate font-bold">{title}</span>
+                                <span className="block truncate text-muted-foreground">{author}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </Feed>
         </Cell>
     </Hobby>
 );
