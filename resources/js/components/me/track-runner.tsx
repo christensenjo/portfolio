@@ -1,9 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-
-import { linkClassName } from '@/components/ui/text-link';
-import { cn } from '@/lib/utils';
-
-type Phase = 'running' | 'paused' | 'tripped';
+import { line, MiniGame, prepare, type Game } from '@/components/me/minigame';
 
 type Hurdle = { x: number; height: number };
 
@@ -26,160 +21,31 @@ const JUMP = 520;
 const RUNNER_X = 44;
 const GROUND_FROM_BOTTOM = 40;
 
-const freshRun = (): Run => ({ metres: 0, speed: START_SPEED, height: 0, rise: 0, hurdles: [], nextHurdle: 420 });
-
-const HINTS: Record<Phase, string> = {
-    running: 'space or tap to jump',
-    paused: 'paused · space or tap to keep going',
-    tripped: 'space or tap to go again',
+const TRACK: Game<Run> = {
+    fresh: () => ({ metres: 0, speed: START_SPEED, height: 0, rise: 0, hurdles: [], nextHurdle: 420 }),
+    step: (run, seconds, width) => step(run, seconds, width),
+    draw: (context, canvas, run) => draw(context, canvas, run),
+    act: (run) => {
+        if (run.height === 0) run.rise = JUMP;
+    },
+    score: (run) => Math.floor(run.metres),
 };
+
+const metres = (score: number) => `${score} m`;
+const tripped = (score: number) => `tripped at ${score} m`;
 
 /** A side-on game on the home straight: Joel runs, hurdles come at him, and a jump clears them. Never starts itself. */
-export const TrackRunner = () => {
-    const [phase, setPhase] = useState<Phase | null>(null);
-    const [best, setBest] = useState(0);
-    const [result, setResult] = useState<number | null>(null);
-    const start = useRef<HTMLButtonElement>(null);
-    const stage = useRef<HTMLDivElement>(null);
-    const canvas = useRef<HTMLCanvasElement>(null);
-    const distance = useRef<HTMLSpanElement>(null);
-    const run = useRef<Run>(freshRun());
-    const trippedAt = useRef(0);
-
-    const open = phase !== null;
-    useEffect(() => {
-        if (open) stage.current?.focus();
-    }, [open]);
-
-    // Turning on reduced motion mid-run stops the game.
-    useEffect(() => {
-        const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const stop = () => query.matches && setPhase(null);
-        query.addEventListener('change', stop);
-        return () => query.removeEventListener('change', stop);
-    }, []);
-
-    useEffect(() => {
-        const element = canvas.current;
-        const context = element?.getContext('2d');
-        if (!phase || !element || !context) return;
-
-        let frame = 0;
-        let last = performance.now();
-
-        const tick = (now: number) => {
-            const seconds = Math.min((now - last) / 1000, 1 / 20);
-            last = now;
-            if (phase === 'running') {
-                const trip = step(run.current, seconds, element.clientWidth);
-                if (trip) {
-                    trippedAt.current = performance.now();
-                    const metres = Math.floor(run.current.metres);
-                    setResult(metres);
-                    setBest((previous) => Math.max(previous, metres));
-                    setPhase('tripped');
-                }
-            }
-            if (distance.current) distance.current.textContent = `${Math.floor(run.current.metres)} m`;
-            draw(context, element, run.current);
-            if (phase === 'running') frame = requestAnimationFrame(tick);
-        };
-
-        frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
-    }, [phase]);
-
-    const act = () => {
-        if (phase === 'running') {
-            if (run.current.height === 0) run.current.rise = JUMP;
-        } else if (phase === 'paused') {
-            setPhase('running');
-        } else if (phase === 'tripped' && performance.now() - trippedAt.current > 400) {
-            run.current = freshRun();
-            setResult(null);
-            setPhase('running');
-        }
-    };
-
-    // Focus leaves first, so the blur's pause is overridden rather than reopening the game.
-    const close = () => {
-        start.current?.focus();
-        setPhase(null);
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            close();
-        } else if ([' ', 'ArrowUp', 'Enter'].includes(event.key) && event.target === stage.current) {
-            event.preventDefault();
-            if (!event.repeat) act();
-        }
-    };
-
-    return (
-        <>
-            <button
-                ref={start}
-                type="button"
-                onClick={() => {
-                    run.current = freshRun();
-                    setResult(null);
-                    setPhase('running');
-                }}
-                className={cn(linkClassName, 'mt-1.5 font-mono text-[11.5px] leading-4 motion-reduce:hidden')}
-            >
-                run a lap ▸
-            </button>
-            {phase && (
-                <div
-                    ref={stage}
-                    tabIndex={0}
-                    role="group"
-                    aria-roledescription="game"
-                    aria-label="Track runner. Space, up arrow or a tap jumps; escape stops."
-                    onKeyDown={onKeyDown}
-                    onPointerDown={(event) => {
-                        if (event.button === 0) act();
-                    }}
-                    onBlur={(event) => {
-                        if (phase === 'running' && !event.currentTarget.contains(event.relatedTarget)) {
-                            setPhase('paused');
-                        }
-                    }}
-                    className="absolute inset-0 cursor-pointer touch-manipulation bg-background text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                >
-                    <canvas ref={canvas} className="absolute inset-0 size-full" />
-                    <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-3 pt-2 font-mono text-[11.5px] leading-4">
-                        <p className="text-muted-foreground tabular-nums">
-                            <span ref={distance} className="font-bold text-foreground">
-                                0 m
-                            </span>
-                            {best > 0 && ` · best ${best} m`}
-                        </p>
-                        <button
-                            type="button"
-                            onPointerDown={(event) => event.stopPropagation()}
-                            onClick={close}
-                            className={linkClassName}
-                        >
-                            stop ✕
-                        </button>
-                    </div>
-                    <p
-                        aria-live="polite"
-                        className="absolute inset-x-0 top-7 px-3 text-center font-mono text-[11.5px] leading-4 text-muted-foreground"
-                    >
-                        {result !== null && (
-                            <span className="block font-bold text-foreground">tripped at {result} m</span>
-                        )}
-                        {HINTS[phase]}
-                    </p>
-                </div>
-            )}
-        </>
-    );
-};
+export const TrackRunner = () => (
+    <MiniGame
+        game={TRACK}
+        start="run a lap ▸"
+        label="Track runner. Space, up arrow or a tap jumps; escape stops."
+        keys={[' ', 'ArrowUp', 'Enter']}
+        action="jump"
+        format={metres}
+        ended={tripped}
+    />
+);
 
 /** Moves the run on by `seconds`, and says whether Joel clipped a hurdle. */
 const step = (run: Run, seconds: number, width: number) => {
@@ -205,23 +71,8 @@ const step = (run: Run, seconds: number, width: number) => {
 };
 
 const draw = (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement, run: Run) => {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    const scale = window.devicePixelRatio || 1;
-    if (canvas.width !== Math.round(width * scale)) canvas.width = Math.round(width * scale);
-    if (canvas.height !== Math.round(height * scale)) canvas.height = Math.round(height * scale);
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.clearRect(0, 0, width, height);
-
-    const style = getComputedStyle(canvas);
-    const ink = style.color;
-    const accent = style.getPropertyValue('--primary').trim() || ink;
-    const faint = style.getPropertyValue('--gridline').trim() || ink;
-    const muted = style.getPropertyValue('--muted-foreground').trim() || ink;
+    const { width, height, ink, accent, faint, muted } = prepare(context, canvas);
     const ground = height - GROUND_FROM_BOTTOM;
-
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
 
     // The track from the side: lane one in the accent, then the outer lanes.
     context.lineWidth = 1.5;
@@ -251,13 +102,6 @@ const draw = (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement, run:
 
     for (const hurdle of run.hurdles) drawHurdle(context, hurdle, ground, ink, accent);
     drawRunner(context, run, ground, ink, accent);
-};
-
-const line = (context: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number) => {
-    context.beginPath();
-    context.moveTo(x1, y1);
-    context.lineTo(x2, y2);
-    context.stroke();
 };
 
 const drawHurdle = (
