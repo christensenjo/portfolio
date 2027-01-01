@@ -35,6 +35,12 @@ const LAYOUT = {
     games: { 9: [1, 13], 5: [2, 35], 3: [1, 38] },
 } satisfies Record<string, Spot>;
 
+// Each piece floats half a gutter inside its cells, so neighbours stand a gutter apart and the gridlines run down the
+// middle of every gap. A module is 3 cells wide, so its own cells shrink by a third of the gutter to fit. The photo
+// lightbox opens inside the grid as popovers, which keep their own centring.
+const SCRAPBOOK_GUTTER =
+    '[--gutter:16px] sm:[--gutter:24px] [--page-cell:var(--cell)] [&>:not([popover])]:m-[calc(var(--gutter)/2)] [&>:not([popover])]:[--cell:calc(var(--page-cell)_-_var(--gutter)_/_3)]';
+
 /** The scrapbook's height in cells, down to the end of its lowest piece. */
 const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 16, 5: 37, 3: 40 };
 
@@ -101,7 +107,11 @@ export default function Me() {
                     </Grid>
 
                     <div data-page-part="content">
-                        <Grid cols={PAGE_COLUMNS} rows={perColumns((cols) => SCRAPBOOK_ROWS[cols])}>
+                        <Grid
+                            cols={PAGE_COLUMNS}
+                            rows={perColumns((cols) => SCRAPBOOK_ROWS[cols])}
+                            className={SCRAPBOOK_GUTTER}
+                        >
                             <Photos
                                 placements={{
                                     'emmy-and-joel': at(LAYOUT.couple),
