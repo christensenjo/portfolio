@@ -12,9 +12,9 @@ import { SOCIAL_LINKS } from '@/lib/social-links';
 import type { Job } from '@/types';
 
 const SIDE_PROJECTS = [
+    { name: 'polititype', href: 'https://polititype.xyz' },
     { name: 'nba shot viz', href: 'https://github.com/christensenjo/NBA-Shot-Data-Visualizer' },
     { name: 'la clippers', href: 'https://github.com/christensenjo/la-clippers-data-visualization' },
-    { name: 'image gallery', href: 'https://github.com/christensenjo/t3gallery' },
     { name: 'golang api', href: 'https://github.com/christensenjo/go-dinner-reservations' },
 ];
 
