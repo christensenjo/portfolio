@@ -294,12 +294,12 @@ describe('hobbies', () => {
     });
 });
 
-describe('the track runner', () => {
+describe('the minigames', () => {
     let root: Root;
 
-    const start = () =>
-        [...document.querySelectorAll<HTMLElement>('#running button')].find((button) =>
-            button.textContent?.includes('run a lap'),
+    const button = (cell: string, text: string) =>
+        [...document.querySelectorAll<HTMLElement>(`#${cell} button`)].find((button) =>
+            button.textContent?.includes(text),
         )!;
     const game = () => document.querySelector<HTMLElement>('[aria-roledescription="game"]');
 
@@ -316,17 +316,22 @@ describe('the track runner', () => {
         vi.unstubAllGlobals();
     });
 
-    it('waits to be started, takes focus, and gives it back on escape', () => {
+    it.each([
+        ['running', 'run a lap'],
+        ['games', 'face the boss'],
+    ])('in #%s waits to be started, takes focus, and gives it back on escape', (cell, text) => {
+        const start = button(cell, text);
         expect(game()).toBeNull();
 
-        act(() => start().click());
+        act(() => start.click());
         expect(document.activeElement).toBe(game());
+        expect(game()!.closest(`#${cell}`)).not.toBeNull();
 
         act(() => {
             game()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         });
         expect(game()).toBeNull();
-        expect(document.activeElement).toBe(start());
+        expect(document.activeElement).toBe(start);
     });
 });
 
