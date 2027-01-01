@@ -4,9 +4,8 @@ use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use serde_json::Value;
 
-const HOBBY_PROPS: [&str; 3] = ["books", "games", "jazz"];
+const HOBBY_PROPS: [&str; 2] = ["games", "jazz"];
 
-const GOODREADS_URL: &str = "https://www.goodreads.com/review/custom_widget/42*";
 const RECENT_GAMES_URL: &str = "https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/*";
 const OWNED_GAMES_URL: &str = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/*";
 const JAZZ_URL: &str = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/utah/schedule";
@@ -15,24 +14,10 @@ fn connected() -> Application {
     app::testing::configure()
         .with_envs([
             ("BASKETBALL_NBA_FEED", "true"),
-            ("GOODREADS_USER_ID", "42"),
             ("STEAM_API_KEY", "steam-key"),
             ("STEAM_ID", "7656"),
         ])
         .create()
-}
-
-fn shelf(titles: &[&str]) -> String {
-    let books: String = titles
-        .iter()
-        .map(|title| {
-            format!(
-                r##"<div class=\"gr_custom_each_container_1\"><div class=\"gr_custom_title_1\"><a href=\"https://www.goodreads.com/review/show/1?utm_medium=api\">{title}<\/a><\/div><div class=\"gr_custom_author_1\">by <a href=\"#\">An Author<\/a><\/div><\/div>"##
-            )
-        })
-        .collect();
-
-    format!(r#"var widget_code = '<div class=\"gr_custom_container_1\">{books}<\/div>'"#)
 }
 
 fn recent_games() -> Value {
@@ -57,11 +42,8 @@ fn schedule() -> Value {
 
 /// Every third party answering well, unless a test overrides one of them.
 fn third_parties(url: &str, response: impl Into<client::FakeHandler>) -> HttpFake {
-    let answers: [(&str, client::FakeHandler); 3] = [
-        (GOODREADS_URL, shelf(&["The Hobbit"]).into()),
-        (RECENT_GAMES_URL, recent_games().into()),
-        (JAZZ_URL, schedule().into()),
-    ];
+    let answers: [(&str, client::FakeHandler); 2] =
+        [(RECENT_GAMES_URL, recent_games().into()), (JAZZ_URL, schedule().into())];
 
     answers
         .into_iter()
@@ -116,9 +98,6 @@ async fn the_me_page_shows_joels_hobbies(app: Application) {
 
     me_page(&app)
         .await
-        .equals("books.name", "currently-reading")
-        .equals("books.profile", "https://www.goodreads.com/user/show/42")
-        .equals("books.books.0.title", "The Hobbit")
         .equals("games.recent", true)
         .equals("games.games.0.name", "A Game")
         .equals("games.games.0.hours", 10.0)
@@ -156,20 +135,7 @@ async fn hobbies_are_null_when_third_parties_are_down(app: Application) {
     }
 
     // One request each: the failures are cached too...
-    http.assert_sent_count(3);
-}
-
-#[laravel::test(app = connected)]
-async fn recent_reads_show_while_nothing_is_being_read(app: Application) {
-    let _http = third_parties(
-        GOODREADS_URL,
-        client::sequence().push(shelf(&[])).push(shelf(&["Dune"])),
-    );
-
-    me_page(&app)
-        .await
-        .equals("books.name", "read")
-        .equals("books.books.0.title", "Dune");
+    http.assert_sent_count(2);
 }
 
 #[laravel::test(app = connected)]

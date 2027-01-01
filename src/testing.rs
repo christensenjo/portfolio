@@ -14,8 +14,6 @@ pub fn configure() -> ApplicationBuilder {
         ("APP_URL", "https://joelchristensen.dev"),
         ("BASKETBALL_NBA_FEED", "false"),
         ("CACHE_STORE", "memory"),
-        ("GOODREADS_SHELF", ""),
-        ("GOODREADS_USER_ID", ""),
         ("INERTIA_SSR", "false"),
         ("LETTERBOXD_REVIEWS", "false"),
         ("OTEL_SDK_DISABLED", "true"),

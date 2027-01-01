@@ -5,11 +5,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import type { GameLibrary, JazzGames, Shelf, TopItems } from '@/types';
+import type { GameLibrary, JazzGames, TopItems } from '@/types';
 
 type Props = {
     spotify?: TopItems | null;
-    books?: Shelf | null;
     games?: GameLibrary | null;
     jazz?: JazzGames | null;
 };
@@ -40,7 +39,7 @@ const SPOTIFY: TopItems = {
     artists: [{ name: 'Somebody', url: 'https://open.spotify.com/artist/1' }],
 };
 
-const NOT_CONNECTED: Props = { spotify: null, books: null, games: null, jazz: null };
+const NOT_CONNECTED: Props = { spotify: null, games: null, jazz: null };
 
 /** Each breakpoint's last gridline, from the height of its gridlines. */
 const gridlineHeights = (html: string) => [...html.matchAll(/--cols:\d;height:([^"]+)"/g)].map(([, height]) => height);
@@ -254,11 +253,6 @@ describe('hobbies', () => {
 
     it('shows what each feed brings', () => {
         const html = render({
-            books: {
-                profile: 'https://www.goodreads.com/user/show/1',
-                name: 'currently-reading',
-                books: [{ title: 'A Book', author: 'An Author', cover: null, rating: 4, url: 'https://b.test' }],
-            },
             games: {
                 profile: 'https://steamcommunity.com/profiles/1',
                 recent: true,
@@ -287,9 +281,6 @@ describe('hobbies', () => {
         });
 
         for (const text of [
-            'reading now',
-            'A Book',
-            '4 out of 5 stars',
             '3 h lately',
             '1,200.5 h total',
             'jazz @ grizzlies',

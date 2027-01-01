@@ -1,11 +1,6 @@
 import { Cell } from '@/components/grid';
-import { Feed, Hobby, SlashLink, WithFavorites, type HobbyPlacement } from '@/components/me/hobby-parts';
-import { linkTitleClassName } from '@/components/ui/text-link';
-import { cn } from '@/lib/utils';
-import type { Book, Shelf } from '@/types';
-
-// Short enough to share a row with "/goodreads" in two cells.
-const SHELF_LABELS: Record<string, string> = { read: 'recently read', 'currently-reading': 'reading now' };
+import { Feed, Hobby, WithFavorites, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { RECENTLY_FINISHED } from '@/lib/recently-finished';
 
 const FAVORITE_BOOKS = [
     { title: 'The Fellowship of the Ring', author: 'J.R.R. Tolkien' },
@@ -13,8 +8,11 @@ const FAVORITE_BOOKS = [
     { title: 'Dune', author: 'Frank Herbert' },
 ];
 
-/** What Joel is reading, beside his favorites. The homepage's "fantasy games and books" passion lands here. */
-export const Books = ({ placement, books }: { placement: HobbyPlacement; books?: Shelf | null }) => (
+/**
+ * What Joel finished lately, beside his favorites, or a bookshelf while that list is empty. The homepage's "fantasy
+ * games and books" passion lands here.
+ */
+export const Books = ({ placement }: { placement: HobbyPlacement }) => (
     <Hobby id="fantasy" name="books" rows={[1.5]} placement={placement}>
         <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface>
             <WithFavorites
@@ -29,14 +27,14 @@ export const Books = ({ placement, books }: { placement: HobbyPlacement; books?:
                     </ul>
                 }
             >
-                {books ? (
-                    <Feed
-                        label={SHELF_LABELS[books.name] ?? books.name.replaceAll('-', ' ')}
-                        link={<SlashLink href={books.profile} name="goodreads" />}
-                    >
-                        <ul className="flex min-h-0 flex-col gap-2">
-                            {books.books.map((book) => (
-                                <BookItem key={book.url} book={book} />
+                {RECENTLY_FINISHED.length > 0 ? (
+                    <Feed label="recently finished">
+                        <ul className="flex min-h-0 min-w-0 flex-col gap-1.5">
+                            {RECENTLY_FINISHED.map(({ title, author }) => (
+                                <li key={title} className="min-w-0 text-xs leading-tight">
+                                    <span className="block truncate font-bold">{title}</span>
+                                    <span className="block truncate text-muted-foreground">{author}</span>
+                                </li>
                             ))}
                         </ul>
                     </Feed>
@@ -46,45 +44,6 @@ export const Books = ({ placement, books }: { placement: HobbyPlacement; books?:
             </WithFavorites>
         </Cell>
     </Hobby>
-);
-
-const coverClassName = 'aspect-2/3 w-10 shrink-0 self-start border-(length:--stroke) border-border';
-
-const BookItem = ({ book }: { book: Book }) => (
-    <li className="min-w-0">
-        <a
-            href={book.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex h-full gap-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-            {book.cover ? (
-                <img
-                    src={book.cover}
-                    alt=""
-                    width={40}
-                    height={60}
-                    loading="lazy"
-                    className={`${coverClassName} object-cover`}
-                />
-            ) : (
-                <span aria-hidden className={`${coverClassName} bg-muted`} />
-            )}
-            <span className="min-w-0 text-sm leading-tight">
-                <span className={cn(linkTitleClassName, 'line-clamp-2 font-bold break-words')}>{book.title}</span>
-                <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{book.author}</span>
-                {book.rating !== null && (
-                    <span
-                        className="mt-0.5 block text-xs text-primary-text"
-                        role="img"
-                        aria-label={`${book.rating} out of 5 stars`}
-                    >
-                        {'★'.repeat(book.rating)}
-                    </span>
-                )}
-            </span>
-        </a>
-    </li>
 );
 
 type Spine = { left: number; width: number; height: number; bands: number; accent?: boolean };

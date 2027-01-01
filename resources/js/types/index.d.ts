@@ -71,21 +71,6 @@ export interface TopArtist {
     url: string;
 }
 
-/** One of Joel's Goodreads shelves; `name` is its slug, such as "currently-reading". */
-export interface Shelf {
-    profile: string;
-    name: string;
-    books: Book[];
-}
-
-export interface Book {
-    title: string;
-    author: string;
-    cover: string | null;
-    rating: number | null;
-    url: string;
-}
-
 /** Games from Joel's Steam library: the last two weeks' when `recent`, otherwise his most played. */
 export interface GameLibrary {
     profile: string;

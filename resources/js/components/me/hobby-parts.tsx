@@ -71,7 +71,7 @@ export const WithFavorites = ({ favorites, children }: { favorites: ReactNode; c
     </div>
 );
 
-export const Feed = ({ label, link, children }: { label: string; link: ReactNode; children: ReactNode }) => (
+export const Feed = ({ label, link, children }: { label: string; link?: ReactNode; children: ReactNode }) => (
     <div className="grid h-full grid-rows-[auto_1fr] gap-2 px-3 pt-2 pb-3">
         <div className="flex items-baseline justify-between gap-3">
             <p className="min-w-0 truncate font-mono text-[11.5px] leading-4 text-muted-foreground">{label}</p>

@@ -1,11 +1,9 @@
 mod basketball;
-mod goodreads;
 mod letterboxd;
 mod spotify;
 mod steam;
 
 pub use basketball::Basketball;
-pub use goodreads::Goodreads;
 pub use letterboxd::Letterboxd;
 pub use spotify::Spotify;
 pub use steam::Steam;

@@ -9,7 +9,6 @@ async fn the_me_page_renders(app: Application) {
         .component("me")
         .deferred("default", &["reviews"])
         .deferred("spotify", &["spotify"])
-        .deferred("books", &["books"])
         .deferred("games", &["games"])
         .deferred("jazz", &["jazz"]);
 }
