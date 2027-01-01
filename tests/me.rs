@@ -11,7 +11,6 @@ async fn the_me_page_renders(app: Application) {
         .deferred("spotify", &["spotify"])
         .deferred("books", &["books"])
         .deferred("games", &["games"])
-        .deferred("running", &["running"])
         .deferred("jazz", &["jazz"]);
 }
 

@@ -2,15 +2,14 @@ use laravel::config::Section;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 
-use crate::config::{Basketball, Goodreads, Letterboxd, Spotify, Steam, Strava};
-use crate::services::{goodreads, jazz, letterboxd, spotify, steam, strava};
+use crate::config::{Basketball, Goodreads, Letterboxd, Spotify, Steam};
+use crate::services::{goodreads, jazz, letterboxd, spotify, steam};
 
 pub async fn show(
     letterboxd: Section<Letterboxd>,
     spotify: Section<Spotify>,
     goodreads: Section<Goodreads>,
     steam: Section<Steam>,
-    strava: Section<Strava>,
     basketball: Section<Basketball>,
 ) -> Page {
     head::merge(Head::new().title("about"));
@@ -19,7 +18,6 @@ pub async fn show(
     let spotify = Spotify::clone(&spotify);
     let goodreads = Goodreads::clone(&goodreads);
     let steam = Steam::clone(&steam);
-    let strava = Strava::clone(&strava);
     let basketball = Basketball::clone(&basketball);
 
     // Separate groups, so a slow feed or API doesn't hold back another's cell.
@@ -30,7 +28,6 @@ pub async fn show(
             spotify => inertia::defer(async move || spotify::top_items(&spotify).await).group("spotify"),
             books => inertia::defer(async move || goodreads::shelf(&goodreads).await).group("books"),
             games => inertia::defer(async move || steam::library(&steam).await).group("games"),
-            running => inertia::defer(async move || strava::running(&strava).await).group("running"),
             jazz => inertia::defer(async move || jazz::games(&basketball).await).group("jazz"),
         },
     )

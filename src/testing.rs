@@ -25,9 +25,5 @@ pub fn configure() -> ApplicationBuilder {
         ("SPOTIFY_REFRESH_TOKEN", ""),
         ("STEAM_API_KEY", ""),
         ("STEAM_ID", ""),
-        ("STRAVA_ATHLETE_ID", ""),
-        ("STRAVA_CLIENT_ID", ""),
-        ("STRAVA_CLIENT_SECRET", ""),
-        ("STRAVA_REFRESH_TOKEN", ""),
     ])
 }

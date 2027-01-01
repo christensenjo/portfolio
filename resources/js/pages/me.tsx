@@ -13,7 +13,7 @@ import { Spotify, SPOTIFY_ROWS } from '@/components/me/spotify';
 import { closePage, onPlainClick } from '@/lib/job-morph';
 import { PAGE_COLUMNS, perColumns, type Columns } from '@/lib/page-columns';
 import { SOCIAL_LINKS } from '@/lib/social-links';
-import type { GameLibrary, JazzGames, Review, Running as RunningData, Shelf, TopItems } from '@/types';
+import type { GameLibrary, JazzGames, Review, Shelf, TopItems } from '@/types';
 
 const HEADER_ROWS = [0.5, 0.5, 0.5];
 
@@ -50,13 +50,12 @@ type MeProps = {
     reviews?: Review[];
     spotify?: TopItems | null;
     jazz?: JazzGames | null;
-    running?: RunningData | null;
     books?: Shelf | null;
     games?: GameLibrary | null;
 };
 
 export default function Me() {
-    const { reviews, spotify, jazz, running, books, games } = usePage<MeProps>().props;
+    const { reviews, spotify, jazz, books, games } = usePage<MeProps>().props;
 
     // The footer is 2 cells below the scrapbook, and gridline N is N - 0.5 cells down.
     const gridlineRows = perColumns((cols) => sum(HEADER_ROWS) + SCRAPBOOK_ROWS[cols] + 2 + 0.5);
@@ -113,7 +112,7 @@ export default function Me() {
                             <Cell {...at(LAYOUT.spotify)} colSpan={3} rowSpan={SPOTIFY_ROWS}>
                                 <Spotify spotify={spotify} />
                             </Cell>
-                            <Running placement={at(LAYOUT.running)} running={running} />
+                            <Running placement={at(LAYOUT.running)} />
                             <Cell {...at(LAYOUT.letterboxd)} colSpan={3} rowSpan={LETTERBOXD_ROWS}>
                                 <Letterboxd reviews={reviews} />
                             </Cell>

@@ -102,24 +102,6 @@ export interface Game {
     image: string;
 }
 
-/** Joel's latest Strava runs, and his totals for the year when they're known. */
-export interface Running {
-    profile: string | null;
-    runs: Run[];
-    year: { runs: number; miles: number } | null;
-}
-
-/** `time` and `pace` (per mile) are clock times, and `date` is relative, such as "2 days ago". */
-export interface Run {
-    name: string;
-    miles: number;
-    time: string;
-    pace: string;
-    started: string;
-    date: string;
-    url: string;
-}
-
 /** The Utah Jazz's current or last game, and their next one. */
 export interface JazzGames {
     latest: JazzGame | null;
