@@ -1,5 +1,5 @@
 import { Cell } from '@/components/grid';
-import { Feed, Hobby, WithFavorites, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { Feed, Hobby, type HobbyPlacement } from '@/components/me/hobby-parts';
 import { RECENTLY_FINISHED } from '@/lib/recently-finished';
 
 const FAVORITE_BOOKS = [
@@ -9,44 +9,40 @@ const FAVORITE_BOOKS = [
 ];
 
 /**
- * A bookshelf beside Joel's favorites, over what he finished lately. The homepage's "fantasy games and books" passion
- * lands here.
+ * A bookshelf and Joel's favorites side by side, over the covers of what he finished lately, each in its own cell.
+ * The homepage's "fantasy games and books" passion lands here.
  */
 export const Books = ({ placement }: { placement: HobbyPlacement }) => (
-    <Hobby id="fantasy" name="books" rows={[1.5, 1]} placement={placement}>
-        <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface>
-            <WithFavorites
-                favorites={
-                    <ul className="flex flex-col gap-1.5">
-                        {FAVORITE_BOOKS.map(({ title, author }) => (
-                            <li key={title} className="text-xs leading-tight">
-                                <span className="block font-bold">{title}</span>
-                                <span className="text-muted-foreground">{author}</span>
-                            </li>
-                        ))}
-                    </ul>
-                }
-            >
-                <Bookshelf />
-            </WithFavorites>
+    <Hobby id="fantasy" name="books" rows={[1.5, 2]} placement={placement}>
+        <Cell col={1} row={2} colSpan={2} stroke="t r b l" surface className="overflow-hidden">
+            <Bookshelf />
+        </Cell>
+        <Cell col={3} row={2} stroke="t r b l" surface className="flex flex-col gap-2 px-3 pt-2 pb-3">
+            <p className="font-mono text-[11.5px] leading-4 text-muted-foreground">favorites</p>
+            <ul className="flex flex-col gap-1.5">
+                {FAVORITE_BOOKS.map(({ title, author }) => (
+                    <li key={title} className="text-xs leading-tight">
+                        <span className="block font-bold">{title}</span>
+                        <span className="text-muted-foreground">{author}</span>
+                    </li>
+                ))}
+            </ul>
         </Cell>
         <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface>
             <Feed label="recently finished">
-                <ul className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5">
+                <ul className="grid min-w-0 grid-cols-4 gap-2">
                     {RECENTLY_FINISHED.map(({ title, author, cover }) => (
-                        <li key={title} className="flex min-w-0 items-center gap-2 text-xs leading-tight">
+                        <li key={title} className="min-w-0">
                             <img
                                 src={cover}
                                 alt=""
-                                width={80}
-                                height={120}
+                                width={230}
+                                height={345}
                                 loading="lazy"
-                                className="aspect-2/3 w-5 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
+                                className="aspect-2/3 w-full border-(length:--stroke) border-border bg-muted object-cover"
                             />
-                            <span className="min-w-0">
-                                <span className="block truncate font-bold">{title}</span>
-                                <span className="block truncate text-muted-foreground">{author}</span>
-                            </span>
+                            <p className="mt-1.5 line-clamp-2 text-sm leading-tight font-bold">{title}</p>
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-tight text-muted-foreground">{author}</p>
                         </li>
                     ))}
                 </ul>

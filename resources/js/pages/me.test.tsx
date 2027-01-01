@@ -69,11 +69,11 @@ describe('/me', () => {
     });
 
     it('runs the gridlines down to the footer, 2 cells below the scrapbook', () => {
-        // 1.5 cells of header, 41, 38 and 16 of scrapbook, and the footer's margin of 2.
+        // 1.5 cells of header, 42, 39 and 17 of scrapbook, and the footer's margin of 2.
         expect(gridlineHeights(html)).toEqual([
-            'calc(var(--cell) * 44 + var(--cell-half))',
-            'calc(var(--cell) * 41 + var(--cell-half))',
-            'calc(var(--cell) * 19 + var(--cell-half))',
+            'calc(var(--cell) * 45 + var(--cell-half))',
+            'calc(var(--cell) * 42 + var(--cell-half))',
+            'calc(var(--cell) * 20 + var(--cell-half))',
         ]);
     });
 

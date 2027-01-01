@@ -30,13 +30,13 @@ const LAYOUT = {
     spotify: { 9: [7, 6], 5: [1, 10], 3: [1, 9] },
     bunnies: { 9: [4, 7], 5: [2, 22], 3: [1, 25] },
     books: { 9: [1, 10], 5: [3, 26], 3: [1, 29] },
-    letterboxd: { 9: [4, 12], 5: [1, 30], 3: [1, 33] },
+    letterboxd: { 9: [4, 12], 5: [1, 31], 3: [1, 34] },
     joel: { 9: [8, 13], 5: [4, 11], 3: [2, 16] },
-    games: { 9: [1, 14], 5: [2, 36], 3: [1, 39] },
+    games: { 9: [1, 15], 5: [2, 37], 3: [1, 40] },
 } satisfies Record<string, Spot>;
 
 /** The scrapbook's height in cells, down to the end of its lowest piece. */
-const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 16, 5: 38, 3: 41 };
+const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 17, 5: 39, 3: 42 };
 
 const at = (spot: Spot) => ({
     col: perColumns((cols) => spot[cols][0]),
