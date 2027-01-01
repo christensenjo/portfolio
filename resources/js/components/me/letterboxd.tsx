@@ -20,11 +20,11 @@ const TOP_FOUR = [
 const stars = (rating: number) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');
 
 /**
- * The top 4 posters, with the latest reviews right under them in the same cell. `reviews` is deferred: undefined
- * until it loads after the first render.
+ * The top 4 posters, with the latest reviews under them in the same cell. `reviews` is deferred: undefined until it
+ * loads after the first render. The cell is as tall as three reviews need, so it ends half a row short of its place.
  */
 export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
-    <Grid cols={3} rows={[0.5, 4.5]}>
+    <Grid cols={3} rows={[0.5, 4]}>
         <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex items-center justify-end px-3">
             <SlashLink href={LETTERBOXD_PROFILE} name="letterboxd" />
         </Cell>
@@ -51,7 +51,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                 ))}
             </ul>
             {reviews && reviews.length > 0 && (
-                <ul className="divide-y divide-dashed divide-gridline">
+                <ul className="mt-3 divide-y divide-dashed divide-gridline">
                     {reviews.map((review) => (
                         <li key={review.url} className="group relative py-2.5 leading-snug">
                             <div className="flex items-baseline justify-between gap-2">
