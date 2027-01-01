@@ -17,21 +17,18 @@ const TOP_FOUR = [
     },
 ];
 
-/**
- * A top-4 poster's height: a quarter of the 3-cell row, less the cell's padding (`p-3`), the 3 gaps (`gap-2`)
- * and the poster's own border, at 2:3. Spotify sizes its album art to match.
- */
-export const POSTER_HEIGHT = 'calc((var(--cell) * 3 - var(--stroke) - 1.5rem - 1.5rem) / 4 * 1.5 - var(--stroke) * 3)';
-
 const stars = (rating: number) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '');
 
-/** Top 4 posters over the latest reviews. `reviews` is deferred: undefined until it loads after the first render. */
+/**
+ * The top 4 posters, with the latest reviews right under them in the same cell. `reviews` is deferred: undefined
+ * until it loads after the first render.
+ */
 export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
-    <Grid cols={3} rows={[1.5, 0.5, 3]}>
-        <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex flex-col justify-between p-3">
-            <div className="flex justify-end">
-                <SlashLink href={LETTERBOXD_PROFILE} name="letterboxd" />
-            </div>
+    <Grid cols={3} rows={[0.5, 4.5]}>
+        <Cell col={1} row={1} colSpan={3} stroke="t r b l" surface className="flex items-center justify-end px-3">
+            <SlashLink href={LETTERBOXD_PROFILE} name="letterboxd" />
+        </Cell>
+        <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface className="flex flex-col px-3 pt-3">
             <ul className="grid grid-cols-4 gap-2">
                 {TOP_FOUR.map((film) => (
                     <li key={film.poster}>
@@ -53,10 +50,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                     </li>
                 ))}
             </ul>
-        </Cell>
-
-        {reviews && reviews.length > 0 && (
-            <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface className="flex flex-col px-3">
+            {reviews && reviews.length > 0 && (
                 <ul className="divide-y divide-dashed divide-gridline">
                     {reviews.map((review) => (
                         <li key={review.url} className="group relative py-2.5 leading-snug">
@@ -94,7 +88,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                         </li>
                     ))}
                 </ul>
-            </Cell>
-        )}
+            )}
+        </Cell>
     </Grid>
 );
