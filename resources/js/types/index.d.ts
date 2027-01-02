@@ -81,8 +81,9 @@ export interface GameLibrary {
 export interface Game {
     id: number;
     name: string;
-    /** Total hours, or null when Steam's count is wrong. */
-    hours: number | null;
+    hours: number;
+    /** Whether `hours` is Joel's rough total rather than Steam's count. */
+    approximate: boolean;
     recent_hours: number | null;
     url: string;
     image: string;

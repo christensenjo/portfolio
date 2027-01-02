@@ -101,6 +101,7 @@ async fn the_me_page_shows_joels_hobbies(app: Application) {
         .equals("games.recent", true)
         .equals("games.games.0.name", "A Game")
         .equals("games.games.0.hours", 10.0)
+        .equals("games.games.0.approximate", false)
         .equals("games.games.0.recent_hours", 1.5)
         .equals("jazz.next.opponent", "Pacers")
         .equals("jazz.latest", Value::Null);

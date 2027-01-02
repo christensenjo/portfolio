@@ -270,12 +270,21 @@ describe('hobbies', () => {
                 profile: 'https://steamcommunity.com/profiles/1',
                 recent: true,
                 games: [
-                    { id: 1, name: 'A Game', hours: 20, recent_hours: 3, url: 'https://g.test/1', image: '/g.jpg' },
-                    // A game whose total Steam has wrong shows only its last two weeks.
+                    {
+                        id: 1,
+                        name: 'A Game',
+                        hours: 20,
+                        approximate: false,
+                        recent_hours: 3,
+                        url: 'https://g.test/1',
+                        image: '/g.jpg',
+                    },
+                    // A game whose total Steam has wrong shows Joel's rough one.
                     {
                         id: 3,
-                        name: 'A Bugged Game',
-                        hours: null,
+                        name: 'A Miscounted Game',
+                        hours: 3000,
+                        approximate: true,
                         recent_hours: 4.5,
                         url: 'https://g.test/3',
                         image: '/g.jpg',
@@ -284,6 +293,7 @@ describe('hobbies', () => {
                         id: 2,
                         name: 'An Old Game',
                         hours: 1200.5,
+                        approximate: false,
                         recent_hours: null,
                         url: 'https://g.test/2',
                         image: '/g.jpg',
@@ -314,6 +324,7 @@ describe('hobbies', () => {
             '3 h in 2 wks',
             '20 h total',
             '4.5 h in 2 wks',
+            '~3,000 hrs',
             '1,200.5 h total',
             'jazz @ grizzlies',
             '110–123',
