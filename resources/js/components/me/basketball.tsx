@@ -34,7 +34,7 @@ export const Basketball = ({ placement, jazz }: { placement: HobbyPlacement; jaz
                 {/* Zoomed in on the two shot charts, which fill a 2:1 frame at the bottom of the screenshot.
                     With motion allowed, it pans slowly up to the game's scoreboard and back. */}
                 <img
-                    src="/images/primestats.png"
+                    src="/images/primestats.webp"
                     alt="A Prime Stats game page: the scoreboard and both teams' shot charts"
                     width={1878}
                     height={872}

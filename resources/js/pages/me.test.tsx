@@ -130,11 +130,26 @@ describe('photos', () => {
         expect(html).not.toContain('Joel and Emmy');
     });
 
-    it('serves WebP with a JPEG fallback at several widths', () => {
+    it('serves AVIF and WebP with a JPEG fallback at several widths', () => {
         const html = render();
 
-        expect(html).toContain('/images/me/bunnies-640.webp 640w, /images/me/bunnies-1280.webp 1280w');
+        expect(html).toContain(
+            '/images/me/joel-480.avif 480w, /images/me/joel-960.avif 960w, /images/me/joel-1440.avif 1440w',
+        );
+
+        expect(html).toContain(
+            '/images/me/bunnies-640.webp 640w, /images/me/bunnies-960.webp 960w, /images/me/bunnies-1280.webp 1280w',
+        );
         expect(html).toContain('src="/images/me/bunnies-1280.jpg"');
+    });
+
+    it('fetches the family photo, the largest paint, first and the others lazily', () => {
+        const images = [...new DOMParser().parseFromString(render(), 'text/html').querySelectorAll('[data-photo] img')];
+        const family = images.find((image) => image.getAttribute('src')?.includes('emmy-and-joel'));
+
+        expect(family?.getAttribute('fetchpriority')).toBe('high');
+        expect(family?.hasAttribute('loading')).toBe(false);
+        expect(images.filter((image) => image.getAttribute('loading') === 'lazy')).toHaveLength(images.length - 1);
     });
 });
 

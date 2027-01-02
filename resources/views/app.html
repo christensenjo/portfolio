@@ -33,6 +33,10 @@
 
         {{ vite_react_refresh() }}
         {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {% if page.component == "me" %}
+        {# /me's first photo is its largest paint. The page renders in the browser, so the HTML names it to fetch it alongside the app, after the stylesheet (PHOTOS in resources/js/components/me/photos.tsx). #}
+        <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/images/me/emmy-and-joel-640.avif 640w, /images/me/emmy-and-joel-960.avif 960w, /images/me/emmy-and-joel-1280.avif 1280w, /images/me/emmy-and-joel-1920.avif 1920w" imagesizes="(min-width: 640px) 492px, 369px">
+        {% endif %}
         {{ inertia_head }}
     </head>
     <body class="font-sans antialiased">

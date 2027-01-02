@@ -11,7 +11,7 @@ export const HeroSection = (placement: Placement) => {
                 className="flex flex-col items-center justify-between p-3 pb-2"
             >
                 <img
-                    src="/images/profile.jpg"
+                    src="/images/profile-225.webp"
                     alt="joel christensen"
                     width={75}
                     height={75}

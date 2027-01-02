@@ -21,7 +21,7 @@ const PHOTOS: {
             alt: 'Emmy and Joel taking a selfie in the stands at a Utah Jazz game',
             width: 4,
             height: 3,
-            widths: [640, 1280, 1920],
+            widths: [640, 960, 1280, 1920],
             captions: [{ text: 'Our Family' }],
         },
         sizes: '(min-width: 640px) 492px, 369px',
@@ -49,7 +49,7 @@ const PHOTOS: {
             alt: 'Boo, a black rabbit, lounging in the grass in front of Daisy, a white rabbit with brown spots',
             width: 1,
             height: 1,
-            widths: [640, 1280, 1920],
+            widths: [640, 960, 1280, 1920],
             captions: [
                 { text: 'Boo', left: 40, top: 74 },
                 { text: 'Daisy', left: 76, top: 32 },
@@ -99,7 +99,13 @@ export const Photos = ({ placements }: { placements: Record<PhotoName, Pick<Plac
                             style={{ '--tilt': `${tiltOf(photo.name)}deg` } as CSSProperties}
                             className="relative block size-full cursor-zoom-in overflow-hidden outline-(length:--stroke) outline-transparent hover:scale-105 hover:outline-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-[scale,rotate,outline-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:rotate-(--tilt) motion-safe:hover:animate-photo-wobble"
                         >
-                            <PhotoPicture photo={photo} sizes={sizes} loading="lazy" />
+                            {/* The family photo opens the page and is its largest paint: fetched first (resources/views/app.html preloads it), the others lazily. */}
+                            <PhotoPicture
+                                photo={photo}
+                                sizes={sizes}
+                                loading={passion ? undefined : 'lazy'}
+                                fetchPriority={passion && 'high'}
+                            />
                             <PhotoCaptions photo={photo} className="text-sm" />
                         </DialogTrigger>
                     </div>
