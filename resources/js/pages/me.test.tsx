@@ -69,11 +69,11 @@ describe('/me', () => {
     });
 
     it('runs the gridlines down to the footer, 2 cells below the scrapbook', () => {
-        // 1.5 cells of header, 43, 44 and 23 of scrapbook, and the footer's margin of 2.
+        // 1.5 cells of header, 44, 45 and 24 of scrapbook, and the footer's margin of 2.
         expect(gridlineHeights(html)).toEqual([
-            'calc(var(--cell) * 46 + var(--cell-half))',
             'calc(var(--cell) * 47 + var(--cell-half))',
-            'calc(var(--cell) * 26 + var(--cell-half))',
+            'calc(var(--cell) * 48 + var(--cell-half))',
+            'calc(var(--cell) * 27 + var(--cell-half))',
         ]);
     });
 
@@ -307,7 +307,6 @@ describe('hobbies', () => {
             '110–123',
             'jazz vs pacers',
             'Sat, Dec 26',
-            'face the boss',
             'href="https://steamcommunity.com/profiles/1"',
             ...FAVORITES,
         ]) {
@@ -339,11 +338,9 @@ describe('the interactive cells', () => {
         vi.unstubAllGlobals();
     });
 
-    it.each([
-        ['running', 'run a lap'],
-        ['games', 'face the boss'],
-    ])('in #%s waits to be started, takes focus, and gives it back on escape', (cell, text) => {
-        const start = button(cell, text);
+    it('waits in #running to be started, takes focus, and gives it back on escape', () => {
+        const cell = 'running';
+        const start = button(cell, 'run a lap');
         expect(game()).toBeNull();
 
         act(() => start.click());
@@ -355,6 +352,29 @@ describe('the interactive cells', () => {
         });
         expect(game()).toBeNull();
         expect(document.activeElement).toBe(start);
+    });
+
+    it('changes the games TV from static to each favorite in turn', () => {
+        // Under reduced motion, a press cuts straight to the next game.
+        vi.stubGlobal('matchMedia', (query: string) => ({
+            matches: query === '(prefers-reduced-motion: reduce)',
+            addEventListener: () => {},
+            removeEventListener: () => {},
+        }));
+        act(() => root.render(<Me />));
+        const screen = button('games', '');
+        expect(screen.getAttribute('aria-label')).toBe('Change channel, now static');
+
+        for (const game of [
+            'Elden Ring',
+            'Star Wars: Knights of the Old Republic',
+            'NBA 2K16',
+            'Torchlight 2',
+            'Elden Ring',
+        ]) {
+            act(() => screen.click());
+            expect(screen.getAttribute('aria-label')).toBe(`Change channel, now showing ${game}`);
+        }
     });
 
     it('pulls one favorite book off the shelf at a time, and puts it back on escape', () => {
