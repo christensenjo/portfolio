@@ -2,21 +2,30 @@ use laravel::config::Section;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 
-use crate::config::{Letterboxd, Spotify};
-use crate::services::{letterboxd, spotify};
+use crate::config::{Basketball, Letterboxd, Spotify, Steam};
+use crate::services::{jazz, letterboxd, spotify, steam};
 
-pub async fn show(letterboxd: Section<Letterboxd>, spotify: Section<Spotify>) -> Page {
+pub async fn show(
+    letterboxd: Section<Letterboxd>,
+    spotify: Section<Spotify>,
+    steam: Section<Steam>,
+    basketball: Section<Basketball>,
+) -> Page {
     head::merge(Head::new().title("about"));
 
     let letterboxd = Letterboxd::clone(&letterboxd);
     let spotify = Spotify::clone(&spotify);
+    let steam = Steam::clone(&steam);
+    let basketball = Basketball::clone(&basketball);
 
-    // Separate groups, so a slow feed or API doesn't hold back the other's cell.
+    // Separate groups, so a slow feed or API doesn't hold back another's cell.
     inertia::render(
         "me",
         props! {
             reviews => inertia::defer(async move || letterboxd::recent_reviews(&letterboxd).await),
             spotify => inertia::defer(async move || spotify::top_items(&spotify).await).group("spotify"),
+            games => inertia::defer(async move || steam::library(&steam).await).group("games"),
+            jazz => inertia::defer(async move || jazz::games(&basketball).await).group("jazz"),
         },
     )
 }

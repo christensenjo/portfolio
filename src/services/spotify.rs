@@ -10,6 +10,8 @@ use crate::support::spotify::{API_URL, PROVIDER, TOKEN_URL};
 const ACCESS_TOKEN_KEY: &str = "spotify.access_token";
 const NOW_PLAYING_KEY: &str = "spotify.now_playing";
 const TOP_ITEMS_KEY: &str = "spotify.top_items";
+/// A cover shows at about 100px, and at twice that on dense screens.
+const MIN_ART_WIDTH: u32 = 200;
 const TOP_QUERY: &[(&str, &str)] = &[("limit", "5"), ("time_range", "short_term")];
 
 /// The track Joel is listening to right now.
@@ -39,7 +41,7 @@ impl TopItems {
 pub struct TopTrack {
     #[serde(flatten)]
     pub track: NowPlaying,
-    /// The smallest album cover Spotify offers, about 64px square.
+    /// An album cover sharp enough for a full grid cell, about 300px square.
     pub art: Option<String>,
 }
 
@@ -242,11 +244,16 @@ struct Track {
 impl Track {
     // Spotify lists album covers widest first...
     fn into_top_track(mut self) -> Option<TopTrack> {
-        let art = self.album.take().and_then(|album| album.images.into_iter().last());
+        let images = self.album.take().map(|album| album.images).unwrap_or_default();
+        let art = images
+            .iter()
+            .rfind(|image| image.width.is_some_and(|width| width >= MIN_ART_WIDTH))
+            .or(images.first())
+            .map(|image| image.url.clone());
 
         Some(TopTrack {
             track: self.into_now_playing()?,
-            art: art.map(|image| image.url),
+            art,
         })
     }
 
@@ -290,6 +297,7 @@ struct Album {
 #[derive(Deserialize)]
 struct Image {
     url: String,
+    width: Option<u32>,
 }
 
 #[derive(Deserialize)]

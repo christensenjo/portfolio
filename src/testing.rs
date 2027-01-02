@@ -12,6 +12,7 @@ pub fn configure() -> ApplicationBuilder {
         ("APP_ENV", "testing"),
         ("APP_DEBUG", "true"),
         ("APP_URL", "https://joelchristensen.dev"),
+        ("BASKETBALL_NBA_FEED", "false"),
         ("CACHE_STORE", "memory"),
         ("INERTIA_SSR", "false"),
         ("LETTERBOXD_REVIEWS", "false"),
@@ -20,5 +21,7 @@ pub fn configure() -> ApplicationBuilder {
         ("SESSION_DRIVER", "memory"),
         ("SPOTIFY_CONNECT_SECRET", ""),
         ("SPOTIFY_REFRESH_TOKEN", ""),
+        ("STEAM_API_KEY", ""),
+        ("STEAM_ID", ""),
     ])
 }

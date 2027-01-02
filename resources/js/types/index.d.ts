@@ -50,7 +50,7 @@ export interface Review {
     date: string;
 }
 
-/** A track from Joel's Spotify top tracks; `art` is a small album cover, when Spotify has one. */
+/** A track from Joel's Spotify top tracks; `art` is an album cover, when Spotify has one. */
 export interface TopTrack {
     id: string;
     name: string;
@@ -68,5 +68,39 @@ export interface TopItems {
 
 export interface TopArtist {
     name: string;
+    url: string;
+}
+
+/** Games from Joel's Steam library: the last two weeks' when `recent`, otherwise his most played. */
+export interface GameLibrary {
+    profile: string;
+    recent: boolean;
+    games: Game[];
+}
+
+export interface Game {
+    id: number;
+    name: string;
+    hours: number;
+    /** Whether `hours` is Joel's rough total rather than Steam's count. */
+    approximate: boolean;
+    recent_hours: number | null;
+    url: string;
+    image: string;
+}
+
+/** The Utah Jazz's current or last game, and their next one. */
+export interface JazzGames {
+    latest: JazzGame | null;
+    next: JazzGame | null;
+}
+
+/** `date` is the tip-off in ISO 8601; there's no `score` before it. */
+export interface JazzGame {
+    opponent: string;
+    home: boolean;
+    date: string;
+    live: boolean;
+    score: { jazz: string; opponent: string } | null;
     url: string;
 }

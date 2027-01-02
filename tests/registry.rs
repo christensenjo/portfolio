@@ -3,7 +3,15 @@ use std::path::Path;
 use laravel::testing::prelude::*;
 use serde_json::Value;
 
-const ITEMS: [&str; 6] = ["theme", "badge", "navigation-menu", "toggle", "tooltip", "grid"];
+const ITEMS: [&str; 7] = [
+    "theme",
+    "badge",
+    "navigation-menu",
+    "toggle",
+    "tooltip",
+    "text-link",
+    "grid",
+];
 
 #[laravel::test]
 async fn the_registry_serves_every_item(app: Application) {

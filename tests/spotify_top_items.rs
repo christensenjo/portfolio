@@ -133,7 +133,7 @@ async fn the_me_page_shows_joels_top_tracks_and_artists(app: Application) {
                 .equals("name", "Them Changes")
                 .equals("artists", json!(["Thundercat"]))
                 .equals("url", "https://open.spotify.com/track/t1")
-                .equals("art", "https://i.scdn.co/image/t1-64")
+                .equals("art", "https://i.scdn.co/image/t1-300")
         })
         .equals("spotify.tracks.2.artists", json!(["Thundercat", "A Friend"]))
         .equals(
