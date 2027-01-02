@@ -59,7 +59,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                                 </p>
                                 {review.rating !== null && (
                                     <span
-                                        className="shrink-0 text-sm text-primary-strong"
+                                        className="shrink-0 text-sm text-(--me-rating)"
                                         role="img"
                                         aria-label={`${review.rating} out of 5 stars`}
                                     >
