@@ -52,7 +52,7 @@ const TopTracks = ({ spotify }: { spotify: TopItems }) => (
                             <span className="min-w-0 flex-1">
                                 <span
                                     aria-hidden
-                                    className="block font-mono text-xs text-muted-foreground tabular-nums"
+                                    className="block font-mono text-caption text-muted-foreground tabular-nums"
                                 >
                                     {index + 1}
                                 </span>

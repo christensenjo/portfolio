@@ -61,7 +61,7 @@ export default function Me() {
     const gridlineRows = perColumns((cols) => sum(HEADER_ROWS) + SCRAPBOOK_ROWS[cols] + 2 + 0.5);
 
     return (
-        <div className="relative min-h-dvh overflow-x-clip text-foreground">
+        <div className="me-page relative min-h-dvh overflow-x-clip text-foreground">
             <div className="absolute inset-0 -z-20 bg-background" />
             <Gridlines cols={PAGE_COLUMNS} rows={gridlineRows} extendedRows={[1, 2]} />
 

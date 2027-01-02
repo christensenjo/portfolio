@@ -24,10 +24,8 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
                         // The cover's alt names the book, so the caption is for sighted readers only.
                         caption: (
                             <div aria-hidden="true">
-                                <p className="mt-1.5 line-clamp-2 text-sm leading-tight font-bold">{title}</p>
-                                <p className="mt-0.5 line-clamp-2 text-xs leading-tight text-muted-foreground">
-                                    {author}
-                                </p>
+                                <p className="mt-1.5 line-clamp-2 text-sm leading-snug font-bold">{title}</p>
+                                <p className="mt-1 line-clamp-2 text-caption text-muted-foreground">{author}</p>
                             </div>
                         ),
                     }))}
@@ -177,7 +175,7 @@ const Book = ({ spine, out }: { spine: Spine; out: boolean }) => {
                 >
                     <SpineDrawing {...spine} accent />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] leading-none tracking-wide text-primary-foreground uppercase [writing-mode:vertical-rl]">
+                <span className="absolute inset-0 flex items-center justify-center font-mono text-xs leading-none font-semibold tracking-[0.05em] text-primary-foreground uppercase [writing-mode:vertical-rl]">
                     {favorite!.spine}
                 </span>
             </div>
@@ -252,10 +250,7 @@ const Bookshelf = () => {
             style={{ width: SCENE.width, height: SCENE.height, perspective: 900, perspectiveOrigin: '50% 0%' }}
             onKeyDown={putBack}
         >
-            <p
-                id={`${id}-title`}
-                className="absolute top-2 left-3 font-mono text-[11.5px] leading-4 text-muted-foreground"
-            >
+            <p id={`${id}-title`} className="absolute top-2 left-3 font-mono text-label text-foreground">
                 favorites
             </p>
             <svg
@@ -280,7 +275,7 @@ const Bookshelf = () => {
 
             <p
                 aria-hidden="true"
-                className={`pointer-events-none absolute flex items-center justify-center border-(length:--stroke) border-dashed border-gridline px-2 text-center font-mono text-[11.5px] leading-4 text-muted-foreground motion-safe:transition-opacity motion-safe:duration-300 ${out ? 'opacity-0' : 'opacity-100'}`}
+                className={`pointer-events-none absolute flex items-center justify-center border-(length:--stroke) border-dashed border-gridline px-2 text-center font-mono text-label text-muted-foreground motion-safe:transition-opacity motion-safe:duration-300 ${out ? 'opacity-0' : 'opacity-100'}`}
                 style={{
                     left: STAND.center - STAND.width / 2,
                     top: SHELF - STAND.height,

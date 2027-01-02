@@ -86,7 +86,7 @@ const draw = (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement, run:
     for (const offset of [12, 20, 30]) line(context, 0, ground + offset, width, ground + offset);
 
     // A mark every 50 m, and the finish line every lap.
-    context.font = '10px "Fira Code", monospace';
+    context.font = '500 12px "Fira Code", monospace';
     context.fillStyle = muted;
     const firstMark = Math.ceil((run.metres - RUNNER_X / PX_PER_METRE) / 50) * 50;
     for (let mark = firstMark; ; mark += 50) {

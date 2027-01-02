@@ -11,6 +11,15 @@
     --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
     --font-mono: Fira Code, monospace;
     --font-serif: Georgia, serif;
+    /* /me's small text, on Carbon's productive steps: 14px labels and hints over 13px captions and metadata.
+       System monospace fonts mostly have only regular and bold, so labels ask for 600, which lands on bold there
+       and on semibold where a medium cut exists, to keep thin strokes from washing out at these sizes. */
+    --text-label: 0.875rem;
+    --text-label--line-height: 1.25rem;
+    --text-label--font-weight: 600;
+    --text-caption: 0.8125rem;
+    --text-caption--line-height: 1.4;
+    --text-caption--font-weight: 500;
     --shadow-lg: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 4px 6px -1px hsl(0 0% 20% / 0.15);
     --shadow-xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 8px 10px -1px hsl(0 0% 20% / 0.15);
     --spacing-cell: var(--cell);
@@ -154,6 +163,16 @@
     --ring: var(--base-muted-hex);
     --gridline: var(--base-muted);
     --light-surface: 0%;
+}
+
+/* /me only. Rating stars sit a quarter of the way from the accent to the foreground: at least 6.3:1 in every accent
+   and scheme, where plain accent text can sit near 4.6:1. */
+.me-page {
+    --me-rating: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--primary-text) var(--light-surface), var(--primary)) 75%,
+        var(--foreground)
+    );
 }
 
 /* Pins a subtree to the light scheme inside a dark page, the way `.dark` pins one to dark. */

@@ -106,7 +106,7 @@ export const PosterRow = ({ posters }: { posters: Poster[] }) => (
 export const Feed = ({ label, link, children }: { label: string; link?: ReactNode; children: ReactNode }) => (
     <div className="grid h-full grid-rows-[auto_1fr] gap-2 px-3 pt-2 pb-3">
         <div className="flex items-baseline justify-between gap-3">
-            <p className="min-w-0 truncate font-mono text-[11.5px] leading-4 text-muted-foreground">{label}</p>
+            <p className="min-w-0 truncate font-mono text-label text-foreground">{label}</p>
             {link}
         </div>
         {children}

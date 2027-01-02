@@ -90,10 +90,10 @@ const PlayedGame = ({ game }: { game: Game }) => (
                 className={`${frame} bg-muted object-cover`}
             />
         </a>
-        <p aria-hidden="true" className="mt-1.5 line-clamp-2 text-sm leading-tight font-bold">
+        <p aria-hidden="true" className="mt-1 line-clamp-2 text-sm leading-tight font-bold">
             {game.name}
         </p>
-        <p className="mt-0.5 font-mono text-[11.5px] leading-4 text-muted-foreground tabular-nums">
+        <p className="mt-0.5 text-caption leading-4 text-muted-foreground tabular-nums">
             {game.recent_hours !== null && <span className="block">{formatHours(game.recent_hours)} in 2 wks</span>}
             <span className="block">
                 {game.approximate ? `~${game.hours.toLocaleString('en-US')} hrs` : `${formatHours(game.hours)} total`}
