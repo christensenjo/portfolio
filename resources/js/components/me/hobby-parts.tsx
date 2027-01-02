@@ -60,17 +60,6 @@ export const SlashLink = ({ href, name }: { href: string; name: string }) => (
     </ExternalLink>
 );
 
-/** A feed or its drawing in two cells, and Joel's favorites, which need no feed, in the third. */
-export const WithFavorites = ({ favorites, children }: { favorites: ReactNode; children: ReactNode }) => (
-    <div className="grid h-full grid-cols-[1fr_calc(var(--cell)-var(--stroke)/2)]">
-        <div className="min-w-0 overflow-hidden">{children}</div>
-        <div className="flex min-h-0 flex-col gap-2 border-l border-dashed border-gridline px-3 pt-2 pb-3">
-            <p className="font-mono text-[11.5px] leading-4 text-muted-foreground">favorites</p>
-            {favorites}
-        </div>
-    </div>
-);
-
 export type Poster = {
     src: string;
     /** Empty when a caption already names it. */
@@ -80,6 +69,9 @@ export type Poster = {
 };
 
 const frameClassName = 'block border-(length:--stroke) border-border';
+
+/** A linked cover's frame, which lights up in the accent on hover and focus. */
+export const posterLinkClassName = `${frameClassName} transition-colors hover:border-primary focus-visible:border-primary focus-visible:outline-none`;
 
 /** Four covers in a row, at the size of the Letterboxd top 4, each optionally linked and captioned. */
 export const PosterRow = ({ posters }: { posters: Poster[] }) => (
@@ -98,12 +90,7 @@ export const PosterRow = ({ posters }: { posters: Poster[] }) => (
             return (
                 <li key={src} className="min-w-0">
                     {href ? (
-                        <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`${frameClassName} transition-colors hover:border-primary focus-visible:border-primary focus-visible:outline-none`}
-                        >
+                        <a href={href} target="_blank" rel="noopener noreferrer" className={posterLinkClassName}>
                             {image}
                         </a>
                     ) : (

@@ -256,7 +256,11 @@ describe('hobbies', () => {
         expect(html).toMatch(
             /href="https:\/\/www\.goodreads\.com\/book\/show\/44492285-dune-messiah"[^>]*><img src="\/images\/books\/dune-messiah\.jpg"/,
         );
-        expect(html.match(/href="https:\/\/www\.goodreads\.com\/book\/show\//g)).toHaveLength(4);
+        // So does each favorite on the shelf, once it's pulled out.
+        expect(html).toMatch(
+            /href="https:\/\/www\.goodreads\.com\/book\/show\/41795733-range"[^>]*><img src="\/images\/books\/range\.jpg"/,
+        );
+        expect(html.match(/href="https:\/\/www\.goodreads\.com\/book\/show\//g)).toHaveLength(7);
     });
 
     it('shows what each feed brings', () => {
@@ -313,7 +317,7 @@ describe('hobbies', () => {
     });
 });
 
-describe('the minigames', () => {
+describe('the interactive cells', () => {
     let root: Root;
 
     const button = (cell: string, text: string) =>
@@ -351,6 +355,27 @@ describe('the minigames', () => {
         });
         expect(game()).toBeNull();
         expect(document.activeElement).toBe(start);
+    });
+
+    it('pulls one favorite book off the shelf at a time, and puts it back on escape', () => {
+        const range = button('fantasy', 'Range by David Epstein');
+        const dune = button('fantasy', 'Dune by Frank Herbert');
+        const cover = (spine: HTMLElement) => document.getElementById(spine.getAttribute('aria-controls')!)!;
+
+        act(() => range.click());
+        expect(range.getAttribute('aria-expanded')).toBe('true');
+        expect(cover(range).getAttribute('href')).toBe('https://www.goodreads.com/book/show/41795733-range');
+
+        act(() => dune.click());
+        expect(range.getAttribute('aria-expanded')).toBe('false');
+        expect(dune.getAttribute('aria-expanded')).toBe('true');
+
+        act(() => {
+            cover(dune).focus();
+            cover(dune).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        });
+        expect(dune.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(dune);
     });
 });
 
