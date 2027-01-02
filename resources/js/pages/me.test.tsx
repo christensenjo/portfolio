@@ -258,8 +258,9 @@ describe('hobbies', () => {
         );
         // So does each favorite on the shelf, once it's pulled out.
         expect(html).toMatch(
-            /href="https:\/\/www\.goodreads\.com\/book\/show\/41795733-range"[^>]*><img src="\/images\/books\/range\.jpg"/,
+            /href="https:\/\/www\.goodreads\.com\/book\/show\/41795733-range"[^>]*aria-label="Range by David Epstein on Goodreads"/,
         );
+        expect(html).toContain('src="/images/books/range.jpg"');
         expect(html.match(/href="https:\/\/www\.goodreads\.com\/book\/show\//g)).toHaveLength(7);
     });
 
