@@ -69,11 +69,11 @@ describe('/me', () => {
     });
 
     it('runs the gridlines down to the footer, 2 cells below the scrapbook', () => {
-        // 1.5 cells of header, 44, 45 and 24 of scrapbook, and the footer's margin of 2.
+        // 1.5 cells of header, 45, 46 and 25 of scrapbook, and the footer's margin of 2.
         expect(gridlineHeights(html)).toEqual([
-            'calc(var(--cell) * 47 + var(--cell-half))',
             'calc(var(--cell) * 48 + var(--cell-half))',
-            'calc(var(--cell) * 27 + var(--cell-half))',
+            'calc(var(--cell) * 49 + var(--cell-half))',
+            'calc(var(--cell) * 28 + var(--cell-half))',
         ]);
     });
 
@@ -270,6 +270,15 @@ describe('hobbies', () => {
                 recent: true,
                 games: [
                     { id: 1, name: 'A Game', hours: 20, recent_hours: 3, url: 'https://g.test/1', image: '/g.jpg' },
+                    // A game whose total Steam has wrong shows only its last two weeks.
+                    {
+                        id: 3,
+                        name: 'A Bugged Game',
+                        hours: null,
+                        recent_hours: 4.5,
+                        url: 'https://g.test/3',
+                        image: '/g.jpg',
+                    },
                     {
                         id: 2,
                         name: 'An Old Game',
@@ -301,7 +310,9 @@ describe('hobbies', () => {
         });
 
         for (const text of [
-            '3 h lately',
+            '3 h in 2 wks',
+            '20 h total',
+            '4.5 h in 2 wks',
             '1,200.5 h total',
             'jazz @ grizzlies',
             '110–123',
@@ -312,6 +323,8 @@ describe('hobbies', () => {
         ]) {
             expect(html).toContain(text);
         }
+        expect(html.match(/ h total/g)).toHaveLength(2);
+        expect(html).toMatch(/href="https:\/\/g\.test\/1"[^>]*><img src="\/g\.jpg" alt="A Game"/);
         expect(gamePosters(html)).toEqual(FAVORITE_GAMES);
     });
 });

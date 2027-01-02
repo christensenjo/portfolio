@@ -1,22 +1,23 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 export type Channel = { name: string; caption: string; screen: string };
 
-// The scene is drawn at the cell's size, 3 cells square, so a unit is about a pixel.
-const SCENE = 369;
-const SCREEN = { left: 46, top: 74, width: 277, height: 156 };
-const BEZEL = { left: 34, top: 62, width: 301, height: 190 };
-const STAND_TOP = 270;
-const SHELF = 350;
+// The scene is drawn at the cell's size, 3 cells by 2.5, so a unit is about a pixel.
+const SCENE = { width: 369, height: 307.5 };
+const SCREEN = { left: 54, top: 24, width: 261, height: 147 };
+const BEZEL = { left: 42, top: 12, width: 285, height: 181 };
+const STAND_TOP = BEZEL.top + BEZEL.height + 18;
+const SHELF = STAND_TOP + 78;
 
 // How long the set sits on static at first, on each game, and between games.
 const WARM_UP = 1200;
 const ON_AIR = 4500;
 const BURST = 450;
 
-const across = (units: number) => `${(units / SCENE) * 100}%`;
+const across = (units: number) => `${(units / SCENE.width) * 100}%`;
+const down = (units: number) => `${(units / SCENE.height) * 100}%`;
 
 const after = (channel: number | null, count: number) => ((channel ?? -1) + 1) % count;
 
@@ -24,7 +25,7 @@ const after = (channel: number | null, count: number) => ((channel ?? -1) + 1) %
  * A TV on a media shelf, with a console and controller underneath, flicking through Joel's favorites between bursts of
  * static. Pressing the screen changes the channel; under reduced motion the static holds still and only that does.
  */
-export const GameTv = ({ channels, children }: { channels: Channel[]; children?: ReactNode }) => {
+export const GameTv = ({ channels }: { channels: Channel[] }) => {
     const moving = useMediaQuery('(prefers-reduced-motion: no-preference)');
     const [channel, setChannel] = useState<number | null>(null);
     const [tuning, setTuning] = useState(false);
@@ -94,7 +95,6 @@ export const GameTv = ({ channels, children }: { channels: Channel[]; children?:
     return (
         <div className="relative size-full">
             <Set />
-            {children}
             <button
                 ref={screen}
                 type="button"
@@ -103,9 +103,9 @@ export const GameTv = ({ channels, children }: { channels: Channel[]; children?:
                 className="absolute cursor-pointer overflow-hidden rounded-[3px] bg-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 style={{
                     left: across(SCREEN.left),
-                    top: across(SCREEN.top),
+                    top: down(SCREEN.top),
                     width: across(SCREEN.width),
-                    height: across(SCREEN.height),
+                    height: down(SCREEN.height),
                 }}
             >
                 {channels.map(({ name, screen: src }) => (
@@ -148,7 +148,7 @@ const CONTROLLER =
 /** The set, its stand and the shelf below it, in the bookshelf's line style. */
 const Set = () => (
     <svg
-        viewBox={`0 0 ${SCENE} ${SCENE}`}
+        viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         className="absolute inset-0 size-full"
         fill="none"
         stroke="currentColor"
@@ -168,7 +168,7 @@ const Set = () => (
 
         <path d={`M172 ${BEZEL.top + BEZEL.height}v12M197 ${BEZEL.top + BEZEL.height}v12`} />
         <path d={`M146 ${STAND_TOP}l8-6h61l8 6`} />
-        <path d={`M0 ${STAND_TOP}H${SCENE}M0 ${STAND_TOP + 6}H${SCENE}`} />
+        <path d={`M0 ${STAND_TOP}H${SCENE.width}M0 ${STAND_TOP + 6}H${SCENE.width}`} />
 
         <g transform={`translate(52 ${SHELF - 32})`}>
             <rect width="140" height="32" />
@@ -188,6 +188,6 @@ const Set = () => (
             <circle cx="68" cy="17.5" r="2.4" />
             <circle cx="74" cy="22" r="2.4" />
         </g>
-        <path d={`M0 ${SHELF}H${SCENE}M0 ${SHELF + 6}H${SCENE}`} />
+        <path d={`M0 ${SHELF}H${SCENE.width}M0 ${SHELF + 6}H${SCENE.width}`} />
     </svg>
 );

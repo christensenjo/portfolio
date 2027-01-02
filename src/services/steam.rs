@@ -11,6 +11,12 @@ const LIBRARY_KEY: &str = "steam.library";
 const API_URL: &str = "https://api.steampowered.com/IPlayerService";
 const GAME_COUNT: usize = 3;
 
+/// Total hours Steam has wrong, by app: `None` hides the total, a number replaces it.
+const TOTAL_HOURS: [(u32, Option<f64>); 1] = [
+    // Elden Ring: a save editor inflated the total to 1,506.8 hours.
+    (1245620, None),
+];
+
 /// A few games from Joel's Steam library, with his profile for the "/steam" link.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Library {
@@ -24,7 +30,8 @@ pub struct Library {
 pub struct Game {
     pub id: u32,
     pub name: String,
-    pub hours: f64,
+    /// Total hours, or `None` when Steam's count is wrong and there's no real one to show.
+    pub hours: Option<f64>,
     /// Hours in the last two weeks; `None` when the game wasn't played in them.
     pub recent_hours: Option<f64>,
     pub url: String,
@@ -133,7 +140,10 @@ impl PlayedGame {
         Some(Game {
             id,
             name: self.name?,
-            hours: hours(self.playtime_forever),
+            hours: TOTAL_HOURS
+                .iter()
+                .find(|(app, _)| *app == id)
+                .map_or(Some(hours(self.playtime_forever)), |(_, total)| *total),
             recent_hours: (self.playtime_2weeks > 0).then(|| hours(self.playtime_2weeks)),
             url: format!("https://store.steampowered.com/app/{id}/"),
             image: format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{id}/header.jpg"),
@@ -171,7 +181,7 @@ mod tests {
             Game {
                 id: 20,
                 name: "New Obsession".into(),
-                hours: 11.7,
+                hours: Some(11.7),
                 recent_hours: Some(10.3),
                 url: "https://store.steampowered.com/app/20/".into(),
                 image: "https://cdn.cloudflare.steamstatic.com/steam/apps/20/header.jpg".into(),
@@ -194,6 +204,18 @@ mod tests {
 
         let names: Vec<&str> = games.iter().map(|game| game.name.as_str()).collect();
         assert_eq!(names, ["B", "C", "D"]);
+    }
+
+    #[test]
+    fn a_wrong_total_is_hidden_but_the_last_two_weeks_stay() {
+        let games = recently_played(games(
+            r#"{"response":{"total_count":1,"games":[
+                {"appid":1245620,"name":"ELDEN RING","playtime_2weeks":240,"playtime_forever":90408}
+            ]}}"#,
+        ));
+
+        assert_eq!(games[0].hours, None);
+        assert_eq!(games[0].recent_hours, Some(4.0));
     }
 
     #[test]
