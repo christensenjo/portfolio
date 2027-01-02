@@ -43,7 +43,7 @@ const FAVORITES: Favorite[] = [
         author: 'J.R.R. Tolkien',
         spine: 'fellowship',
         cover: '/images/books/the-fellowship-of-the-ring.jpg',
-        url: 'https://www.goodreads.com/book/show/61215351-the-fellowship-of-the-ring',
+        url: 'https://www.goodreads.com/book/show/3875037-the-fellowship-of-the-ring-the-lord-of-the-rings-1',
     },
     {
         title: 'Range',
