@@ -1,5 +1,5 @@
 import { Cell, Grid } from '@/components/grid';
-import { SlashLink } from '@/components/me/hobby-parts';
+import { PosterRow, SlashLink } from '@/components/me/hobby-parts';
 import { linkTitleClassName } from '@/components/ui/text-link';
 import { cn } from '@/lib/utils';
 import type { Review } from '@/types';
@@ -29,27 +29,13 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
             <SlashLink href={LETTERBOXD_PROFILE} name="letterboxd" />
         </Cell>
         <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface className="flex flex-col px-3 pt-3">
-            <ul className="grid grid-cols-4 gap-2">
-                {TOP_FOUR.map((film) => (
-                    <li key={film.poster}>
-                        <a
-                            href={film.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block border-(length:--stroke) border-border transition-colors hover:border-primary"
-                        >
-                            <img
-                                src={`/images/letterboxd/${film.poster}.jpg`}
-                                alt={film.title}
-                                width={230}
-                                height={345}
-                                loading="lazy"
-                                className="aspect-2/3 w-full object-cover"
-                            />
-                        </a>
-                    </li>
-                ))}
-            </ul>
+            <PosterRow
+                posters={TOP_FOUR.map((film) => ({
+                    src: `/images/letterboxd/${film.poster}.jpg`,
+                    alt: film.title,
+                    href: film.href,
+                }))}
+            />
             {reviews && reviews.length > 0 && (
                 <ul className="mt-3 divide-y divide-dashed divide-gridline">
                     {reviews.map((review) => (

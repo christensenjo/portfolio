@@ -71,6 +71,51 @@ export const WithFavorites = ({ favorites, children }: { favorites: ReactNode; c
     </div>
 );
 
+export type Poster = {
+    src: string;
+    /** Empty when a caption already names it. */
+    alt: string;
+    href?: string;
+    caption?: ReactNode;
+};
+
+const frameClassName = 'block border-(length:--stroke) border-border';
+
+/** Four covers in a row, at the size of the Letterboxd top 4, each optionally linked and captioned. */
+export const PosterRow = ({ posters }: { posters: Poster[] }) => (
+    <ul className="grid min-w-0 grid-cols-4 gap-2">
+        {posters.map(({ src, alt, href, caption }) => {
+            const image = (
+                <img
+                    src={src}
+                    alt={alt}
+                    width={230}
+                    height={345}
+                    loading="lazy"
+                    className="aspect-2/3 w-full bg-muted object-cover"
+                />
+            );
+            return (
+                <li key={src} className="min-w-0">
+                    {href ? (
+                        <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`${frameClassName} transition-colors hover:border-primary focus-visible:border-primary focus-visible:outline-none`}
+                        >
+                            {image}
+                        </a>
+                    ) : (
+                        <span className={frameClassName}>{image}</span>
+                    )}
+                    {caption}
+                </li>
+            );
+        })}
+    </ul>
+);
+
 export const Feed = ({ label, link, children }: { label: string; link?: ReactNode; children: ReactNode }) => (
     <div className="grid h-full grid-rows-[auto_1fr] gap-2 px-3 pt-2 pb-3">
         <div className="flex items-baseline justify-between gap-3">

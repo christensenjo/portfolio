@@ -37,7 +37,7 @@ const LAYOUT = {
 } satisfies Record<string, Spot>;
 
 /** The scrapbook's height in cells, down to the end of its lowest piece. */
-const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 22, 5: 43, 3: 42 };
+const SCRAPBOOK_ROWS: Record<Columns, number> = { 9: 23, 5: 44, 3: 43 };
 
 const at = (spot: Spot) => ({
     col: perColumns((cols) => spot[cols][0]),

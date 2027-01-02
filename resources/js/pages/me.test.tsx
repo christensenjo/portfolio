@@ -69,11 +69,11 @@ describe('/me', () => {
     });
 
     it('runs the gridlines down to the footer, 2 cells below the scrapbook', () => {
-        // 1.5 cells of header, 42, 43 and 22 of scrapbook, and the footer's margin of 2.
+        // 1.5 cells of header, 43, 44 and 23 of scrapbook, and the footer's margin of 2.
         expect(gridlineHeights(html)).toEqual([
-            'calc(var(--cell) * 45 + var(--cell-half))',
             'calc(var(--cell) * 46 + var(--cell-half))',
-            'calc(var(--cell) * 25 + var(--cell-half))',
+            'calc(var(--cell) * 47 + var(--cell-half))',
+            'calc(var(--cell) * 26 + var(--cell-half))',
         ]);
     });
 
@@ -236,11 +236,10 @@ describe('hobbies', () => {
         'David Epstein',
         'Dune',
         'Frank Herbert',
-        'Elden Ring',
-        'Star Wars: Knights of the Old Republic',
-        'NBA 2K16',
-        'Torchlight 2',
     ];
+    const FAVORITE_GAMES = ['Elden Ring', 'Star Wars: Knights of the Old Republic', 'NBA 2K16', 'Torchlight 2'];
+    const gamePosters = (html: string) =>
+        [...html.matchAll(/<img src="\/images\/games\/[^"]+" alt="([^"]+)"/g)].map(([, name]) => name);
 
     it('shows drawings, facts and favorites without any feed, and never calls one missing', () => {
         const html = render(NOT_CONNECTED);
@@ -251,6 +250,7 @@ describe('hobbies', () => {
         expect(html).toContain('1:49');
         expect(html).toContain('run a lap');
         for (const favorite of FAVORITES) expect(html).toContain(`>${favorite}<`);
+        expect(gamePosters(html)).toEqual(FAVORITE_GAMES);
         expect(html).not.toContain('connected');
     });
 
@@ -260,7 +260,15 @@ describe('hobbies', () => {
                 profile: 'https://steamcommunity.com/profiles/1',
                 recent: true,
                 games: [
-                    { id: 1, name: 'A Game', hours: 1200.5, recent_hours: 3, url: 'https://g.test', image: '/g.jpg' },
+                    { id: 1, name: 'A Game', hours: 20, recent_hours: 3, url: 'https://g.test/1', image: '/g.jpg' },
+                    {
+                        id: 2,
+                        name: 'An Old Game',
+                        hours: 1200.5,
+                        recent_hours: null,
+                        url: 'https://g.test/2',
+                        image: '/g.jpg',
+                    },
                 ],
             },
             jazz: {
@@ -290,10 +298,13 @@ describe('hobbies', () => {
             '110–123',
             'jazz vs pacers',
             'Sat, Dec 26',
+            'face the boss',
+            'href="https://steamcommunity.com/profiles/1"',
             ...FAVORITES,
         ]) {
             expect(html).toContain(text);
         }
+        expect(gamePosters(html)).toEqual(FAVORITE_GAMES);
     });
 });
 

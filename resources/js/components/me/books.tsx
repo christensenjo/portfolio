@@ -1,5 +1,5 @@
 import { Cell } from '@/components/grid';
-import { Feed, Hobby, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { Feed, Hobby, PosterRow, type HobbyPlacement } from '@/components/me/hobby-parts';
 import { RECENTLY_FINISHED } from '@/lib/recently-finished';
 
 const FAVORITE_BOOKS = [
@@ -30,22 +30,20 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
         </Cell>
         <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface>
             <Feed label="recently finished">
-                <ul className="grid min-w-0 grid-cols-4 gap-2">
-                    {RECENTLY_FINISHED.map(({ title, author, cover }) => (
-                        <li key={title} className="min-w-0">
-                            <img
-                                src={cover}
-                                alt=""
-                                width={230}
-                                height={345}
-                                loading="lazy"
-                                className="aspect-2/3 w-full border-(length:--stroke) border-border bg-muted object-cover"
-                            />
-                            <p className="mt-1.5 line-clamp-2 text-sm leading-tight font-bold">{title}</p>
-                            <p className="mt-0.5 line-clamp-2 text-xs leading-tight text-muted-foreground">{author}</p>
-                        </li>
-                    ))}
-                </ul>
+                <PosterRow
+                    posters={RECENTLY_FINISHED.map(({ title, author, cover }) => ({
+                        src: cover,
+                        alt: '',
+                        caption: (
+                            <>
+                                <p className="mt-1.5 line-clamp-2 text-sm leading-tight font-bold">{title}</p>
+                                <p className="mt-0.5 line-clamp-2 text-xs leading-tight text-muted-foreground">
+                                    {author}
+                                </p>
+                            </>
+                        ),
+                    }))}
+                />
             </Feed>
         </Cell>
     </Hobby>

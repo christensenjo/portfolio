@@ -1,74 +1,63 @@
 import { Cell } from '@/components/grid';
 import { BossFight } from '@/components/me/boss-fight';
-import { Feed, Hobby, SlashLink, WithFavorites, type HobbyPlacement } from '@/components/me/hobby-parts';
-import { linkTitleClassName } from '@/components/ui/text-link';
-import { cn } from '@/lib/utils';
+import { Feed, Hobby, PosterRow, SlashLink, type HobbyPlacement } from '@/components/me/hobby-parts';
+import { linkClassName } from '@/components/ui/text-link';
 import type { Game, GameLibrary } from '@/types';
 
-const FAVORITE_GAMES = ['Elden Ring', 'Star Wars: Knights of the Old Republic', 'NBA 2K16', 'Torchlight 2'];
+/** Joel's favorites, in his order, with their Steam store pages. */
+const FAVORITE_GAMES = [
+    { name: 'Elden Ring', cover: 'elden-ring', app: 1245620 },
+    { name: 'Star Wars: Knights of the Old Republic', cover: 'kotor', app: 32370 },
+    { name: 'NBA 2K16', cover: 'nba-2k16', app: 370240 },
+    { name: 'Torchlight 2', cover: 'torchlight-2', app: 200710 },
+];
 
-/** What Joel is playing, beside his favorites. */
+/** A boss fight with what Joel's playing lately over it, and his favorites' covers underneath. */
 export const Games = ({ placement, games }: { placement: HobbyPlacement; games?: GameLibrary | null }) => (
-    <Hobby id="games" name="games" rows={[2]} placement={placement}>
+    <Hobby
+        id="games"
+        name="games"
+        rows={[2, 1.5]}
+        placement={placement}
+        link={games && <SlashLink href={games.profile} name="steam" />}
+    >
         <Cell col={1} row={2} colSpan={3} stroke="t r b l" surface>
-            <WithFavorites
-                favorites={
-                    <ol className="flex flex-col gap-1.5">
-                        {FAVORITE_GAMES.map((game, index) => (
-                            <li key={game} className="flex gap-1.5 text-xs leading-tight">
-                                <span className="font-mono text-primary-text tabular-nums">{index + 1}</span>
-                                <span className="font-bold">{game}</span>
-                            </li>
-                        ))}
-                    </ol>
-                }
-            >
-                {games ? (
-                    <Feed
-                        label={games.recent ? 'recently played' : 'most played'}
-                        link={<SlashLink href={games.profile} name="steam" />}
-                    >
-                        <ul className="flex min-h-0 flex-col gap-2">
-                            {games.games.map((game) => (
-                                <GameItem key={game.id} game={game} />
-                            ))}
-                        </ul>
-                    </Feed>
-                ) : (
-                    <BossFight />
-                )}
-            </WithFavorites>
+            <BossFight>{games && <Playing games={games} />}</BossFight>
+        </Cell>
+        <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface>
+            <Feed label="favorites">
+                <PosterRow
+                    posters={FAVORITE_GAMES.map(({ name, cover, app }) => ({
+                        src: `/images/games/${cover}.jpg`,
+                        alt: name,
+                        href: `https://store.steampowered.com/app/${app}/`,
+                    }))}
+                />
+            </Feed>
         </Cell>
     </Hobby>
 );
 
-const GameItem = ({ game }: { game: Game }) => (
-    <li>
-        <a
-            href={game.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-            <img
-                src={game.image}
-                alt=""
-                width={460}
-                height={215}
-                loading="lazy"
-                className="aspect-460/215 w-20 shrink-0 border-(length:--stroke) border-border bg-muted object-cover"
-            />
-            <span className="min-w-0 text-sm leading-snug">
-                <span className={cn(linkTitleClassName, 'line-clamp-1 font-bold')}>{game.name}</span>
-                {game.recent_hours !== null && (
-                    <span className="block text-xs text-muted-foreground tabular-nums">
-                        {game.recent_hours.toLocaleString('en-US')} h lately
-                    </span>
-                )}
-                <span className="block text-xs text-muted-foreground tabular-nums">
-                    {game.hours.toLocaleString('en-US')} h total
-                </span>
-            </span>
-        </a>
+// Two games, so the lines stay clear of the boss's sword at rest.
+const Playing = ({ games }: { games: GameLibrary }) => (
+    <div className="absolute inset-x-0 top-0 px-3 pt-2 font-mono text-[11.5px] leading-4 text-muted-foreground">
+        <p>{games.recent ? 'recently played' : 'most played'}</p>
+        <ul>
+            {games.games.slice(0, 2).map((game) => (
+                <PlayedGame key={game.id} game={game} />
+            ))}
+        </ul>
+    </div>
+);
+
+const PlayedGame = ({ game }: { game: Game }) => (
+    <li className="truncate tabular-nums">
+        <a href={game.url} target="_blank" rel="noopener noreferrer" className={linkClassName}>
+            <span className="font-bold text-foreground">{game.name}</span>
+        </a>{' '}
+        ·{' '}
+        {game.recent_hours !== null
+            ? `${game.recent_hours.toLocaleString('en-US')} h lately`
+            : `${game.hours.toLocaleString('en-US')} h total`}
     </li>
 );

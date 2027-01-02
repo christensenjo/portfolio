@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { MiniGame, prepare, type Game } from '@/components/me/minigame';
 
 type Move = 'idle' | 'windup' | 'hold' | 'swing' | 'recover';
@@ -96,19 +98,29 @@ const arc = (at: Point, r: number, from: number, to: number): Point[] =>
         return [at[0] + Math.cos(angle) * r, at[1] + Math.sin(angle) * r];
     });
 
-/** The knight on the left, the boss on the right, and the boss's sword at its angle in the current move. */
+const at = (from: Point, angle: number, length: number): Point => [
+    from[0] + Math.cos(angle) * length,
+    from[1] + Math.sin(angle) * length,
+];
+
+const ARM = 22;
+
+/**
+ * The knight on the left and the boss on the right, a fixed distance apart either side of the middle. The boss's
+ * sword arm and blade share one angle from his shoulder, so the blow always lands on the knight's feet.
+ */
 const scene = (fight: Fight, width: number, height: number): Mark[] => {
     const ground = height - GROUND_FROM_BOTTOM;
-    const knight = Math.round(width * 0.28);
-    const boss = Math.round(width * 0.72);
-    const hand: Point = [boss - 13, ground - 52];
+    const knight = Math.round(width / 2 - 50);
+    const boss = Math.round(width / 2 + 50);
+    const shoulder: Point = [boss - 6, ground - 56];
     const target: Point = [knight + 6, ground - 4];
-    const reach = Math.hypot(target[0] - hand[0], target[1] - hand[1]);
+    const reach = Math.hypot(target[0] - shoulder[0], target[1] - shoulder[1]);
 
     // Angles run clockwise from pointing right. The sword rests upright, rises back over the boss's head, and falls
     // forward onto the knight.
-    const strike = Math.atan2(target[1] - hand[1], target[0] - hand[0]) - Math.PI * 2;
-    const rest = -Math.PI / 2 - 0.45;
+    const strike = Math.atan2(target[1] - shoulder[1], target[0] - shoulder[0]) - Math.PI * 2;
+    const rest = -Math.PI / 2 - 0.8;
     const top = -0.95;
     const progress = Math.min(1, fight.t / fight.length);
     const angle = {
@@ -118,9 +130,12 @@ const scene = (fight: Fight, width: number, height: number): Mark[] => {
         swing: top + (strike - top) * easeIn(progress),
         recover: strike + (rest - strike) * progress,
     }[fight.move];
-    const tip: Point = [hand[0] + Math.cos(angle) * reach, hand[1] + Math.sin(angle) * reach];
-    const across: Point = [-Math.sin(angle) * 5, Math.cos(angle) * 5];
-    const guard: Point = [hand[0] + Math.cos(angle) * 8, hand[1] + Math.sin(angle) * 8];
+    // The elbow bends the arm a little below the blade's line, so the hand meets the grip from underneath.
+    const elbow = at(shoulder, angle - 0.7, ARM * 0.55);
+    const hand = at(shoulder, angle, ARM);
+    const tip = at(shoulder, angle, reach);
+    const guard = at(shoulder, angle, ARM + 4);
+    const across = angle + Math.PI / 2;
     const telegraph = fight.move === 'windup' || fight.move === 'hold';
 
     const marks: Mark[] = [
@@ -132,92 +147,69 @@ const scene = (fight: Fight, width: number, height: number): Mark[] => {
             ],
             width: 1.5,
         },
-        {
-            kind: 'path',
-            points: [
-                [0, ground + 6],
-                [width, ground + 6],
-            ],
-            width: 1,
-            tone: 'faint',
-        },
-        ...Array.from({ length: Math.ceil(width / 16) }, (_, index): Mark => ({
-            kind: 'path',
-            points: [
-                [index * 16 + 8, ground + 6],
-                [index * 16 + 8, ground + 14],
-            ],
-            width: 1,
-            tone: 'faint',
-        })),
 
-        // The boss: legs, a heavy body, a cape, a horned head, and eyes that light as he winds up.
+        // The boss: a cape hung behind his shoulders, legs, a body under a shoulder plate, a horned head, and an eye
+        // that lights as he winds up.
         {
             kind: 'path',
             points: [
-                [boss - 10, ground],
-                [boss - 4, ground - 30],
-                [boss + 8, ground],
-            ],
-            width: 2.5,
-        },
-        {
-            kind: 'path',
-            points: [
-                [boss - 4, ground - 30],
-                [boss - 2, ground - 62],
-            ],
-            width: 5,
-        },
-        {
-            kind: 'path',
-            points: [
-                [boss + 2, ground - 62],
-                [boss + 17, ground - 24],
-                [boss + 11, ground - 6],
-            ],
-            width: 1.5,
-        },
-        {
-            kind: 'path',
-            points: [
-                [boss - 12, ground - 60],
-                [boss + 8, ground - 63],
-            ],
-            width: 2.5,
-        },
-        { kind: 'path', points: [[boss - 12, ground - 60], hand], width: 2.5 },
-        { kind: 'circle', at: [boss - 3, ground - 70], r: 6, width: 2 },
-        {
-            kind: 'path',
-            points: [
-                [boss - 7, ground - 74],
-                [boss - 12, ground - 84],
+                [boss + 3, ground - 57],
+                [boss + 22, ground - 2],
+                [boss + 8, ground - 2],
             ],
             width: 2,
         },
         {
             kind: 'path',
             points: [
-                [boss + 1, ground - 75],
-                [boss + 5, ground - 85],
+                [boss - 9, ground],
+                [boss, ground - 28],
+                [boss + 9, ground],
             ],
-            width: 2,
+            width: 2.5,
+        },
+        {
+            kind: 'path',
+            points: [
+                [boss, ground - 28],
+                [boss, ground - 57],
+            ],
+            width: 3,
+        },
+        {
+            kind: 'path',
+            points: [
+                [boss - 7, ground - 57],
+                [boss + 7, ground - 57],
+            ],
+            width: 3.5,
+        },
+        { kind: 'circle', at: [boss, ground - 66], r: 6, width: 2.5 },
+        {
+            kind: 'path',
+            points: [
+                [boss - 4, ground - 71],
+                [boss - 9, ground - 80],
+            ],
+            width: 2.5,
+        },
+        {
+            kind: 'path',
+            points: [
+                [boss + 4, ground - 71],
+                [boss + 9, ground - 80],
+            ],
+            width: 2.5,
         },
         ...(telegraph
-            ? [{ kind: 'circle', at: [boss - 5, ground - 70], r: 1.6, width: 1, tone: 'accent', fill: true } as Mark]
+            ? [{ kind: 'circle', at: [boss - 2, ground - 66], r: 1.6, width: 1, tone: 'accent', fill: true } as Mark]
             : []),
 
-        // The sword: a long blade with a crossguard, and a glint at its tip while it's raised.
-        { kind: 'path', points: [hand, tip], width: 3 },
-        {
-            kind: 'path',
-            points: [
-                [guard[0] - across[0], guard[1] - across[1]],
-                [guard[0] + across[0], guard[1] + across[1]],
-            ],
-            width: 2.5,
-        },
+        // The sword arm to the grip, then a crossguard and the blade, with a glint at its tip while it's raised.
+        { kind: 'path', points: [shoulder, elbow, hand], width: 2.5 },
+        { kind: 'path', points: [at(shoulder, angle, ARM - 3), guard], width: 3.5 },
+        { kind: 'path', points: [at(guard, across, 5), at(guard, across, -5)], width: 2.5 },
+        { kind: 'path', points: [guard, tip], width: 2.5 },
         ...(telegraph ? [{ kind: 'circle', at: tip, r: 2.6, width: 1, tone: 'accent', fill: true } as Mark] : []),
     ];
 
@@ -353,21 +345,25 @@ const FIGHT: Game<Fight> = {
 const dodges = (count: number) => `${count} ${count === 1 ? 'dodge' : 'dodges'}`;
 const felled = (count: number) => `felled after ${dodges(count)}`;
 
-// The still drawing's box, about the games cell's two feed cells, so it matches the game's first frame.
-const STILL_WIDTH = 244;
+// The still drawing's box: the games cell's full width and two rows, so it matches the game's first frame. It's
+// cropped rather than letterboxed, so the ground runs edge to edge at any width.
+const STILL_WIDTH = 368;
 const STILL_HEIGHT = 244;
 
 const TONE_CLASS = { accent: 'text-primary', faint: 'text-gridline' };
 
 /**
  * A boss fight in one button, after the roll through a delayed swing: the boss winds up, sometimes holds the sword
- * high, and a roll timed into the blow slips it. It sits as a still drawing until it's started.
+ * high, and a roll timed into the blow slips it. It sits as a still drawing until it's started, with `children`
+ * over its top, under the game's stage.
  */
-export const BossFight = () => (
+export const BossFight = ({ children }: { children?: ReactNode }) => (
     // The start button stays in the flow under the drawing, so the game's stage covers this box and no more.
     <div className="relative flex h-full flex-col items-center justify-end pb-2">
+        {children}
         <svg
             viewBox={`0 0 ${STILL_WIDTH} ${STILL_HEIGHT}`}
+            preserveAspectRatio="xMidYMax slice"
             className="pointer-events-none absolute inset-0 size-full"
             fill="none"
             stroke="currentColor"
