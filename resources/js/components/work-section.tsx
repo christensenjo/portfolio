@@ -62,7 +62,7 @@ export const WorkSection = ({
                         className="group block h-fit w-[calc(100%-2rem)] cursor-pointer bg-muted shadow-lg hover:shadow-xl"
                     >
                         <img
-                            src="/images/primestats.png"
+                            src="/images/primestats.webp"
                             alt="PrimeStats basketball analytics dashboard showing player statistics"
                             width={688}
                             height={440}

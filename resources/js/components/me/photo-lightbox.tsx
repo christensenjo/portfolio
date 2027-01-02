@@ -16,29 +16,41 @@ export type Photo = {
     alt: string;
     width: number;
     height: number;
-    /** File widths, smallest first. Each has a WebP, and all but the largest a JPEG. */
-    widths: [small: number, medium: number, large: number];
+    /** File widths, smallest first. Each has an AVIF and a WebP, and all but the largest a JPEG. */
+    widths: number[];
     /** Captions go in the bottom-left corner, or at a point given in percent of the photo. */
     captions: { text: string; left?: number; top?: number }[];
 };
 
-const srcSet = ({ name }: Photo, widths: number[], format: 'webp' | 'jpg') =>
+const srcSet = ({ name }: Photo, widths: number[], format: 'avif' | 'webp' | 'jpg') =>
     widths.map((width) => `/images/me/${name}-${width}.${format} ${width}w`).join(', ');
 
-export const PhotoPicture = ({ photo, sizes, loading }: { photo: Photo; sizes: string; loading?: 'lazy' }) => {
-    const [small, medium] = photo.widths;
+export const PhotoPicture = ({
+    photo,
+    sizes,
+    loading,
+    fetchPriority,
+}: {
+    photo: Photo;
+    sizes: string;
+    loading?: 'lazy';
+    fetchPriority?: 'high';
+}) => {
+    const jpegs = photo.widths.slice(0, -1);
 
     return (
         <picture>
+            <source type="image/avif" srcSet={srcSet(photo, photo.widths, 'avif')} sizes={sizes} />
             <source type="image/webp" srcSet={srcSet(photo, photo.widths, 'webp')} sizes={sizes} />
             <img
-                src={`/images/me/${photo.name}-${medium}.jpg`}
-                srcSet={srcSet(photo, [small, medium], 'jpg')}
+                src={`/images/me/${photo.name}-${jpegs.at(-1)}.jpg`}
+                srcSet={srcSet(photo, jpegs, 'jpg')}
                 sizes={sizes}
                 alt={photo.alt}
                 width={photo.width}
                 height={photo.height}
                 loading={loading}
+                fetchPriority={fetchPriority}
                 className="size-full object-cover"
             />
         </picture>

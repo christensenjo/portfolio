@@ -12,6 +12,7 @@
         "types:check": "tsc --noEmit",
         "check": "vp check",
         "check:fix": "vp check --fix",
+        "lighthouse": "node scripts/lighthouse.mjs",
         "registry:build": "npx --yes shadcn@4.23.0 build"
     },
     "dependencies": {
@@ -35,6 +36,7 @@
     },
     "devDependencies": {
         "@babel/core": "^7.28.0",
+        "@lhci/cli": "^0.18.0",
         "@rolldown/plugin-babel": "^0.2.4",
         "@types/babel__core": "^7.20.5",
         "@types/node": "^22.13.5",

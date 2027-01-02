@@ -40,7 +40,21 @@ cargo clippy --all-targets -- -D warnings
 npm run types:check
 npm run check
 npm run build
+npm run lighthouse   # production build + Lighthouse CI, mobile and desktop; fails below 100 in any category
 ```
+
+## Lighthouse
+
+`npm run lighthouse` builds the Vite assets and the release binary, serves the binary behind a local HTTP/2 proxy on `https://127.0.0.1:8443`, and runs Lighthouse CI (`lighthouserc.cjs`) on `/`, `/me`, `/system` and each `/work/*` page, first as a phone (Lighthouse's default throttling), then as a desktop. Each route runs three times, and the median of every category (Performance, Accessibility, Best Practices, SEO) must be 100. It prints a table of the medians and keeps the HTML reports in `.lighthouseci/reports/`. `-- --skip-build` audits the current build, and `-- --only=mobile` or `-- --only=desktop` runs one form factor. It needs Chrome (set `CHROME_PATH` if Lighthouse cannot find it) and `openssl`, which makes the proxy a throwaway certificate. The `Lighthouse` GitHub workflow runs the same command on every pull request and push to `main`.
+
+The proxy is there because visitors reach the site over HTTP/2, while the Rust server speaks HTTP/1.1, and Lighthouse models the two protocols' connections differently. The audit turns the live feeds off, so `/me` shows its drawings. It measures the build, not the live domain: there, Cloudflare's bot-detection script (`/cdn-cgi/challenge-platform/…`) is injected at the edge and costs Best Practices points with browser deprecation warnings.
+
+What keeps the pages fast:
+
+- The server compresses responses with Brotli or gzip, and sends Vite's fingerprinted files with a one-year immutable `Cache-Control` and other public files with one day (`src/http/middleware/static_cache.rs`).
+- The first render runs in a React transition, so React builds the page in short slices instead of one long task.
+- The hero shader (`shaders`, WebGPU only, about 300 KB) loads only in a browser with a WebGPU adapter; without one it would draw nothing.
+- `/me` preloads its first photo, the page's largest paint, from the HTML, and its photos come in AVIF and WebP at widths close to their cells.
 
 ## Deployment (Laravel Cloud)
 
