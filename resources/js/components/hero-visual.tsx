@@ -1,10 +1,18 @@
-import { lazy, Suspense, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useSyncExternalStore, type ComponentType } from 'react';
 
 import { Cell, Grid, type Placement } from '@/components/grid';
 import { useTheme } from '@/hooks/use-theme';
 
-// WebGL has nothing to server-render, and `shaders` takes seconds to load in Node, so the shader only loads in the browser.
-const HeroShader = lazy(() => import('@/components/hero-shader'));
+type Gpu = { requestAdapter(options?: { powerPreference?: 'high-performance' }): Promise<unknown> };
+
+// `shaders` draws with WebGPU only, and its ~300 KB chunk takes a long task to evaluate, so it loads only in a
+// browser that has a WebGPU adapter; elsewhere it would draw nothing. It has nothing to server-render either, and
+// takes seconds to load in Node, so the shader only loads in the browser.
+const HeroShader = lazy<ComponentType<{ color: string }>>(async () => {
+    const gpu = (navigator as Navigator & { gpu?: Gpu }).gpu;
+    const adapter = await gpu?.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
+    return adapter ? import('@/components/hero-shader') : { default: () => null };
+});
 
 const subscribeToNothing = () => () => {};
 
