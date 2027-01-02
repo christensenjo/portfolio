@@ -24,7 +24,7 @@ export const Running = ({ placement }: { placement: HobbyPlacement }) => (
                         <span className="text-3xl leading-tight tracking-tight font-bold tabular-nums">
                             {LAP_METRES} m
                         </span>
-                        <span className="mt-1 font-mono text-[11.5px] leading-4 text-muted-foreground">one lap</span>
+                        <span className="mt-1 font-mono text-label text-muted-foreground">one lap</span>
                     </p>
                     <TrackRunner />
                 </div>
@@ -38,7 +38,7 @@ export const Running = ({ placement }: { placement: HobbyPlacement }) => (
                         <span className="text-right tabular-nums">
                             <span className="block text-muted-foreground">{(metres / LAP_METRES).toFixed(1)} laps</span>
                             {best && (
-                                <span className="block font-mono text-[11.5px] leading-4 text-muted-foreground">
+                                <span className="block font-mono text-caption text-muted-foreground">
                                     <span className="text-foreground">{best}</span> · {note}
                                 </span>
                             )}

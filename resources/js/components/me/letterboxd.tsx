@@ -68,7 +68,7 @@ export const Letterboxd = ({ reviews }: { reviews?: Review[] }) => (
                                 )}
                             </div>
                             <p className="mt-0.5 line-clamp-2 text-sm">{review.text}</p>
-                            <time dateTime={review.published} className="text-xs text-muted-foreground">
+                            <time dateTime={review.published} className="text-caption text-muted-foreground">
                                 {review.date}
                             </time>
                         </li>

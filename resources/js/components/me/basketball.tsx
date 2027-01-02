@@ -51,7 +51,7 @@ export const Basketball = ({ placement, jazz }: { placement: HobbyPlacement; jaz
                         i&apos;d been listening to dunc&apos;d on for going on a decade when i got the chance to build
                         prime stats.
                     </p>
-                    <p className="font-mono text-[11.5px] leading-4 text-muted-foreground">lead dev @ dunc&apos;d on</p>
+                    <p className="font-mono text-label text-muted-foreground">lead dev @ dunc&apos;d on</p>
                 </div>
                 <div className="min-h-0 border-t border-dashed border-gridline">
                     {jazz ? (
@@ -76,7 +76,7 @@ const JazzRow = ({ game, label }: { game: JazzGame; label: string }) => (
             rel="noopener noreferrer"
             className="group flex h-full items-center gap-3 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
-            <span className="w-9 shrink-0 font-mono text-[11.5px] text-muted-foreground">{label}</span>
+            <span className="w-11 shrink-0 font-mono text-label text-muted-foreground">{label}</span>
             <span className={cn(linkTitleClassName, 'min-w-0 flex-1 truncate font-bold')}>
                 jazz {game.home ? 'vs' : '@'} {game.opponent.toLowerCase()}
             </span>
@@ -85,7 +85,7 @@ const JazzRow = ({ game, label }: { game: JazzGame; label: string }) => (
                     {game.score.jazz}–{game.score.opponent}
                 </span>
             ) : (
-                <time dateTime={game.date} className="shrink-0 text-xs text-muted-foreground">
+                <time dateTime={game.date} className="shrink-0 text-caption text-muted-foreground">
                     {TIP_OFF.format(new Date(game.date))}
                 </time>
             )}

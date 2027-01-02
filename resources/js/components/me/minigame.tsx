@@ -127,7 +127,7 @@ export const MiniGame = <State,>({ game, start, label, keys, action, format, end
                 ref={startButton}
                 type="button"
                 onClick={restart}
-                className={cn(linkClassName, 'mt-1.5 font-mono text-[11.5px] leading-4 motion-reduce:hidden')}
+                className={cn(linkClassName, 'mt-1.5 font-mono text-label motion-reduce:hidden')}
             >
                 {start}
             </button>
@@ -150,7 +150,7 @@ export const MiniGame = <State,>({ game, start, label, keys, action, format, end
                     className="absolute inset-0 cursor-pointer touch-manipulation bg-background text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                     <canvas ref={canvas} className="absolute inset-0 size-full" />
-                    <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-3 pt-2 font-mono text-[11.5px] leading-4">
+                    <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-3 pt-2 font-mono text-label">
                         <p className="text-muted-foreground tabular-nums">
                             <span ref={scoreText} className="font-bold text-foreground">
                                 {format(0)}
@@ -168,7 +168,7 @@ export const MiniGame = <State,>({ game, start, label, keys, action, format, end
                     </div>
                     <p
                         aria-live="polite"
-                        className="absolute inset-x-0 top-7 px-3 text-center font-mono text-[11.5px] leading-4 text-muted-foreground"
+                        className="absolute inset-x-0 top-8 px-3 text-center font-mono text-label text-muted-foreground"
                     >
                         {result !== null && <span className="block font-bold text-foreground">{ended(result)}</span>}
                         {hint}

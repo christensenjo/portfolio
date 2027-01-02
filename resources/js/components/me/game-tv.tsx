@@ -132,7 +132,7 @@ export const GameTv = ({ channels }: { channels: Channel[] }) => {
                 {showing && channel !== null && (
                     <span
                         aria-hidden="true"
-                        className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate bg-black/65 px-1.5 font-mono text-[11.5px] leading-4 text-white lowercase"
+                        className="absolute top-2 left-2 max-w-[calc(100%-1rem)] bg-black/75 px-1.5 py-0.5 text-left font-mono text-caption text-white lowercase"
                     >
                         ch {channel + 1} · {showing.caption}
                     </span>
