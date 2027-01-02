@@ -2,8 +2,9 @@ use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 use laravel::head::{Head, OgImage, OgType, TwitterCard};
 use laravel::inertia;
+use tower_http::compression::{CompressionLayer, CompressionLevel};
 
-use crate::http::middleware::{ALIAS_HOSTS, HandleInertiaRequests, redirect_alias_hosts};
+use crate::http::middleware::{ALIAS_HOSTS, HandleInertiaRequests, StaticCache, redirect_alias_hosts};
 use crate::routes;
 use crate::support::spotify;
 
@@ -13,6 +14,13 @@ pub fn configure() -> ApplicationBuilder {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })
         .with_middleware(|middleware, config| {
+            // Global middleware also wraps the files in public/. Quality 5 keeps Brotli fast enough for pages,
+            // which are rendered per request, while still shrinking the app's scripts by about three quarters.
+            middleware.prepend(laravel::http::layer(
+                CompressionLayer::new().quality(CompressionLevel::Precise(5)),
+            ));
+            middleware.append(StaticCache);
+
             let app_host = host_of(&config.app.url).to_owned();
 
             middleware.trust_hosts(

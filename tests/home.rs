@@ -11,6 +11,21 @@ async fn the_health_check_responds(app: Application) {
 }
 
 #[laravel::test]
+async fn pages_are_compressed_and_public_files_cached(app: Application) {
+    let page = app.get("/").header("accept-encoding", "br").await;
+    page.assert_ok().assert_header("content-encoding", "br");
+    page.assert_header_missing("cache-control");
+    app.get("/system")
+        .header("accept-encoding", "gzip")
+        .await
+        .assert_header("content-encoding", "gzip");
+    app.get("/robots.txt")
+        .await
+        .assert_ok()
+        .assert_header("cache-control", "public, max-age=86400");
+}
+
+#[laravel::test]
 async fn unknown_pages_return_not_found(app: Application) {
     app.get("/does-not-exist").await.assert_not_found();
 }
