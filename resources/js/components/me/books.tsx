@@ -250,7 +250,7 @@ const Bookshelf = () => {
             style={{ width: SCENE.width, height: SCENE.height, perspective: 900, perspectiveOrigin: '50% 0%' }}
             onKeyDown={putBack}
         >
-            <p id={`${id}-title`} className="absolute top-2 left-3 font-mono text-label text-muted-foreground">
+            <p id={`${id}-title`} className="absolute top-2 left-3 font-mono text-label text-foreground">
                 favorites
             </p>
             <svg

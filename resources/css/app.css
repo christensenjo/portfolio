@@ -3,6 +3,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Self-hosted so monospace labels get real medium and semibold weights instead of a fallback's regular and bold.
+   Browsers fetch it only on pages that show monospace text. Fira Code is under the SIL OFL: public/fonts/fira-code-OFL.txt. */
+@font-face {
+    font-family: 'Fira Code';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url('/fonts/fira-code-latin-wght.woff2') format('woff2-variations');
+    unicode-range:
+        U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+200B,
+        U+2012-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF;
+}
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -18,6 +32,7 @@
     --text-label--font-weight: 500;
     --text-caption: 0.8125rem;
     --text-caption--line-height: 1.4;
+    --text-caption--font-weight: 500;
     --shadow-lg: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 4px 6px -1px hsl(0 0% 20% / 0.15);
     --shadow-xl: 0px 2px 0px 0px hsl(0 0% 20% / 0.15), 0px 8px 10px -1px hsl(0 0% 20% / 0.15);
     --spacing-cell: var(--cell);
@@ -39,6 +54,13 @@
     --color-primary: var(--primary);
     /* Accent for text: inline, so it resolves at each element against that element's --primary and surface. */
     --color-primary-text: color-mix(in srgb, var(--primary-text) var(--light-surface), var(--primary));
+    /* Accent text a quarter of the way to the foreground, for small accent glyphs such as ratings: at least 6.3:1
+       in every accent and scheme, where plain accent text can sit near 4.6:1. */
+    --color-primary-strong: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--primary-text) var(--light-surface), var(--primary)) 75%,
+        var(--foreground)
+    );
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
