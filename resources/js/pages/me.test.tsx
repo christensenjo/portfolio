@@ -254,7 +254,7 @@ describe('hobbies', () => {
         expect(html).not.toContain('connected');
         // Each recently finished book's cover links to its Goodreads page, like the other posters.
         expect(html).toMatch(
-            /href="https:\/\/www\.goodreads\.com\/book\/show\/44492285-dune-messiah"[^>]*><img src="\/images\/books\/dune-messiah\.jpg"/,
+            /href="https:\/\/www\.goodreads\.com\/book\/show\/44492285-dune-messiah"[^>]*><img src="\/images\/books\/dune-messiah\.jpg" alt="Dune Messiah \(Dune, #2\) by Frank Herbert"/,
         );
         // So does each favorite on the shelf, once it's pulled out.
         expect(html).toMatch(

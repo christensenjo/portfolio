@@ -19,14 +19,15 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
                     posters={RECENTLY_FINISHED.map(({ title, author, cover, url }) => ({
                         src: cover,
                         href: url,
-                        alt: '',
+                        alt: `${title} by ${author}`,
+                        // The cover's alt names the book, so the caption is for sighted readers only.
                         caption: (
-                            <>
+                            <div aria-hidden="true">
                                 <p className="mt-1.5 line-clamp-2 text-sm leading-tight font-bold">{title}</p>
                                 <p className="mt-0.5 line-clamp-2 text-xs leading-tight text-muted-foreground">
                                     {author}
                                 </p>
-                            </>
+                            </div>
                         ),
                     }))}
                 />

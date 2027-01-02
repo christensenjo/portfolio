@@ -62,7 +62,7 @@ export const SlashLink = ({ href, name }: { href: string; name: string }) => (
 
 export type Poster = {
     src: string;
-    /** Empty when a caption already names it. */
+    /** Names the cover, which is also its link's name, so a caption repeating it is hidden from screen readers. */
     alt: string;
     href?: string;
     caption?: ReactNode;
