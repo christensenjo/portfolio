@@ -31,8 +31,9 @@ export const Books = ({ placement }: { placement: HobbyPlacement }) => (
         <Cell col={1} row={3} colSpan={3} stroke="t r b l" surface>
             <Feed label="recently finished">
                 <PosterRow
-                    posters={RECENTLY_FINISHED.map(({ title, author, cover }) => ({
+                    posters={RECENTLY_FINISHED.map(({ title, author, cover, url }) => ({
                         src: cover,
+                        href: url,
                         alt: '',
                         caption: (
                             <>

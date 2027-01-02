@@ -252,6 +252,11 @@ describe('hobbies', () => {
         for (const favorite of FAVORITES) expect(html).toContain(`>${favorite}<`);
         expect(gamePosters(html)).toEqual(FAVORITE_GAMES);
         expect(html).not.toContain('connected');
+        // Each recently finished book's cover links to its Goodreads page, like the other posters.
+        expect(html).toMatch(
+            /href="https:\/\/www\.goodreads\.com\/book\/show\/44492285-dune-messiah"[^>]*><img src="\/images\/books\/dune-messiah\.jpg"/,
+        );
+        expect(html.match(/href="https:\/\/www\.goodreads\.com\/book\/show\//g)).toHaveLength(4);
     });
 
     it('shows what each feed brings', () => {
